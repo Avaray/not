@@ -1,3 +1,5 @@
+pub mod client;
+
 use clap::Parser;
 use std::path::PathBuf;
 
@@ -54,8 +56,31 @@ pub struct Cli {
     pub daemon: bool,
 }
 
+pub fn run_cli() -> i32 {
+    match Cli::try_parse() {
+        Ok(cli) => run(&cli),
+        Err(error) => {
+            use clap::error::ErrorKind::*;
+            match error.kind() {
+                DisplayHelp | DisplayVersion => {
+                    let _ = error.print();
+                    0
+                }
+                _ => {
+                    let _ = error.print();
+                    1
+                }
+            }
+        }
+    }
+}
+
 pub fn run(cli: &Cli) -> i32 {
     let data_dir = crate::model::data_dir(cli.data_dir.as_deref());
+
+    if cli.daemon {
+        return crate::daemon::run(&data_dir);
+    }
 
     if cli.config_path {
         println!("data_dir: {}", data_dir.display());
@@ -78,8 +103,131 @@ pub fn run(cli: &Cli) -> i32 {
         return 1;
     }
 
-    eprintln!("listing and playback need the daemon (stage 2)");
-    1
+    if let Some(repeat) = cli.repeat
+        && !(1..=10).contains(&repeat)
+    {
+        eprintln!("--repeat must be 1-10");
+        return 1;
+    }
+    if let Some(gap) = cli.gap
+        && gap > 5000
+    {
+        eprintln!("--gap must be 0-5000");
+        return 1;
+    }
+    if let Some(volume) = cli.volume
+        && !(0.0..=1.0).contains(&volume)
+    {
+        eprintln!("--volume must be 0-1");
+        return 1;
+    }
+
+    if cli.names.is_empty() {
+        if cli.stop {
+            return stop_command(&data_dir);
+        }
+        return list_command(&data_dir, cli.list_json);
+    }
+
+    if cli.stop {
+        let code = stop_command(&data_dir);
+        if code != 0 {
+            return code;
+        }
+    }
+    play_command(&data_dir, cli)
+}
+
+fn list_command(data_dir: &std::path::Path, json: bool) -> i32 {
+    match client::list_commands(data_dir) {
+        Ok((infos, warnings)) => {
+            for warning in warnings {
+                eprintln!("warning: {warning}");
+            }
+            if json {
+                let items: Vec<serde_json::Value> = infos.iter().map(|info| serde_json::json!({"command": info.name, "melody": info.melody, "description": info.description, "broken": info.broken.is_some()})).collect();
+                println!("{}", serde_json::to_string(&items).unwrap_or_default());
+            } else {
+                for info in &infos {
+                    if let Some(missing) = &info.broken {
+                        println!("{} – [missing melody '{missing}']", info.name);
+                    } else if info.description.is_empty() {
+                        println!("{}", info.name);
+                    } else {
+                        println!("{} – {}", info.name, info.description);
+                    }
+                }
+            }
+            0
+        }
+        Err(error) => {
+            let code = match &error {
+                crate::model::DataError::CorruptConfig { .. } | crate::model::DataError::UnsupportedConfigVersion { .. } => 3,
+                _ => 1,
+            };
+            eprintln!("{error}");
+            code
+        }
+    }
+}
+
+fn stop_command(data_dir: &std::path::Path) -> i32 {
+    match client::DaemonClient::connect(data_dir) {
+        Ok(mut daemon) => {
+            let _ = daemon.request(crate::daemon::RequestBody::Stop);
+            0
+        }
+        Err(_) => 0,
+    }
+}
+
+fn play_command(data_dir: &std::path::Path, cli: &Cli) -> i32 {
+    let mut daemon = match client::ensure_daemon(data_dir) {
+        Ok(daemon) => daemon,
+        Err(_) => {
+            eprintln!("audio device unavailable");
+            return 2;
+        }
+    };
+    let mut exit = 0;
+    for name in &cli.names {
+        let body = crate::daemon::RequestBody::Play { name: name.clone(), repeat: cli.repeat, gap_ms: cli.gap, volume: cli.volume, wait: cli.wait };
+        let response = match daemon.request(body) {
+            Ok(response) => response,
+            Err(error) => {
+                eprintln!("daemon disconnected: {error}");
+                return 1;
+            }
+        };
+        if response.ok {
+            if cli.wait
+                && let Err(error) = daemon.read_finished()
+            {
+                eprintln!("daemon disconnected: {error}");
+                return 1;
+            }
+            continue;
+        }
+        match response.error.as_deref() {
+            Some("unknown_command") => {
+                let available = response.available.unwrap_or_default().join(", ");
+                eprintln!("unknown command or melody '{name}'. available: {available}");
+                exit = 1;
+            }
+            Some("queue_full") => {
+                eprintln!("warning: queue is full, sound skipped");
+            }
+            Some("corrupt_config") => {
+                eprintln!("{}", response.message.unwrap_or_else(|| "config is corrupt".to_string()));
+                return 3;
+            }
+            _ => {
+                eprintln!("{}", response.message.unwrap_or_else(|| "play failed".to_string()));
+                exit = 1;
+            }
+        }
+    }
+    exit
 }
 
 fn render_command(data_dir: &std::path::Path, name: &str, output: Option<&std::path::Path>) -> i32 {
@@ -91,8 +239,8 @@ fn render_command(data_dir: &std::path::Path, name: &str, output: Option<&std::p
     let body = if std::path::Path::new(name).is_file() {
         let bytes = match std::fs::read(name) {
             Ok(bytes) => bytes,
-            Err(e) => {
-                eprintln!("cannot read '{name}': {e}");
+            Err(error) => {
+                eprintln!("cannot read '{name}': {error}");
                 return 1;
             }
         };
@@ -103,8 +251,8 @@ fn render_command(data_dir: &std::path::Path, name: &str, output: Option<&std::p
                 }
                 body
             }
-            Err(e) => {
-                eprintln!("cannot import '{name}': {e}");
+            Err(error) => {
+                eprintln!("cannot import '{name}': {error}");
                 return 1;
             }
         }
@@ -120,15 +268,15 @@ fn render_command(data_dir: &std::path::Path, name: &str, output: Option<&std::p
                 eprintln!("unknown command or melody '{name}'");
                 return 1;
             }
-            Err(e) => {
-                eprintln!("cannot load '{name}': {e}");
+            Err(error) => {
+                eprintln!("cannot load '{name}': {error}");
                 return 1;
             }
         }
     };
     let samples = crate::engine::render_melody(&body, crate::engine::RENDER_RATE);
-    if let Err(e) = crate::engine::write_wav_16(output, &samples, crate::engine::RENDER_RATE) {
-        eprintln!("cannot write '{}': {e}", output.display());
+    if let Err(error) = crate::engine::write_wav_16(output, &samples, crate::engine::RENDER_RATE) {
+        eprintln!("cannot write '{}': {error}", output.display());
         return 1;
     }
     0

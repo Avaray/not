@@ -1,1 +1,5 @@
-//! Stage 2: local-socket server, JSON protocol, lifecycle.
+pub mod protocol;
+pub mod server;
+
+pub use protocol::*;
+pub use server::*;

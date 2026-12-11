@@ -221,6 +221,22 @@ pub fn list_names(data_dir: &Path, subdir: &str) -> (Vec<String>, Option<String>
     (names, None)
 }
 
+pub fn load_user_or_factory(data_dir: &Path, factory: &Factory, name: &str) -> Result<MelodyBody, DataError> {
+    match load_melody(data_dir, name) {
+        Ok((body, _)) => Ok(body),
+        Err(DataError::MelodyNotFound { .. }) => factory
+            .melodies
+            .get(name)
+            .cloned()
+            .map(|mut body| {
+                sanitize_melody(&mut body);
+                body
+            })
+            .ok_or(DataError::MelodyNotFound { name: name.to_string() }),
+        Err(other) => Err(other),
+    }
+}
+
 pub fn resolve_melody(data_dir: &Path, name: &str, factory: &Factory) -> Result<(MelodyBody, Vec<String>), DataError> {
     match load_melody(data_dir, name) {
         Ok(found) => Ok(found),
