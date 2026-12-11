@@ -1,10 +1,14 @@
 # 🤖 not - sound notifications for AI agents
 
-Operating systems already have notification sounds, but there is usually just one generic "ding" that says nothing about what kind of event happened. `not` gives every event type its own distinct sound.
+**not** is a notification tool for AI agents. It ships a list of sounds prepared for the most common situations in agent work: a task was completed, something failed, or a question needs your answer.
 
-It is built for the user who is not sitting at the computer but is close by — lying in bed, cooking dinner in the kitchen. Hearing the sound, they know what is going on and whether they need to walk over and interact, without checking the screen.
+It needs no configuration: the sounds are built in, so you only tell the agent how to use the tool and you start getting sound notifications.
 
-An AI agent working in the terminal plays a sound when a task finishes, when it needs an answer, or when something fails. A human composes the melodies on pads in a terminal UI; the agent plays them with one command, e.g. `not done`. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth.
+This is useful when the agent runs tasks while you do other things near the computer — you hear the progress and the events that need your attention. No need to keep watching the screen; you walk back to the computer only when a sound tells you to.
+
+If the built-in sounds are not enough, `not` includes a full editor where you create your own: pads, tracker, recording, and macro-knobs in the terminal UI.
+
+Technically, `not` is a command-line tool with a terminal UI, written in Rust. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth, and a background daemon queues overlapping sounds.
 
 - **Built for agents:** silence means success, non-zero exit code means error, `--list-json` for discovery.
 - **Zero-config start:** install and play factory sounds by name right away; the 9 starter commands (`info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`) are seeded automatically once their melodies exist.
