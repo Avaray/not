@@ -11,7 +11,7 @@ If the built-in sounds are not enough, `not` includes a full editor where you cr
 Technically, `not` is a command-line tool with a terminal UI, written in Rust. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth, and a background daemon queues overlapping sounds.
 
 - **Built for agents:** silence means success, non-zero exit code means error, `--list-json` for discovery.
-- **Zero-config start:** install and play factory sounds by name right away; the 9 starter commands (`info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`) are seeded automatically once their melodies exist.
+- **Zero-config start:** install and play factory sounds by name right away; the 6 starter commands (`start`, `step`, `done`, `question`, `warning`, `error`) are seeded automatically.
 - **Background daemon:** queues overlapping sounds, coalesces duplicates, `--stop` silences everything.
 - **TUI composer:** pads, tracker, live recording, macro-knobs, presets and a factory library. Works in 80×24.
 - **Shareable:** export/import melodies, single sounds and pad presets as JSON.
@@ -54,8 +54,8 @@ Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress w
 Rules:
 1. Play a sound with `not <name>`. Silence means success; non-zero exit means error.
 2. List available names with `not` (or `not --list-json` for JSON).
-3. Play `startup` when starting a long task, `done` when finishing it, `question` when blocked on my answer, `error` when a step fails, `warning` when something looks suspicious but you continue.
-4. Use `info` for neutral progress pings, at most a few per task.
+3. Play `start` when starting a long task, `done` when finishing it, `question` when blocked on my answer, `error` when a step fails, `warning` when something looks suspicious but you continue.
+4. Use `step` for neutral progress pings, at most a few per task.
 5. Add `--wait` when the sound must finish before you continue (right before asking me a question).
 6. Run `not --stop` to silence all queued sounds.
 7. In fish shell the binary is `notsound` (`not` is a fish builtin).
@@ -68,18 +68,18 @@ Never:
 
 Useful flags for scripts: `--wait` (block until the sound finishes), `--stop` (silence the queue), `--repeat N --gap MS`, `--volume 0-1`, `--list-json` (machine-readable list).
 
-> **Note:** the factory library is being rebuilt sound-by-sound. The starter commands above (`done`, `question`, …) are the design target and return with a later batch; until then try `not notify-1` and `not notify-2`.
+> **Note:** the factory library is being rebuilt sound-by-sound; the 6 starter commands above work out of the box, and their default sounds are still being refined.
 
 ## Quick start
 
 ```sh
-not notify-1        # play a factory melody through the daemon
+not done            # play a starter command through the daemon
 not                 # list your commands
 not --tui           # open the composer
 not --stop          # silence everything
 ```
 
-The first run creates `config.json`, seeding a command for every starter melody the factory ships, so everything works before you configure anything. Factory melodies are always playable by name (e.g. `not notify-1`).
+The first run creates `config.json`, seeding a command for every starter melody the factory ships, so everything works before you configure anything. Factory melodies are always playable by name (e.g. `not done-a`).
 
 ## CLI reference
 
@@ -133,7 +133,7 @@ Layout: `config.json` (settings + your commands), `melodies/`, `sounds/`, `prese
 
 ## Factory library and sharing
 
-The binary embeds a factory library that grows in small reviewed batches: batch 1 is the Nothing Phone style palette (2 melodies, 8 sounds, preset `nothing`); batch 2 is Classic NES chiptune (melodies `nes-coin`, `nes-win`, `nes-lose`, sounds `square`, `triangle`, `snare`, preset `nes`); batch 3 is mechanical arcade (melodies `arc-coin`, `arc-alert`, `arc-win`, `arc-boom`, sound `zap`, preset `arcade`); batch 4 is 16-bit FM (melodies `fm-ring`, `fm-win`, `fm-lose`, sounds `fmbass`, `brass`, preset `fm16`). Two showcase presets use the newest engine features: `nothing-new` (resonant, chorus, PWM, ring-mod and riser instruments in stereo) and `retro-new` (octave lead, growling FM bass, dub delay, sustained snare). Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
+The binary embeds a factory library of 31 reviewed melodies in 6 agent categories (`done` a–c, `error` a–d, `question` a–g, `start` a–e, `step` a–d, `warning` a–h); each category's `-a` melody is the seeded default for that starter command. Two showcase presets use the newest engine features: `nothing-new` (resonant, chorus, PWM, ring-mod and riser instruments in stereo) and `retro-new` (octave lead, growling FM bass, dub delay, sustained snare). Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
 
 Share single files (they are plain JSON) or bundles:
 

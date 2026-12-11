@@ -73,7 +73,7 @@ fn command_without_melody_fails_with_code_1() {
 #[test]
 fn factory_melody_plays_by_name() {
     let dir = workdir("seedplay");
-    let output = cmd(&dir).args(["notify-1", "--wait"]).output().unwrap();
+    let output = cmd(&dir).args(["done-a", "--wait"]).output().unwrap();
     assert!(output.status.success(), "stderr: {}", String::from_utf8_lossy(&output.stderr));
 }
 

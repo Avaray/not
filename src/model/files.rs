@@ -80,8 +80,8 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), DataError> {
 }
 
 pub fn seed_config(factory: &Factory) -> ConfigFile {
-    const COMMANDS: [&str; 9] = ["info", "question", "done", "warning", "error", "connected", "disconnected", "startup", "shutdown"];
-    let commands = COMMANDS.into_iter().filter(|name| factory.melodies.contains_key(&format!("{name}-1"))).map(|name| (name.to_string(), Command { melody: format!("{name}-1"), repeat: None, volume: None })).collect();
+    const COMMANDS: [&str; 6] = ["start", "step", "done", "question", "warning", "error"];
+    let commands = COMMANDS.into_iter().filter(|name| factory.melodies.contains_key(&format!("{name}-a"))).map(|name| (name.to_string(), Command { melody: format!("{name}-a"), repeat: None, volume: None })).collect();
     ConfigFile { version: FORMAT_VERSION, settings: Settings::default(), commands }
 }
 
@@ -104,7 +104,13 @@ pub fn load_config(data_dir: &Path) -> Result<(ConfigFile, Vec<String>), DataErr
     if config.version < FORMAT_VERSION {
         migrate_config(&mut config);
     }
-    let warnings = sanitize_config(&mut config);
+    let mut warnings = sanitize_config(&mut config);
+    for (name, command) in seed_config(&Factory::embedded()).commands {
+        if let std::collections::btree_map::Entry::Vacant(e) = config.commands.entry(name) {
+            warnings.push(format!("command '{}' seeded to factory default '{}'", e.key(), command.melody));
+            e.insert(command);
+        }
+    }
     if !warnings.is_empty() {
         save_config(data_dir, &config)?;
     }

@@ -37,12 +37,12 @@ fn export_names_skips_factory_with_warning() {
     let dir = workdir("exnames");
     std::fs::copy("tests/fixtures/demo-melody.json", dir.join("melodies").join("demo.json")).unwrap();
     let bundle = dir.join("bundle.json");
-    let output = cmd(&dir).args(["--export", "demo", "notify-1", "-o"]).arg(&bundle).output().unwrap();
+    let output = cmd(&dir).args(["--export", "demo", "done-a", "-o"]).arg(&bundle).output().unwrap();
     assert!(output.status.success());
     let text = String::from_utf8(output.stderr).unwrap();
     assert!(text.contains("factory melody"), "got: {text}");
     let bundle_text = std::fs::read_to_string(&bundle).unwrap();
-    assert!(bundle_text.contains("\"demo\"") && !bundle_text.contains("notify-1"));
+    assert!(bundle_text.contains("\"demo\"") && !bundle_text.contains("done-a"));
 }
 
 #[test]

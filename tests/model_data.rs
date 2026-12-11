@@ -23,9 +23,27 @@ fn config_round_trip() {
     let back: ConfigFile = serde_json::from_str(&json).unwrap();
     assert_eq!(config, back);
     for (name, command) in &back.commands {
-        assert_eq!(command.melody, format!("{name}-1"));
+        assert_eq!(command.melody, format!("{name}-a"));
         assert!(factory.melodies.contains_key(&command.melody), "{name} points at missing factory melody");
     }
+}
+
+#[test]
+fn load_config_backfills_missing_starter_commands() {
+    let dir = std::env::temp_dir().join(format!("not-test-backfill-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut seeded = ConfigFile { version: FORMAT_VERSION, settings: Settings::default(), commands: std::collections::BTreeMap::new() };
+    seeded.commands.insert("mine".to_string(), Command { melody: "done-a".to_string(), repeat: None, volume: None });
+    save_config(&dir, &seeded).unwrap();
+    let (config, warnings) = load_config(&dir).unwrap();
+    assert_eq!(config.commands.len(), 7);
+    assert_eq!(config.commands["error"].melody, "error-a");
+    assert_eq!(config.commands["mine"].melody, "done-a");
+    assert_eq!(warnings.len(), 6);
+    let (config2, warnings2) = load_config(&dir).unwrap();
+    assert_eq!(config2.commands.len(), 7);
+    assert!(warnings2.is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]
