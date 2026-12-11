@@ -1,0 +1,207 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Mario stage clear frag",
+  "tempo": 160,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "brass",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 76,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 79,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 86,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 88,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 73,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 74,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 75,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 76,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 77,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 78,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 10,
+      "pad": 0
+    },
+    {
+      "start": 12,
+      "len": 10,
+      "pad": 1
+    },
+    {
+      "start": 23,
+      "len": 10,
+      "pad": 2
+    },
+    {
+      "start": 35,
+      "len": 10,
+      "pad": 3
+    },
+    {
+      "start": 46,
+      "len": 10,
+      "pad": 4
+    },
+    {
+      "start": 58,
+      "len": 43,
+      "pad": 5
+    }
+  ]
+}

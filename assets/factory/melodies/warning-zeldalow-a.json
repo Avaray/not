@@ -1,0 +1,202 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Zelda low-HP beep",
+  "tempo": 160,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "square",
+        "note": 88,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 89,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 90,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 91,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 92,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 93,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 94,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 95,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 96,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 97,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 98,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 99,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 6,
+      "pad": 0
+    },
+    {
+      "start": 24,
+      "len": 6,
+      "pad": 0
+    },
+    {
+      "start": 48,
+      "len": 6,
+      "pad": 0
+    },
+    {
+      "start": 72,
+      "len": 6,
+      "pad": 0
+    },
+    {
+      "start": 96,
+      "len": 19,
+      "pad": 0
+    }
+  ]
+}

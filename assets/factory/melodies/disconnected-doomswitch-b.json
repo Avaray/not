@@ -1,0 +1,187 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Doom switch klak",
+  "tempo": 150,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "tick",
+        "note": 60,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 95,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 61,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 62,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 63,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 64,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 65,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 66,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 67,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 68,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 69,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "tick",
+        "note": 70,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 8,
+      "pad": 0
+    },
+    {
+      "start": 0,
+      "len": 6,
+      "pad": 1
+    }
+  ]
+}

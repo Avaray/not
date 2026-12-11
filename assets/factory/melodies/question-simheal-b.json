@@ -1,0 +1,192 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Sims plumbob-ish (pitched approx)",
+  "tempo": 150,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "shimmer",
+        "note": 88,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 91,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 86,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 89,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 90,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 91,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 92,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 93,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 94,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 95,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 96,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      },
+      {
+        "instrument": "shimmer",
+        "note": 97,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 30
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 10,
+      "pad": 0
+    },
+    {
+      "start": 12,
+      "len": 10,
+      "pad": 1
+    },
+    {
+      "start": 23,
+      "len": 24,
+      "pad": 2
+    }
+  ]
+}

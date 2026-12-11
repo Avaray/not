@@ -1,0 +1,202 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Mario hurry-up motif",
+  "tempo": 160,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "lead",
+        "note": 83,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 81,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 79,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 85,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 86,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 87,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 88,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 89,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 90,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 91,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "lead",
+        "note": 92,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 10,
+      "pad": 0
+    },
+    {
+      "start": 12,
+      "len": 10,
+      "pad": 1
+    },
+    {
+      "start": 23,
+      "len": 10,
+      "pad": 2
+    },
+    {
+      "start": 35,
+      "len": 10,
+      "pad": 1
+    },
+    {
+      "start": 46,
+      "len": 29,
+      "pad": 0
+    }
+  ]
+}

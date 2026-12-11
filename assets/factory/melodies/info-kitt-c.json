@@ -1,0 +1,197 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "KITT scanner wuu",
+  "tempo": 120,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "robot",
+        "note": 67,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 68,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 69,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 70,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 71,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 73,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 74,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 75,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 76,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "robot",
+        "note": 77,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 29,
+      "pad": 0
+    },
+    {
+      "start": 34,
+      "len": 29,
+      "pad": 1
+    },
+    {
+      "start": 67,
+      "len": 29,
+      "pad": 0
+    },
+    {
+      "start": 101,
+      "len": 38,
+      "pad": 1
+    }
+  ]
+}

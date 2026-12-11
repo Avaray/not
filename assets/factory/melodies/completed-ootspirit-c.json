@@ -1,0 +1,192 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "OoT spirit chime",
+  "tempo": 140,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "chirp",
+        "note": 79,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 83,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 86,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 80,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 81,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 82,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 83,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 85,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 86,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 87,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 88,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 19,
+      "pad": 0
+    },
+    {
+      "start": 24,
+      "len": 19,
+      "pad": 1
+    },
+    {
+      "start": 48,
+      "len": 48,
+      "pad": 2
+    }
+  ]
+}

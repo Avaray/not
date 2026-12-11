@@ -1,0 +1,197 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Simon 4 tones",
+  "tempo": 120,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "triangle",
+        "note": 68,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 63,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 59,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 56,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 69,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 70,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 71,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 35,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 65,
+          "reso": 0
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 29,
+      "pad": 0
+    },
+    {
+      "start": 38,
+      "len": 29,
+      "pad": 1
+    },
+    {
+      "start": 77,
+      "len": 29,
+      "pad": 2
+    },
+    {
+      "start": 115,
+      "len": 48,
+      "pad": 3
+    }
+  ]
+}
