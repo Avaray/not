@@ -18,6 +18,14 @@ Date: 2026-12-11 · Context: `directories` may return no config dir on odd syste
 
 Date: 2026-12-11 · Context: the spec says user data is clamped with a warning and never panics. Decision: values that parse but exceed limits are clamped with a warning; values that fail JSON parsing (wrong type, huge integers) make that file corrupt — config exits 3, library files are skipped with a warning. Consequences: simple structs, no raw/validated type split; imports stay strict either way.
 
+### DEC-006 — TUI key conflicts
+
+Date: 2026-12-11 · Context: pad keys (qwer/asdf/zxcv) collide with app shortcuts (q quit, e edit, d duplicate, s save-sound, v multi-select, Space play). Decision: letters play pads only in Pads focus; Enter edits the selected pad; q quits everywhere except Pads focus (where it plays pad 8); Q quits everywhere; Space plays/stops everywhere; v toggles multi-select in Tracker focus; F2 opens Settings. Consequences: spec shortcuts adjusted; Help documents the real bindings.
+
+### DEC-007 — TUI audio shortcuts for stage 3
+
+Date: 2026-12-11 · Context: pad preview must feel instant and playback needs a position cursor. Decision: pad buffers render on first hit and cache (background prerender deferred to stage 4); playback position comes from a wall clock started at play time, not from the mixer. Consequences: first pad hit may take ~100 ms; UI cursor may drift a few ms from real audio; both fine for stage 3.
+
 ### DEC-005 — Config repaired on disk
 
 Date: 2026-12-11 · Context: the spec says user config "is repaired with a warning". Decision: `config.json` is rewritten (atomically) when repairs were needed; library files are repaired in memory only and normalized on next save. Consequences: config self-heals; user melody files are never rewritten behind their back.

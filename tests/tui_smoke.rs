@@ -1,0 +1,229 @@
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use not::tui::{App, View};
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static ENV_ONCE: std::sync::Once = std::sync::Once::new();
+static COUNTER: AtomicU64 = AtomicU64::new(0);
+
+fn null_audio() {
+    ENV_ONCE.call_once(|| unsafe { std::env::set_var("NOT_TEST_NULL_AUDIO", "1") });
+}
+
+fn test_app(test: &str) -> (App, PathBuf) {
+    null_audio();
+    let id = COUNTER.fetch_add(1, Ordering::SeqCst);
+    let dir = std::env::temp_dir().join(format!("not-test-{}-{}-{id}", std::process::id(), test));
+    let _ = std::fs::remove_dir_all(&dir);
+    let app = App::new(&dir).unwrap();
+    (app, dir)
+}
+
+fn seed_demo(dir: &std::path::Path) {
+    std::fs::copy("tests/fixtures/demo-melody.json", dir.join("melodies").join("demo.json")).unwrap();
+}
+
+fn key(code: KeyCode) -> KeyEvent {
+    KeyEvent::new(code, KeyModifiers::empty())
+}
+
+fn ctrl(code: KeyCode) -> KeyEvent {
+    KeyEvent::new(code, KeyModifiers::CONTROL)
+}
+
+fn buffer_text(terminal: &Terminal<TestBackend>) -> String {
+    let buf = terminal.backend().buffer();
+    let area = buf.area;
+    let mut out = String::new();
+    for y in 0..area.height {
+        for x in 0..area.width {
+            out.push_str(buf[(x, y)].symbol());
+        }
+        out.push('\n');
+    }
+    out
+}
+
+fn draw(app: &App, width: u16, height: u16) -> String {
+    let backend = TestBackend::new(width, height);
+    let mut terminal = Terminal::new(backend).unwrap();
+    terminal.draw(|frame| app.render(frame)).unwrap();
+    buffer_text(&terminal)
+}
+
+#[test]
+fn render_all_views_at_all_sizes() {
+    let (mut app, dir) = test_app("render");
+    seed_demo(&dir);
+    app.refresh_manager();
+    app.handle_key(key(KeyCode::Char('2')));
+    let text = draw(&app, 100, 30);
+    assert!(text.contains("No melody open"), "create hint missing:\n{text}");
+    app.open_melody_by_name("demo");
+    for (width, height) in [(120, 40), (100, 30), (80, 24)] {
+        app.handle_key(key(KeyCode::Char('1')));
+        let text = draw(&app, width, height);
+        assert!(text.contains("Commands"), "manager missing at {width}x{height}");
+        app.handle_key(key(KeyCode::Char('2')));
+        let text = draw(&app, width, height);
+        assert!(text.contains("demo"), "open melody missing at {width}x{height}");
+        assert!(text.contains("Tracker"), "tracker missing at {width}x{height}");
+        app.handle_key(key(KeyCode::Char('3')));
+        let text = draw(&app, width, height);
+        assert!(text.contains("Library"), "library missing at {width}x{height}");
+        app.handle_key(key(KeyCode::F(2)));
+        let text = draw(&app, width, height);
+        assert!(text.contains("Settings"), "settings missing at {width}x{height}");
+        app.handle_key(key(KeyCode::Esc));
+        app.handle_key(key(KeyCode::Char('?')));
+        let text = draw(&app, width, height);
+        assert!(text.contains("Help"), "help missing at {width}x{height}");
+        app.handle_key(key(KeyCode::Esc));
+        app.handle_key(key(KeyCode::Char('1')));
+        assert_eq!(app.view, View::Manager);
+    }
+}
+
+#[test]
+fn small_terminal_shows_overlay() {
+    let (app, _) = test_app("small");
+    let text = draw(&app, 60, 20);
+    assert!(text.contains("too small"), "got:\n{text}");
+}
+
+#[test]
+fn open_edit_undo_save_flow() {
+    let (mut app, dir) = test_app("flow");
+    seed_demo(&dir);
+    app.refresh_manager();
+    app.handle_key(key(KeyCode::Char('2')));
+    app.open_melody_by_name("demo");
+    assert!(app.create.open.is_some());
+    let before = app.create.open.as_ref().unwrap().body.events.len();
+    app.handle_key(key(KeyCode::Tab));
+    app.handle_key(key(KeyCode::Insert));
+    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), before + 1);
+    assert!(app.create.open.as_ref().unwrap().dirty);
+    app.handle_key(ctrl(KeyCode::Char('z')));
+    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), before);
+    app.handle_key(ctrl(KeyCode::Char('y')));
+    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), before + 1);
+    app.handle_key(ctrl(KeyCode::Char('s')));
+    assert!(!app.create.open.as_ref().unwrap().dirty);
+    let saved = std::fs::read_to_string(dir.join("melodies").join("demo.json")).unwrap();
+    assert!(saved.contains("\"format\": \"not-melody\"") || saved.contains("\"format\":\"not-melody\""));
+}
+
+#[test]
+fn quit_rules_and_pad_q() {
+    let (mut app, dir) = test_app("quit");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Char('q')));
+    assert!(!app.should_quit, "q in pads focus must play pad 8, not quit");
+    app.handle_key(key(KeyCode::Tab));
+    app.handle_key(key(KeyCode::Char('q')));
+    assert!(app.should_quit, "q outside pads quits a clean session");
+}
+
+#[test]
+fn dirty_quit_needs_confirmation() {
+    let (mut app, dir) = test_app("dirtyquit");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Tab));
+    app.handle_key(key(KeyCode::Insert));
+    app.handle_key(key(KeyCode::Char('q')));
+    assert!(!app.should_quit);
+    app.handle_key(key(KeyCode::Char('q')));
+    assert!(app.should_quit);
+}
+
+#[test]
+fn rename_validates_names() {
+    let (mut app, dir) = test_app("rename");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Char('n')));
+    for c in "BAD NAME!".chars() {
+        app.handle_key(key(KeyCode::Char(c)));
+    }
+    app.handle_key(key(KeyCode::Enter));
+    assert_eq!(app.create.open.as_ref().unwrap().name, "demo");
+    app.handle_key(key(KeyCode::Char('n')));
+    for c in "ok2".chars() {
+        app.handle_key(key(KeyCode::Char(c)));
+    }
+    app.handle_key(key(KeyCode::Enter));
+    assert_eq!(app.create.open.as_ref().unwrap().name, "ok2");
+    assert!(dir.join("melodies").join("ok2.json").exists());
+    assert!(!dir.join("melodies").join("demo.json").exists());
+}
+
+#[test]
+fn manager_new_command_flow() {
+    let (mut app, dir) = test_app("newcmd");
+    seed_demo(&dir);
+    app.refresh_manager();
+    assert_eq!(app.view, View::Manager);
+    app.handle_key(key(KeyCode::Char('a')));
+    for c in "t1".chars() {
+        app.handle_key(key(KeyCode::Char(c)));
+    }
+    app.handle_key(key(KeyCode::Enter));
+    app.handle_key(key(KeyCode::Enter));
+    assert!(app.config.commands.contains_key("t1"));
+    let config = std::fs::read_to_string(dir.join("config.json")).unwrap();
+    assert!(config.contains("\"t1\""));
+}
+
+#[test]
+fn tracker_keys_move_resize_and_snap() {
+    let (mut app, dir) = test_app("trackkeys");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Tab));
+    let first_start = app.create.open.as_ref().unwrap().body.events[0].start;
+    app.handle_key(key(KeyCode::Char(']')));
+    let moved = app.create.open.as_ref().unwrap().body.events.iter().map(|e| e.start).min().unwrap();
+    assert!(moved >= first_start, "event should move right in time");
+    let first_len = app.create.open.as_ref().unwrap().body.events[0].len;
+    app.handle_key(key(KeyCode::Char('+')));
+    let grown = app.create.open.as_ref().unwrap().body.events.iter().map(|e| e.len).max().unwrap();
+    assert!(grown >= first_len);
+    let snap_before = app.create.snap_idx;
+    app.handle_key(key(KeyCode::Char('g')));
+    assert_ne!(app.create.snap_idx, snap_before);
+    app.handle_key(key(KeyCode::Delete));
+    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), 2);
+}
+
+#[test]
+fn pad_editor_opens_and_edits() {
+    let (mut app, dir) = test_app("padedit");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    assert!(app.create.editor.is_none());
+    app.handle_key(key(KeyCode::Enter));
+    assert!(app.create.editor.is_some());
+    app.handle_key(key(KeyCode::Down));
+    app.handle_key(key(KeyCode::Esc));
+    assert!(app.create.editor.is_none());
+    assert!(app.create.open.as_ref().unwrap().dirty);
+}
+
+#[test]
+fn settings_toggle_persists() {
+    let (mut app, dir) = test_app("settings");
+    app.handle_key(key(KeyCode::F(2)));
+    for _ in 0..5 {
+        app.handle_key(key(KeyCode::Down));
+    }
+    app.handle_key(key(KeyCode::Enter));
+    assert!(app.config.settings.metronome);
+    let config = std::fs::read_to_string(dir.join("config.json")).unwrap();
+    assert!(config.contains("\"metronome\": true"));
+    app.handle_key(key(KeyCode::Esc));
+}

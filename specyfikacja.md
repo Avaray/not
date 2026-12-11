@@ -202,14 +202,14 @@ Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-po
 
 ## 8. TUI (ratatui + crossterm, ciemny motyw, angielski)
 
-**Widoki (osobne ekrany, nie jeden zatłoczony):** Manager (komendy i melodyjki użytkownika), Create (tryb skupiony na tworzeniu, bez drzewka), Library (biblioteka fabryczna tylko do odczytu), Settings (okno modalne), Help (okno modalne ze skrótami, klawisz `?`). Przełączanie: `1` Manager, `2` Create, `3` Library, `?` Help, `q` wyjście (z potwierdzeniem przy niezapisanych zmianach). Dolny pasek statusu zawsze pokazuje kontekstowe skróty i stan (niezapisane zmiany `●`, daemon, urządzenie audio).
+**Widoki (osobne ekrany, nie jeden zatłoczony):** Manager (komendy i melodyjki użytkownika), Create (tryb skupiony na tworzeniu, bez drzewka), Library (biblioteka fabryczna tylko do odczytu), Settings (okno modalne), Help (okno modalne ze skrótami, klawisz `?`). Przełączanie: `1` Manager, `2` Create, `3` Library, `?` Help, F2 Settings, `q` wyjście (z potwierdzeniem przy niezapisanych zmianach). `q` gra pad w fokusie padów, więc tam wychodzi się przez `Q` (działa wszędzie). Dolny pasek statusu zawsze pokazuje kontekstowe skróty i stan (niezapisane zmiany `●`, daemon, urządzenie audio).
 
 **Manager (widok 1):** dwie zakładki (Tab): Commands i Melodies. Commands: tabela komend (komenda, melodyjka, tempo, zdarzenia, czas, znacznik nadpisań `*`), filtrowanie po nazwie (`/`), podgląd fali wybranej komendy (statyczny wykres ze znaków blokowych, renderowany raz funkcją z sekcji 7) oraz pasek postępu odtwarzania z podziałką taktową. Akcje: Enter edytuje melodyjkę (przejście do Create), `p` podgląd dźwięku, `m` zmiana melodyjki (przeglądarka), `o` nadpisania komendy (repeat/gap/volume), `a` nowa komenda, `d` duplikuj komendę, Delete usuwa komendę (plik melodyjki zostaje). Melodies: melodyjki użytkownika (edycja, duplikowanie, usuwanie plików, eksport). `e` Export JSON, `r` Export WAV, `i` Import (okienko ze ścieżką i podpowiedzią bieżącego katalogu). Nazwa walidowana na bieżąco.
 
 **Pady w trybie Create (3×4):**
 
 - Każdy pad ma instrument (własny kolor) i nutę. Klawisz gra dźwięk natychmiast; kliknięcie myszą też działa, gdy terminal ją wspiera (opcjonalnie, domyślnie włączone).
-- Klawisz `e` na zaznaczonym padzie otwiera okienko: lista instrumentów + nazwa nuty ze zmianą oktawy (`-`/`+`, `PgDn`/`PgUp`). Każda zmiana gra próbkę. Pod spodem sekcja makropokręteł (`k` zwija/rozwija): `level`, `brightness`, `decay`, `detune`, `grit` jako paski 0–100 (`-`/`+`), zmienione oznaczone `*`, `0` wraca do domyślnej. W trybie kompaktowym (mała wysokość) tryb jednego wiersza: `[`/`]` wybiera parametr, `-`/`+` zmienia wartość. `l` wczytuje dźwięk z biblioteki, `s` zapisuje pad jako dźwięk użytkownika.
+- Enter na zaznaczonym padzie otwiera okienko (`e` gra pad, więc nie może otwierać): lista instrumentów + nazwa nuty ze zmianą oktawy (`-`/`+`, `PgDn`/`PgUp`). Każda zmiana gra próbkę. Pod spodem sekcja makropokręteł (`k` zwija/rozwija): `level`, `brightness`, `decay`, `detune`, `grit` jako paski 0–100 (`-`/`+`), zmienione oznaczone `*`, `0` wraca do domyślnej. W trybie kompaktowym (mała wysokość) tryb jednego wiersza: `[`/`]` wybiera parametr, `-`/`+` zmienia wartość. `l` wczytuje dźwięk z biblioteki, `s` zapisuje pad jako dźwięk użytkownika.
 - **Wybór presetu:** `t` otwiera listę presetów (fabryczne + użytkownika), Enter kopiuje 12 padów do melodyjki; `T` zapisuje bieżący zestaw jako preset użytkownika.
 - **Szybki start zestawu:** wybierz instrument i „mood” (Cheerful, Serious, Alarm, Mysterious), a program rozkłada nuty skali na 12 padów (kolejno: pentatonika durowa, molowa, skala z trytonem, skala całotonowa). Transpozycja całego zestawu (±1 półton, ±oktawa).
 - Klawisze: domyślnie `q w e r / a s d f / z x c v` z ustawienia `keymap`. Zmiana w Settings przez „wybierz pad → naciśnij klawisz”, z wykrywaniem konfliktów. Skróty ignorowane, gdy aktywne jest pole tekstowe.
@@ -219,7 +219,7 @@ Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-po
 **Tracker (zamiast piano-roll, w trybie Create):**
 
 - Tabela zdarzeń sortowana po czasie, kolumny: Lp., czas (takty + ms), pad, instrument (z kolorem), nuta, długość. Siatka z przyciąganiem: 1/4, 1/8, 1/16, 1/32, wyłączona (klawisz `g` przełącza). Wiersz podsumowania pokazuje całkowity czas i linię limitu 10 s.
-- Skróty: `Insert`/`Enter` dodaje zdarzenie w miejscu kursora czasowego, strzałki nawigują, `[`/`]` przesuwa w czasie o krok siatki, `+`/`-` zmienia długość, `,`/`.` (lub `PgUp`/`PgDn`) zmienia pad, Delete usuwa, Ctrl+D duplikuje, Spacja zaznacza wiele wierszy. **Undo/redo** (Ctrl+Z / Ctrl+Y) jest obowiązkowe.
+- Skróty: `Insert`/`Enter` dodaje zdarzenie w miejscu kursora czasowego, strzałki nawigują, `[`/`]` przesuwa w czasie o krok siatki, `+`/`-` zmienia długość, `,`/`.` (lub `PgUp`/`PgDn`) zmienia pad, Delete usuwa, Ctrl+D duplikuje, `v` zaznacza wiele wierszy (spacja gra i stopuje we wszystkich widokach). **Undo/redo** (Ctrl+Z / Ctrl+Y) jest obowiązkowe.
 - Zdarzenie nie może wyjść poza limit 10 s ani nakładać się na ten sam pad w tym samym miejscu. Kursor odtwarzania podświetla bieżące wiersze.
 
 **Nagrywanie (w trybie Create):**
@@ -227,7 +227,7 @@ Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-po
 - REC + pady: naciśnięcie klawisza zaczyna zdarzenie, puszczenie ustawia jego długość. Opcjonalny metronom (kliknięcie na dobę) i odliczanie jednego taktu. Tempo ustawia pole 60–200 BPM (`-`/`+`).
 - Kwantyzacja do wybranej siatki przy zakończeniu nagrania (domyślnie włączona). Nagrywanie dokłada do istniejących zdarzeń (overdub), a Undo cofa całe nagranie.
 
-**Transport i pola melodyjki (tryb Create):** ▶/■ (spacja), pętla podglądu, głośność melodyjki, pola `repeat.count` i `gap_ms`, tempo, nazwa (walidowana na bieżąco) i opis, Save (Ctrl+S), Duplicate, Delete, Export (JSON/WAV), Import. Settings: głośność główna, `max_queue`, `idle_timeout_s`, metronom, mapa klawiszy.
+**Transport i pola melodyjki (tryb Create):** ▶/■ (spacja), pętla podglądu (`l`), głośność melodyjki, pola `repeat.count` i `gap_ms`, tempo, nazwa (walidowana na bieżąco) i opis, Save (Ctrl+S), Duplicate, Delete, Export (JSON/WAV), Import, nowa melodyjka (`N`). Tab przełącza fokus pady/tracker/transport. Settings: głośność główna, `max_queue`, `idle_timeout_s`, metronom, mapa klawiszy.
 
 **Library (widok 3):** trzy sekcje (Tab): Melodies (27), Presets (5), Sounds (~20), wszystko tylko do odczytu. Melodyjka: `u` „Use as…” kopiuje do użytkownika i dokłada wolną komendę. Preset: `a` wstawia do melodyjki otwartej w Create, `u` kopiuje do presetów użytkownika. Dźwięk: `l` wczytuje do zaznaczonego pada w Create, `u` kopiuje do dźwięków użytkownika.
 

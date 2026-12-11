@@ -99,8 +99,13 @@ pub fn run(cli: &Cli) -> i32 {
     }
 
     if cli.tui {
-        eprintln!("the TUI arrives in stage 3");
-        return 1;
+        #[cfg(feature = "tui")]
+        return crate::tui::run(&data_dir);
+        #[cfg(not(feature = "tui"))]
+        {
+            eprintln!("this build has no TUI (reinstall with default features)");
+            return 1;
+        }
     }
 
     if let Some(repeat) = cli.repeat

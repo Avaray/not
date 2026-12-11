@@ -46,15 +46,14 @@ pub enum ClientError {
 }
 
 pub fn ensure_daemon(data_dir: &Path) -> Result<DaemonClient, ClientError> {
-    match DaemonClient::connect(data_dir) {
-        Ok(mut client) => match client.request(RequestBody::Ping) {
+    if let Ok(mut client) = DaemonClient::connect(data_dir) {
+        match client.request(RequestBody::Ping) {
             Ok(response) if response.version.as_deref() == Some(env!("CARGO_PKG_VERSION")) => return Ok(client),
             Ok(_) => {
                 let _ = client.request(RequestBody::Shutdown);
             }
             Err(_) => {}
-        },
-        Err(_) => {}
+        }
     }
     if spawn_daemon(data_dir).is_err() {
         return Err(ClientError::Unavailable);
