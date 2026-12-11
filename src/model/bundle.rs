@@ -5,7 +5,6 @@ use thiserror::Error;
 pub enum FileKind {
     Melody,
     Sound,
-    Preset,
     Bundle,
 }
 
@@ -15,7 +14,7 @@ pub enum ImportError {
     TooLarge { size: usize },
     #[error("invalid JSON: {message}")]
     InvalidJson { message: String },
-    #[error("unknown format '{found}', expected one of: {FORMAT_MELODY}, {FORMAT_SOUND}, {FORMAT_PRESET}, {FORMAT_BUNDLE}")]
+    #[error("unknown format '{found}', expected one of: {FORMAT_MELODY}, {FORMAT_SOUND}, {FORMAT_BUNDLE}")]
     UnknownFormat { found: String },
     #[error("unsupported file version {found}, newest supported is {FORMAT_VERSION}")]
     UnsupportedVersion { found: u32 },
@@ -34,7 +33,6 @@ pub fn detect_format(bytes: &[u8]) -> Result<FileKind, ImportError> {
     match format.as_str() {
         FORMAT_MELODY => Ok(FileKind::Melody),
         FORMAT_SOUND => Ok(FileKind::Sound),
-        FORMAT_PRESET => Ok(FileKind::Preset),
         FORMAT_BUNDLE => Ok(FileKind::Bundle),
         _ => Err(ImportError::UnknownFormat { found: format }),
     }
@@ -74,17 +72,6 @@ pub fn parse_sound_bytes(bytes: &[u8]) -> Result<(Pad, Vec<String>), ImportError
         return Err(ImportError::Validation { name: "(file)".to_string(), problems });
     }
     Ok((pad, tweak_warnings(bytes)))
-}
-
-pub fn parse_preset_bytes(bytes: &[u8]) -> Result<(Kit, Vec<String>), ImportError> {
-    let file: PresetFile = serde_json::from_slice(bytes).map_err(|e| ImportError::InvalidJson { message: e.to_string() })?;
-    check_version(file.version)?;
-    let kit = Kit { grid: file.grid, pads: file.pads };
-    let problems = check_kit_strict("(file)", &kit);
-    if !problems.is_empty() {
-        return Err(ImportError::Validation { name: "(file)".to_string(), problems });
-    }
-    Ok((kit, tweak_warnings(bytes)))
 }
 
 pub fn parse_bundle_bytes(bytes: &[u8]) -> Result<(Vec<NamedMelody>, Vec<String>), ImportError> {

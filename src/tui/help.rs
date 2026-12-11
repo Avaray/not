@@ -12,26 +12,20 @@ pub fn help_lines(view: View) -> Vec<(&'static str, &'static str)> {
     match view {
         View::Manager => lines.extend([("Tab", "Commands / Melodies"), ("↑↓ / /", "move / filter"), ("Enter", "edit melody"), ("Space / p", "preview"), ("m / o", "remap melody / overrides"), ("a / d / Del", "add / duplicate / delete"), ("e / r / i", "export JSON / WAV / import")]),
         View::Create => lines.extend([
-            ("Tab", "steps / tracker / transport / pads"),
+            ("Tab", "steps / tracker / transport"),
             ("Enter (steps)", "track voice editor"),
             ("a-l / Shift", "write note / hear only (steps)"),
             ("t / m / z x", "tie / mute track / octave (steps)"),
             ("g (steps)", "grid 1/16 / 1/32 / 1/8"),
-            ("QWER…", "play pads (pads focus)"),
-            ("Enter", "edit selected pad"),
-            ("t / T", "apply / save kit preset"),
-            ("M", "mood scales"),
             ("- = _ +", "transpose semitone / octave"),
-            ("R", "record (press again or release)"),
-            ("u", "recording quantize on/off"),
             ("Ins / Del / ^D", "add / delete / duplicate event"),
-            ("[ ] + - , .", "move / length / pad"),
+            ("[ ] + - , .", "move / length / voice"),
             ("g / v", "snap grid / multi-select"),
             ("Space / l", "play-stop / loop"),
             ("^S ^Z ^Y", "save / undo / redo"),
             ("n / N / D", "rename / new melody / edit description"),
         ]),
-        View::Library => lines.extend([("Tab", "melodies / presets / sounds"), ("Enter", "open melody / apply preset / load sound"), ("Space / p", "preview melody / strum preset / play sound"), ("u", "copy to my library"), ("a", "apply preset to open melody"), ("l", "load sound to selected pad")]),
+        View::Library => lines.extend([("Tab", "melodies / sounds"), ("Enter", "open melody / preview sound"), ("Space / p", "preview"), ("u", "copy to my library")]),
     }
     lines
 }

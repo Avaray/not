@@ -55,14 +55,11 @@ fn export_errors() {
 }
 
 #[test]
-fn import_sound_and_preset_files() {
+fn import_sound_file() {
     let dir = workdir("exsingle");
     let sound = cmd(&dir).arg("--import").arg("assets/factory/sounds/blip.json").output().unwrap();
     assert!(sound.status.success(), "stderr: {}", String::from_utf8_lossy(&sound.stderr));
     assert!(dir.join("sounds").join("blip.json").exists());
-    let preset = cmd(&dir).arg("--import").arg("assets/factory/presets/nothing.json").output().unwrap();
-    assert!(preset.status.success());
-    assert!(dir.join("presets").join("nothing.json").exists());
 }
 
 #[test]

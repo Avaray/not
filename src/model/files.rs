@@ -7,7 +7,6 @@ use thiserror::Error;
 pub const ENV_DATA_DIR: &str = "NOT_DATA_DIR";
 pub const CONFIG_NAME: &str = "config.json";
 pub const MELODIES_DIR: &str = "melodies";
-pub const PRESETS_DIR: &str = "presets";
 pub const SOUNDS_DIR: &str = "sounds";
 pub const SOCKET_NAME: &str = "daemon.sock";
 
@@ -65,7 +64,7 @@ pub fn socket_path(data_dir: &Path) -> PathBuf {
 }
 
 pub fn ensure_layout(data_dir: &Path) -> Result<(), DataError> {
-    for sub in ["", MELODIES_DIR, PRESETS_DIR, SOUNDS_DIR] {
+    for sub in ["", MELODIES_DIR, SOUNDS_DIR] {
         let dir = data_dir.join(sub);
         fs::create_dir_all(&dir).map_err(|source| DataError::DataDir { path: dir.clone(), source })?;
     }
@@ -176,30 +175,6 @@ pub fn save_sound(data_dir: &Path, name: &str, pad: &Pad) -> Result<(), DataErro
     ensure_layout(data_dir)?;
     let path = data_dir.join(SOUNDS_DIR).join(format!("{name}.json"));
     let file = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: pad.instrument, note: pad.note, tweaks: pad.tweaks };
-    let bytes = serde_json::to_vec_pretty(&file).map_err(|e| DataError::CorruptFile { path: path.clone(), message: e.to_string() })?;
-    atomic_write(&path, &bytes)
-}
-
-pub fn load_preset(data_dir: &Path, name: &str) -> Result<(Kit, Vec<String>), DataError> {
-    let path = data_dir.join(PRESETS_DIR).join(format!("{name}.json"));
-    let bytes = fs::read(&path).map_err(|source| DataError::Read { path: path.clone(), source })?;
-    let file: PresetFile = serde_json::from_slice(&bytes).map_err(|e| DataError::CorruptFile { path: path.clone(), message: e.to_string() })?;
-    if file.format != FORMAT_PRESET {
-        return Err(DataError::WrongFormat { path, found: file.format, expected: FORMAT_PRESET });
-    }
-    if file.version > FORMAT_VERSION {
-        return Err(DataError::UnsupportedFileVersion { path, found: file.version });
-    }
-    let mut kit = Kit { grid: file.grid, pads: file.pads };
-    let mut warnings = Vec::new();
-    sanitize_kit(&mut kit, &mut warnings);
-    Ok((kit, warnings))
-}
-
-pub fn save_preset(data_dir: &Path, name: &str, kit: &Kit) -> Result<(), DataError> {
-    ensure_layout(data_dir)?;
-    let path = data_dir.join(PRESETS_DIR).join(format!("{name}.json"));
-    let file = PresetFile { format: FORMAT_PRESET.to_string(), version: FORMAT_VERSION, grid: kit.grid, pads: kit.pads.clone() };
     let bytes = serde_json::to_vec_pretty(&file).map_err(|e| DataError::CorruptFile { path: path.clone(), message: e.to_string() })?;
     atomic_write(&path, &bytes)
 }

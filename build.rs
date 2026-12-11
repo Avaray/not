@@ -4,7 +4,7 @@ fn main() {
     println!("cargo::rerun-if-changed=assets/factory");
     let root = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("assets/factory");
     let mut entries: Vec<(String, String, String)> = Vec::new();
-    for kind in ["melodies", "presets", "sounds"] {
+    for kind in ["melodies", "sounds"] {
         let mut files: Vec<PathBuf> = std::fs::read_dir(root.join(kind)).map(|entries| entries.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().and_then(|e| e.to_str()) == Some("json")).collect()).unwrap_or_default();
         files.sort();
         for path in files {

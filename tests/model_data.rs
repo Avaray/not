@@ -65,18 +65,12 @@ fn bundle_write_and_parse_round_trip() {
 }
 
 #[test]
-fn sound_and_preset_round_trip() {
+fn sound_round_trip() {
     let sound = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: InstrumentId::Blip, note: 72, tweaks: Tweaks::default() };
     let json = serde_json::to_string(&sound).unwrap();
     assert_eq!(detect_format(json.as_bytes()).unwrap(), FileKind::Sound);
     let (pad, _) = parse_sound_bytes(json.as_bytes()).unwrap();
     assert_eq!(pad.note, 72);
-
-    let preset = PresetFile { format: FORMAT_PRESET.to_string(), version: FORMAT_VERSION, grid: [3, 4], pads: demo_kit().pads };
-    let json = serde_json::to_string(&preset).unwrap();
-    assert_eq!(detect_format(json.as_bytes()).unwrap(), FileKind::Preset);
-    let (kit, _) = parse_preset_bytes(json.as_bytes()).unwrap();
-    assert_eq!(kit.pads.len(), 12);
 }
 
 #[test]
@@ -175,7 +169,6 @@ fn corrupt_inputs_never_panic() {
         let _ = detect_format(&bytes);
         let _ = parse_melody_bytes(&bytes);
         let _ = parse_sound_bytes(&bytes);
-        let _ = parse_preset_bytes(&bytes);
         let _ = parse_bundle_bytes(&bytes);
         let _ = serde_json::from_slice::<ConfigFile>(&bytes);
     }

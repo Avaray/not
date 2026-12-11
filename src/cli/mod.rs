@@ -37,7 +37,7 @@ pub struct Cli {
     /// Export melodies to an exchange file (no names: all user melodies).
     #[arg(long, num_args = 0.., value_name = "NAME")]
     pub export: Option<Vec<String>>,
-    /// Import an exchange file (melody, sound, preset or bundle).
+    /// Import an exchange file (melody, sound or bundle).
     #[arg(long, value_name = "FILE")]
     pub import: Option<PathBuf>,
     /// Overwrite on name collisions during import.

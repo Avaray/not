@@ -9,7 +9,6 @@ fn end_sec(body: &MelodyBody) -> f32 {
 fn factory_counts() {
     let factory = Factory::embedded();
     assert_eq!(factory.melodies.len(), 31);
-    assert_eq!(factory.presets.len(), 6);
     assert_eq!(factory.sounds.len(), 14);
 }
 
@@ -24,15 +23,11 @@ fn factory_melodies_strict_valid_and_sized() {
 }
 
 #[test]
-fn factory_sounds_and_presets_valid() {
+fn factory_sounds_valid() {
     let factory = Factory::embedded();
     for (name, sound) in &factory.sounds {
         let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks };
         assert!(check_pad_strict(name, &pad).is_empty(), "{name} invalid");
-    }
-    for (name, preset) in &factory.presets {
-        let kit = Kit { grid: preset.grid, pads: preset.pads.clone() };
-        assert!(check_kit_strict(name, &kit).is_empty(), "{name} invalid");
     }
 }
 

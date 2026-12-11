@@ -1,6 +1,5 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use not::tui::create::CreateFocus;
-use not::tui::steps::AUDITION_SLOT;
 use not::tui::{App, View};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -119,30 +118,16 @@ fn open_edit_undo_save_flow() {
 }
 
 #[test]
-fn quit_rules_and_pad_q() {
+fn quit_rules() {
     let (mut app, dir) = test_app("quit");
     seed_demo(&dir);
     app.open_melody_by_name("demo");
-    for _ in 0..3 {
-        app.handle_key(key(KeyCode::Tab));
-    }
-    assert_eq!(app.create.focus, CreateFocus::Pads);
-    app.handle_key(key(KeyCode::Char('q')));
-    assert!(!app.should_quit, "q in pads focus must play a pad, not quit");
-    app.handle_key(key(KeyCode::Tab));
     assert_eq!(app.create.focus, CreateFocus::Steps);
     app.handle_key(key(KeyCode::Char('q')));
     assert!(!app.should_quit, "q in steps focus must not quit");
     app.handle_key(key(KeyCode::Tab));
     app.handle_key(key(KeyCode::Char('q')));
-    assert!(app.should_quit, "q outside pads/steps quits a clean session");
-}
-
-fn tab_to_pads(app: &mut App) {
-    for _ in 0..3 {
-        app.handle_key(key(KeyCode::Tab));
-    }
-    assert_eq!(app.create.focus, CreateFocus::Pads);
+    assert!(app.should_quit, "q outside steps quits a clean session");
 }
 
 #[test]
@@ -218,101 +203,37 @@ fn tracker_keys_move_resize_and_snap() {
 }
 
 #[test]
-fn pad_editor_opens_and_edits() {
-    let (mut app, dir) = test_app("padedit");
-    seed_demo(&dir);
-    app.open_melody_by_name("demo");
-    tab_to_pads(&mut app);
-    assert!(app.create.editor.is_none());
-    app.handle_key(key(KeyCode::Enter));
-    assert!(app.create.editor.is_some());
-    app.handle_key(key(KeyCode::Down));
-    app.handle_key(key(KeyCode::Esc));
-    assert!(app.create.editor.is_none());
-    assert!(app.create.open.as_ref().unwrap().dirty);
-}
-
-#[test]
-fn pad_press_gates_until_release() {
+fn steps_audition_gates_until_release() {
     let (mut app, dir) = test_app("padgate");
     seed_demo(&dir);
     app.refresh_manager();
     app.handle_key(key(KeyCode::Char('2')));
     app.open_melody_by_name("demo");
-    tab_to_pads(&mut app);
-    app.handle_key(key(KeyCode::Char('q')));
+    app.handle_key(key(KeyCode::Char('a')));
     assert!(app.audio.pad_held(0));
-    app.handle_key(key(KeyCode::Char('q')));
+    app.handle_key(key(KeyCode::Char('a')));
     assert!(app.audio.pad_held(0), "auto-repeat must not retrigger");
-    app.handle_release(key(KeyCode::Char('q')));
+    app.handle_release(key(KeyCode::Char('a')));
     assert!(!app.audio.pad_held(0));
+    app.handle_key(key(KeyCode::Char('s')));
+    assert!(app.audio.pad_held(0));
     app.handle_key(key(KeyCode::Char('1')));
-    app.handle_key(key(KeyCode::Char('2')));
-    app.handle_key(key(KeyCode::Char('w')));
-    assert!(app.audio.pad_held(1));
-    app.handle_key(key(KeyCode::Char('1')));
-    assert!(!app.audio.pad_held(1), "leaving Create must stop pads");
+    assert!(!app.audio.pad_held(0), "leaving Create must stop audition");
 }
 
 #[test]
-fn recording_press_press_stop_adds_two_events() {
-    let (mut app, dir) = test_app("rec");
-    seed_demo(&dir);
-    app.refresh_manager();
-    app.handle_key(key(KeyCode::Char('2')));
-    app.handle_key(key(KeyCode::Char('N')));
-    for c in "rectest".chars() {
-        app.handle_key(key(KeyCode::Char(c)));
-    }
-    app.handle_key(key(KeyCode::Enter));
-    let before = app.create.open.as_ref().unwrap().body.events.len();
-    assert_eq!(before, 0);
-    app.handle_key(key(KeyCode::Char('R')));
-    assert!(app.create.rec.is_some());
-    app.handle_key(key(KeyCode::Char('q')));
-    std::thread::sleep(std::time::Duration::from_millis(150));
-    app.handle_key(key(KeyCode::Char('q')));
-    std::thread::sleep(std::time::Duration::from_millis(150));
-    app.handle_key(key(KeyCode::Char('R')));
-    assert!(app.create.rec.is_none());
-    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), before + 2);
-    assert!(app.create.open.as_ref().unwrap().dirty);
-    app.handle_key(ctrl(KeyCode::Char('z')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), before, "one undo step for the whole take");
-}
-
-#[test]
-fn recording_release_ends_note() {
-    let (mut app, dir) = test_app("recrel");
-    seed_demo(&dir);
-    app.open_melody_by_name("demo");
-    let before = app.create.open.as_ref().unwrap().body.events.len();
-    app.handle_key(key(KeyCode::Char('R')));
-    app.handle_key(key(KeyCode::Char('w')));
-    app.handle_release(key(KeyCode::Char('w')));
-    app.handle_key(key(KeyCode::Char('R')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), before + 1);
-}
-
-#[test]
-fn mood_and_transpose_change_notes() {
+fn steps_transpose_changes_notes() {
     let (mut app, dir) = test_app("mood");
     seed_demo(&dir);
     app.open_melody_by_name("demo");
-    tab_to_pads(&mut app);
-    app.handle_key(key(KeyCode::Char('M')));
-    app.handle_key(key(KeyCode::Enter));
-    app.handle_key(key(KeyCode::Enter));
-    let notes: Vec<u8> = app.create.open.as_ref().unwrap().body.kit.pads.iter().map(|p| p.note).collect();
-    assert_eq!(&notes[0..3], &[60, 62, 64]);
     app.handle_key(key(KeyCode::Char('=')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 61);
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 97);
     app.handle_key(key(KeyCode::Char('+')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 73);
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 108, "blip clamps at 108");
     app.handle_key(key(KeyCode::Char('_')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 61);
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 96);
     app.handle_key(key(KeyCode::Char('-')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 60);
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 95);
 }
 
 #[test]
@@ -330,32 +251,16 @@ fn waveform_cache_fills_for_selected_melody() {
 }
 
 #[test]
-fn mouse_click_selects_and_plays_pad() {
-    let (mut app, dir) = test_app("mouse");
-    seed_demo(&dir);
-    app.open_melody_by_name("demo");
-    tab_to_pads(&mut app);
-    draw(&app, 100, 30);
-    app.handle_mouse(2, 4);
-    assert_eq!(app.create.pad_selected, 0);
-    app.handle_mouse(60, 4);
-    assert_eq!(app.create.pad_selected, 2);
-    app.config.settings.mouse = false;
-    app.handle_mouse(2, 4);
-    assert_eq!(app.create.pad_selected, 2, "mouse off must ignore clicks");
-}
-
-#[test]
-fn settings_toggle_persists() {
+fn settings_adjust_persists() {
     let (mut app, dir) = test_app("settings");
     app.handle_key(key(KeyCode::F(2)));
-    for _ in 0..5 {
+    for _ in 0..4 {
         app.handle_key(key(KeyCode::Down));
     }
-    app.handle_key(key(KeyCode::Enter));
-    assert!(app.config.settings.metronome);
+    app.handle_key(key(KeyCode::Char('+')));
+    assert_eq!(app.config.settings.lead_in_ms, 50);
     let config = std::fs::read_to_string(dir.join("config.json")).unwrap();
-    assert!(config.contains("\"metronome\": true"));
+    assert!(config.contains("\"lead_in_ms\": 50"), "got:\n{config}");
     app.handle_key(key(KeyCode::Esc));
 }
 
@@ -385,7 +290,7 @@ fn create_with_open_melody_shows_steps() {
     let text = draw(&app, 120, 40);
     assert!(!text.contains("No melody open"), "steps view must not show empty hint:\n{text}");
     assert!(text.contains("Steps 1/16"), "grid title missing:\n{text}");
-    assert!(text.contains("3/12 pads"), "pad budget missing:\n{text}");
+    assert!(text.contains("3/12 voices"), "voice budget missing:\n{text}");
     for row in ["TR1", "TR2", "TR3", "TR4"] {
         assert!(text.contains(row), "track row {row} missing:\n{text}");
     }
@@ -414,37 +319,22 @@ fn library_enter_opens_factory_melody() {
 }
 
 #[test]
-fn library_space_previews_preset_and_sound() {
+fn library_space_previews_sound() {
     let (mut app, _) = test_app("libpreview");
     app.handle_key(key(KeyCode::Char('3')));
     app.handle_key(key(KeyCode::Tab));
     app.handle_key(key(KeyCode::Char(' ')));
-    assert!(app.audio.is_playing(), "space must strum a preset");
+    assert!(app.audio.is_playing(), "space must play a sound");
     app.handle_key(key(KeyCode::Down));
     app.handle_key(key(KeyCode::Char(' ')));
-    assert!(app.audio.is_playing(), "space must restart on the next preset");
-    app.handle_key(key(KeyCode::Tab));
-    app.handle_key(key(KeyCode::Char(' ')));
-    assert!(app.audio.is_playing(), "space must play a sound");
+    assert!(app.audio.is_playing(), "space must restart on the next sound");
 }
 
 #[test]
-fn library_enter_preset_without_open_melody_guides_user() {
-    let (mut app, _) = test_app("libnoguide");
-    app.handle_key(key(KeyCode::Char('3')));
-    app.handle_key(key(KeyCode::Tab));
-    app.handle_key(key(KeyCode::Enter));
-    assert!(app.create.open.is_none());
-    let message = app.status_msg.as_ref().map(|(m, _)| m.clone()).unwrap_or_default();
-    assert!(message.contains("open a melody"), "got: {message}");
-}
-
-#[test]
-fn pad_editor_lists_and_scrolls_all_knobs() {
+fn voice_editor_lists_and_scrolls_all_knobs() {
     let (mut app, dir) = test_app("knobs7");
     seed_demo(&dir);
     app.open_melody_by_name("demo");
-    tab_to_pads(&mut app);
     app.handle_key(key(KeyCode::Enter));
     assert!(app.create.editor.is_some());
     app.handle_key(key(KeyCode::Char('k')));
@@ -485,7 +375,7 @@ fn steps_entry_writes_advances_and_suppresses_repeat() {
     assert_eq!(app.create.focus, CreateFocus::Steps);
     app.handle_key(key(KeyCode::Right));
     app.handle_key(key(KeyCode::Char('a')));
-    assert!(app.audio.pad_held(AUDITION_SLOT), "entry must audition the track voice");
+    assert!(app.audio.pad_held(0), "entry must audition the track voice");
     assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), 4);
     assert_eq!(app.create.step_pos, 2, "cursor must advance after entry");
     assert_eq!(app.create.step_track, 0, "same-voice writes stay on their track");
@@ -494,7 +384,7 @@ fn steps_entry_writes_advances_and_suppresses_repeat() {
     assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), 4, "held key must not rewrite");
     assert_eq!(app.create.step_pos, 2, "held key must not re-advance");
     app.handle_release(key(KeyCode::Char('a')));
-    assert!(!app.audio.pad_held(AUDITION_SLOT));
+    assert!(!app.audio.pad_held(0));
     app.handle_key(key(KeyCode::Char('s')));
     assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), 5);
     assert_eq!(app.create.step_pos, 3);
@@ -524,12 +414,12 @@ fn steps_audition_only_writes_nothing() {
     seed_demo(&dir);
     app.open_melody_by_name("demo");
     app.handle_key(key(KeyCode::Char('A')));
-    assert!(app.audio.pad_held(AUDITION_SLOT), "Shift+key must audition");
+    assert!(app.audio.pad_held(0), "Shift+key must audition");
     assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), 3);
     assert_eq!(app.create.step_pos, 0, "audition must not advance");
     assert!(!app.create.open.as_ref().unwrap().dirty);
     app.handle_release(key(KeyCode::Char('A')));
-    assert!(!app.audio.pad_held(AUDITION_SLOT));
+    assert!(!app.audio.pad_held(0));
 }
 
 #[test]
@@ -628,7 +518,7 @@ fn steps_track_editor_applies_voice_with_undo() {
     seed_demo(&dir);
     app.open_melody_by_name("demo");
     app.handle_key(key(KeyCode::Enter));
-    assert_eq!(app.create.editor.as_ref().unwrap().track, Some(0));
+    assert_eq!(app.create.editor.as_ref().unwrap().track, 0);
     for _ in 0..8 {
         app.handle_key(key(KeyCode::Down));
     }

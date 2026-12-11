@@ -4,8 +4,8 @@ use ratatui::text::Line;
 use ratatui::widgets::{Block, Borders, Row, Table, TableState};
 
 use crate::model::{Event, MelodyBody};
-use crate::tui::pads::{ms_per_tick, note_name};
 use crate::tui::palette;
+use crate::tui::voice::{ms_per_tick, note_name};
 
 pub const SNAPS: [(&str, u32); 5] = [("1/4", 96), ("1/8", 48), ("1/16", 24), ("1/32", 12), ("off", 1)];
 
@@ -129,7 +129,7 @@ pub fn duplicate_sorted(body: &mut MelodyBody, positions: &[usize], snap_idx: us
 #[allow(clippy::too_many_arguments)]
 pub fn render(frame: &mut Frame, area: Rect, body: &MelodyBody, selected: usize, multi: &[usize], snap_idx: usize, play_tick: Option<u32>, time_cursor: u32, compact: bool) {
     let sorted = sorted_events(body);
-    let header = if compact { vec!["#", "time", "pad", "note", "len"] } else { vec!["#", "time", "pad", "instr", "note", "len"] };
+    let header = if compact { vec!["#", "time", "vox", "note", "len"] } else { vec!["#", "time", "vox", "instr", "note", "len"] };
     let rows: Vec<Row> = sorted
         .iter()
         .enumerate()

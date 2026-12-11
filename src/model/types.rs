@@ -4,7 +4,6 @@ use std::collections::BTreeMap;
 pub const FORMAT_VERSION: u32 = 1;
 pub const FORMAT_MELODY: &str = "not-melody";
 pub const FORMAT_SOUND: &str = "not-sound";
-pub const FORMAT_PRESET: &str = "not-preset";
 pub const FORMAT_BUNDLE: &str = "not-bundle";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -28,17 +27,11 @@ pub struct Settings {
     pub idle_timeout_s: u64,
     #[serde(default)]
     pub lead_in_ms: u32,
-    #[serde(default)]
-    pub metronome: bool,
-    #[serde(default = "default_true")]
-    pub mouse: bool,
-    #[serde(default = "default_keymap")]
-    pub keymap: BTreeMap<String, Vec<String>>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { master_volume: default_master_volume(), max_queue: default_max_queue(), max_queue_seconds: default_max_queue_seconds(), idle_timeout_s: default_idle_timeout_s(), lead_in_ms: 0, metronome: false, mouse: true, keymap: default_keymap() }
+        Self { master_volume: default_master_volume(), max_queue: default_max_queue(), max_queue_seconds: default_max_queue_seconds(), idle_timeout_s: default_idle_timeout_s(), lead_in_ms: 0 }
     }
 }
 
@@ -56,14 +49,6 @@ fn default_max_queue_seconds() -> u32 {
 
 fn default_idle_timeout_s() -> u64 {
     5
-}
-
-fn default_true() -> bool {
-    true
-}
-
-fn default_keymap() -> BTreeMap<String, Vec<String>> {
-    BTreeMap::from([("3x4".to_string(), vec!["q".to_string(), "w".to_string(), "e".to_string(), "r".to_string(), "a".to_string(), "s".to_string(), "d".to_string(), "f".to_string(), "z".to_string(), "x".to_string(), "c".to_string(), "v".to_string()])])
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -313,15 +298,6 @@ pub struct SoundFile {
     pub note: u8,
     #[serde(default)]
     pub tweaks: Tweaks,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct PresetFile {
-    pub format: String,
-    pub version: u32,
-    #[serde(default = "default_grid")]
-    pub grid: [u32; 2],
-    pub pads: Vec<Pad>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

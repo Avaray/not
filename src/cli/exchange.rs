@@ -98,13 +98,6 @@ fn import_file(data_dir: &Path, path: &Path, overwrite: bool) -> i32 {
             }
             Err(error) => reject(error),
         },
-        Ok(FileKind::Preset) => match parse_preset_bytes(&bytes) {
-            Ok((kit, warnings)) => {
-                print_warnings(&warnings);
-                import_named(data_dir, PRESETS_DIR, &stem, overwrite, |name| save_preset(data_dir, name, &kit).map_err(|e| e.to_string()), "preset")
-            }
-            Err(error) => reject(error),
-        },
         Ok(FileKind::Bundle) => match parse_bundle_bytes(&bytes) {
             Ok((entries, warnings)) => {
                 print_warnings(&warnings);

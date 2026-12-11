@@ -41,15 +41,13 @@ pub struct App {
     pub status_msg: Option<(String, Instant)>,
     pub should_quit: bool,
     quit_armed: Option<Instant>,
-    last_area: std::cell::Cell<ratatui::layout::Rect>,
 }
 
 impl App {
     pub fn new(data_dir: &Path) -> Result<Self, AppStartError> {
         let (config, _) = load_config(data_dir).map_err(AppStartError::Data)?;
         let audio = TuiAudio::new(config.settings.master_volume).map_err(|e| AppStartError::Audio(e.to_string()))?;
-        let mut app =
-            Self { data_dir: data_dir.to_path_buf(), config, factory: Factory::embedded(), view: View::Manager, manager: ManagerState::default(), create: CreateState::default(), library: LibraryState::default(), settings: SettingsState::default(), settings_open: false, help_open: false, audio, status_msg: None, should_quit: false, quit_armed: None, last_area: std::cell::Cell::new(ratatui::layout::Rect::default()) };
+        let mut app = Self { data_dir: data_dir.to_path_buf(), config, factory: Factory::embedded(), view: View::Manager, manager: ManagerState::default(), create: CreateState::default(), library: LibraryState::default(), settings: SettingsState::default(), settings_open: false, help_open: false, audio, status_msg: None, should_quit: false, quit_armed: None };
         app.refresh_manager();
         Ok(app)
     }
@@ -59,7 +57,7 @@ impl App {
     }
 
     fn modal_open(&self) -> bool {
-        self.manager.popup.is_some() || self.manager.filtering || self.create.popup.is_some() || self.create.editor.is_some() || self.library.popup.is_some() || self.settings.capturing.is_some()
+        self.manager.popup.is_some() || self.manager.filtering || self.create.popup.is_some() || self.create.editor.is_some() || self.library.popup.is_some()
     }
 
     pub fn handle_key(&mut self, key: KeyEvent) {
@@ -78,7 +76,7 @@ impl App {
             self.route_to_view(key);
             return;
         }
-        let quit_key = matches!(key.code, KeyCode::Char('q')) && !(self.view == View::Create && matches!(self.create.focus, crate::tui::create::CreateFocus::Pads | crate::tui::create::CreateFocus::Steps) && self.create.open.is_some());
+        let quit_key = matches!(key.code, KeyCode::Char('q')) && !(self.view == View::Create && self.create.focus == crate::tui::create::CreateFocus::Steps && self.create.open.is_some());
         match key.code {
             KeyCode::Char('1') => self.switch_view(View::Manager),
             KeyCode::Char('2') => self.switch_view(View::Create),
@@ -121,7 +119,6 @@ impl App {
 
     pub fn tick(&mut self) {
         self.audio.poll();
-        crate::tui::create::tick_recording(self);
         if self.view == View::Manager {
             crate::tui::manager::ensure_waveform(self);
         }
@@ -142,7 +139,6 @@ impl App {
 
     pub fn render(&self, frame: &mut Frame) {
         let area = frame.area();
-        self.last_area.set(area);
         if area.width < 80 || area.height < 24 {
             let text = format!("terminal too small: {}×{} (min 80×24)", area.width, area.height);
             frame.render_widget(Paragraph::new(text).alignment(ratatui::layout::Alignment::Center), area);
@@ -175,19 +171,14 @@ impl App {
             View::Create if self.create.open.is_none() => "N new melody · 1 back to manager · ? help · Q quit",
             View::Create if compact => "Tab focus · Space play · ^S save · ? help · Q quit",
             View::Create => match self.create.focus {
-                crate::tui::create::CreateFocus::Steps => "a-l write · Shift hear · t tie · m mute · z/x oct · g grid · Tab · Space · ^S · F2 · ? · Q",
-                crate::tui::create::CreateFocus::Pads => "letters play · Enter edit · t/T preset · M mood · R rec · D desc · Tab · Space · ^S · F2 · ? · Q",
-                crate::tui::create::CreateFocus::Tracker => "Ins add · Del ^D · [ ] move · + - len · , . pad · v multi · g snap · Tab · Space · F2 · ? · Q",
+                crate::tui::create::CreateFocus::Steps => "a-l write · Shift hear · t tie · m mute · z/x oct · g grid · Enter voice · Tab · Space · ^S · F2 · ? · Q",
+                crate::tui::create::CreateFocus::Tracker => "Ins add · Del ^D · [ ] move · + - len · , . voice · v multi · g snap · Tab · Space · F2 · ? · Q",
                 crate::tui::create::CreateFocus::Transport => "← → field · - + adjust · l loop · Space play · Tab · F2 · ? · Q",
             },
             View::Library if compact => "Tab section · Enter open · Space play · ? help · q quit",
             View::Library => "Tab section · Enter open · u use as · a apply · l load · Space play · F2 · ? · q",
         };
         frame.render_widget(Paragraph::new(hints).style(crate::tui::palette::dim()), area);
-    }
-
-    pub fn keymap(&self) -> Vec<String> {
-        self.config.settings.keymap.get("3x4").cloned().unwrap_or_default()
     }
 
     pub fn save_config(&mut self) {
@@ -233,18 +224,6 @@ impl App {
         names
     }
 
-    pub fn all_preset_names(&self) -> (Vec<String>, Vec<bool>) {
-        let (mut names, _) = list_names(&self.data_dir, PRESETS_DIR);
-        let mut factory = vec![false; names.len()];
-        for key in self.factory.presets.keys() {
-            if !names.contains(key) {
-                names.push(key.clone());
-                factory.push(true);
-            }
-        }
-        (names, factory)
-    }
-
     pub fn all_sound_names(&self) -> (Vec<String>, Vec<bool>) {
         let (mut names, _) = list_names(&self.data_dir, SOUNDS_DIR);
         let mut factory = vec![false; names.len()];
@@ -266,28 +245,6 @@ impl App {
 
     pub fn handle_release(&mut self, key: KeyEvent) {
         crate::tui::create::handle_release(self, key);
-    }
-
-    pub fn mouse_wanted(&self) -> bool {
-        self.config.settings.mouse
-    }
-
-    pub fn handle_mouse(&mut self, col: u16, row: u16) {
-        if !self.config.settings.mouse || self.modal_open() || self.settings_open || self.help_open {
-            return;
-        }
-        if self.view != View::Create || self.create.focus != crate::tui::create::CreateFocus::Pads {
-            return;
-        }
-        let Some(open) = &self.create.open else { return };
-        let rows = open.body.kit.grid[0].max(1);
-        let cols = open.body.kit.grid[1].max(1);
-        if let Some(index) = crate::tui::create::pad_at(self.last_area.get(), col, row, rows, cols) {
-            self.create.pad_selected = index;
-            if let Some(pad) = self.create.open.as_ref().and_then(|o| o.body.kit.pads.get(index)).cloned() {
-                self.audio.play_pad(&pad);
-            }
-        }
     }
 
     pub fn open_melody(&mut self, name: String, body: MelodyBody) {
@@ -328,7 +285,7 @@ impl App {
             self.status(format!("melody '{name}' already exists"));
             return;
         }
-        let kit = self.user_starter_kit();
+        let kit = Kit { grid: [3, 4], pads: vec![default_pad(); 12] };
         let body = MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit, events: Vec::new() };
         self.create.open = Some(OpenMelody { name: name.to_string(), body, dirty: true });
         self.create.undo.clear();
@@ -339,10 +296,6 @@ impl App {
         self.create.steps_mute = [false; crate::model::pattern::TRACK_COUNT];
         self.create.steps_octave = [4; crate::model::pattern::TRACK_COUNT];
         self.status(format!("new melody '{name}' (Ctrl+S to save)"));
-    }
-
-    fn user_starter_kit(&self) -> Kit {
-        load_preset(&self.data_dir, "starter").map(|(kit, _)| kit).unwrap_or(Kit { grid: [3, 4], pads: vec![default_pad(); 12] })
     }
 
     pub fn rename_open(&mut self, name: &str) {
@@ -472,16 +425,6 @@ impl App {
                 }
                 Err(error) => self.status(format!("import rejected: {error}")),
             },
-            Ok(FileKind::Preset) => match parse_preset_bytes(&bytes) {
-                Ok((kit, _)) => {
-                    let name = self.unique_name(PRESETS_DIR, &stem);
-                    match save_preset(&self.data_dir, &name, &kit) {
-                        Ok(()) => self.status(format!("imported preset '{name}'")),
-                        Err(error) => self.status(format!("cannot save: {error}")),
-                    }
-                }
-                Err(error) => self.status(format!("import rejected: {error}")),
-            },
             Ok(FileKind::Bundle) => match parse_bundle_bytes(&bytes) {
                 Ok((entries, _)) => {
                     let mut count = 0;
@@ -524,67 +467,11 @@ impl App {
         }
     }
 
-    fn load_kit(&self, name: &str, factory: bool) -> Option<Kit> {
-        if factory { self.factory.presets.get(name).map(|preset| Kit { grid: preset.grid, pads: preset.pads.clone() }) } else { load_preset(&self.data_dir, name).map(|(kit, _)| kit).ok() }
-    }
-
     fn load_pad(&self, name: &str, factory: bool) -> Option<Pad> {
         if factory { self.factory.sounds.get(name).map(|sound| Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks }) } else { load_sound(&self.data_dir, name).map(|(pad, _)| pad).ok() }
     }
 
-    pub fn apply_preset_to_open(&mut self, name: &str, factory: bool) {
-        let Some(kit) = self.load_kit(name, factory) else {
-            self.status(format!("cannot load preset '{name}'"));
-            return;
-        };
-        let Some(open) = self.create.open.as_mut() else {
-            self.status("open a melody in Create first (Manager → Enter)");
-            return;
-        };
-        self.create.undo.push(open.body.clone());
-        open.body.kit = kit;
-        let pads = open.body.kit.pads.len();
-        let before = open.body.events.len();
-        open.body.events.retain(|e| e.pad < pads);
-        open.dirty = true;
-        self.audio.clear_cache();
-        if before != open.body.events.len() {
-            self.status(format!("preset '{name}' applied, some events dropped"));
-        } else {
-            self.status(format!("preset '{name}' applied"));
-        }
-    }
-
-    pub fn save_open_kit_as_preset(&mut self, name: &str) {
-        let Some(open) = &self.create.open else { return };
-        match save_preset(&self.data_dir, name, &open.body.kit) {
-            Ok(()) => self.status(format!("preset '{name}' saved")),
-            Err(error) => self.status(format!("cannot save: {error}")),
-        }
-    }
-
-    pub fn load_sound_to_selected_pad(&mut self, name: &str, factory: bool) {
-        let Some(pad) = self.load_pad(name, factory) else {
-            self.status(format!("cannot load sound '{name}'"));
-            return;
-        };
-        let Some(open) = self.create.open.as_mut() else {
-            self.status("open a melody in Create first (Manager → Enter)");
-            return;
-        };
-        let selected = self.create.pad_selected;
-        if selected >= open.body.kit.pads.len() {
-            return;
-        }
-        self.create.undo.push(open.body.clone());
-        open.body.kit.pads[selected] = pad;
-        open.dirty = true;
-        self.audio.clear_cache();
-        self.audio.play_pad(&pad);
-        self.status(format!("sound '{name}' loaded to pad {selected}"));
-    }
-
-    pub fn load_sound_into_editor(&mut self, editor: &crate::tui::pads::PadEditor, name: &str, factory: bool) {
+    pub fn load_sound_into_editor(&mut self, editor: &crate::tui::voice::VoiceEditor, name: &str, factory: bool) {
         let pad = match self.load_pad(name, factory) {
             Some(pad) => pad,
             None => {
@@ -593,23 +480,13 @@ impl App {
                 return;
             }
         };
-        if editor.track.is_none()
-            && let Some(open) = self.create.open.as_mut()
-            && let Some(slot) = open.body.kit.pads.get_mut(editor.pad)
-        {
-            *slot = pad;
-            open.dirty = true;
-        }
         self.audio.clear_cache();
         self.audio.play_pad(&pad);
-        self.create.editor = Some(match editor.track {
-            Some(track) => crate::tui::pads::PadEditor::open_track(track, &pad),
-            None => crate::tui::pads::PadEditor::open(editor.pad, &pad),
-        });
+        self.create.editor = Some(crate::tui::voice::VoiceEditor::open(editor.track, &pad));
         self.status(format!("sound '{name}' loaded"));
     }
 
-    pub fn save_editor_pad_as_sound(&mut self, editor: &crate::tui::pads::PadEditor, name: &str) {
+    pub fn save_editor_voice_as_sound(&mut self, editor: &crate::tui::voice::VoiceEditor, name: &str) {
         let pad = editor.to_pad();
         match save_sound(&self.data_dir, name, &pad) {
             Ok(()) => self.status(format!("sound '{name}' saved")),
@@ -629,15 +506,6 @@ impl App {
                 self.add_free_command(name);
                 self.status(format!("melody '{name}' created"));
             }
-            Err(error) => self.status(format!("cannot save: {error}")),
-        }
-    }
-
-    pub fn copy_factory_preset(&mut self, factory: &str, name: &str) {
-        let Some(preset) = self.factory.presets.get(factory).cloned() else { return };
-        let kit = Kit { grid: preset.grid, pads: preset.pads };
-        match save_preset(&self.data_dir, name, &kit) {
-            Ok(()) => self.status(format!("preset '{name}' saved")),
             Err(error) => self.status(format!("cannot save: {error}")),
         }
     }

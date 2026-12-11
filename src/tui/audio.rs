@@ -39,7 +39,6 @@ pub struct TuiAudio {
     pad_cache: Arc<Mutex<HashMap<PadKey, SharedBuffer>>>,
     generation: u64,
     preview: Option<Preview>,
-    click: SharedBuffer,
     next_id: u64,
     held: HashMap<usize, u64>,
 }
@@ -47,8 +46,7 @@ pub struct TuiAudio {
 impl TuiAudio {
     pub fn new(master: f32) -> Result<Self, crate::audio::AudioError> {
         let output = AudioOutput::start(master)?;
-        let click = Arc::new(metronome_click(output.sample_rate()));
-        Ok(Self { output, pad_cache: Arc::new(Mutex::new(HashMap::new())), generation: 0, preview: None, click, next_id: 1, held: HashMap::new() })
+        Ok(Self { output, pad_cache: Arc::new(Mutex::new(HashMap::new())), generation: 0, preview: None, next_id: 1, held: HashMap::new() })
     }
 
     pub fn sample_rate(&self) -> u32 {
@@ -104,11 +102,6 @@ impl TuiAudio {
 
     pub fn pad_held(&self, index: usize) -> bool {
         self.held.contains_key(&index)
-    }
-
-    pub fn play_click(&mut self) {
-        let id = self.alloc_id();
-        let _ = self.output.play(id, self.click.clone(), 0.8);
     }
 
     pub fn prerender(&mut self, pads: &[Pad]) {
@@ -182,18 +175,6 @@ impl TuiAudio {
         self.next_id += 1;
         id
     }
-}
-
-fn metronome_click(sample_rate: u32) -> Vec<[f32; 2]> {
-    let len = (sample_rate as f32 * 0.05) as usize;
-    (0..len)
-        .map(|i| {
-            let t = i as f32 / sample_rate as f32;
-            let env = (-t / 0.012).exp();
-            let sample = (t * 2000.0 * std::f32::consts::TAU).sin() * env * 0.6;
-            [sample, sample]
-        })
-        .collect()
 }
 
 #[cfg(test)]

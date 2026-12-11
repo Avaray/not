@@ -8,17 +8,14 @@ use crate::model::pattern::{self, Pattern, STEP_COUNT, STEPS_MAX_PADS, Step, TRA
 use crate::model::{MelodyBody, Pad};
 use crate::tui::app::App;
 use crate::tui::create::CreateFocus;
-use crate::tui::pads::{PadEditor, ms_per_tick, note_name};
 use crate::tui::palette;
+use crate::tui::voice::{VoiceEditor, ms_per_tick, note_name};
 use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Paragraph};
-
-/// Audio hold-slot offset for track audition (pads use 0..12, gone in stage 4).
-pub const AUDITION_SLOT: usize = 100;
 
 /// Piano-key entry: home-row keys to semitone offsets from the track C.
 pub fn piano_semitone(key: char) -> Option<u8> {
@@ -91,7 +88,7 @@ fn apply_pattern(app: &mut App, pattern: &Pattern) -> bool {
     let (kit, events) = match pattern::compile(pattern, false) {
         Ok(done) => done,
         Err(needed) => {
-            app.status(format!("needs {needed} voice pads (max {STEPS_MAX_PADS}) — use Tracker"));
+            app.status(format!("needs {needed} voices (max {STEPS_MAX_PADS}) — use Tracker"));
             return false;
         }
     };
@@ -116,6 +113,10 @@ pub fn steps_key(app: &mut App, key: KeyEvent) {
         KeyCode::Char('z') => shift_octave(app, -1),
         KeyCode::Char('x') => shift_octave(app, 1),
         KeyCode::Char('g') => cycle_resolution(app),
+        KeyCode::Char('-') => transpose_all(app, -1),
+        KeyCode::Char('=') => transpose_all(app, 1),
+        KeyCode::Char('_') => transpose_all(app, -12),
+        KeyCode::Char('+') => transpose_all(app, 12),
         KeyCode::Char(c) => piano_press(app, c),
         _ => {}
     }
@@ -128,7 +129,7 @@ fn piano_press(app: &mut App, key: char) {
     }
     let track_idx = app.create.step_track;
     // Terminal key repeat: a held key must not rewrite or re-advance.
-    if app.audio.pad_held(AUDITION_SLOT + track_idx) {
+    if app.audio.pad_held(track_idx) {
         return;
     }
     let Some(pattern) = steps_pattern(app) else {
@@ -143,7 +144,7 @@ fn piano_press(app: &mut App, key: char) {
         return;
     }
     let pitch = pitch as u8;
-    app.audio.press_pad(AUDITION_SLOT + track_idx, &Pad { instrument: track.instrument, note: pitch, tweaks: track.tweaks });
+    app.audio.press_pad(track_idx, &Pad { instrument: track.instrument, note: pitch, tweaks: track.tweaks });
     if audition_only(key) {
         return;
     }
@@ -167,7 +168,7 @@ fn piano_press(app: &mut App, key: char) {
 /// Stop track-audition voices (called on piano-key release).
 pub fn release_audition(app: &mut App) {
     for slot in 0..TRACK_COUNT {
-        app.audio.release_pad(AUDITION_SLOT + slot);
+        app.audio.release_pad(slot);
     }
 }
 
@@ -265,6 +266,29 @@ fn cycle_resolution(app: &mut App) {
     }
 }
 
+/// Transpose every note of the open melody, clamping at instrument ranges.
+fn transpose_all(app: &mut App, semitones: i32) {
+    let Some(open) = app.create.open.as_mut() else { return };
+    let snapshot = open.body.clone();
+    let mut clamped = 0;
+    for pad in &mut open.body.kit.pads {
+        let (lo, hi) = pad.instrument.note_range();
+        let next = (pad.note as i32 + semitones).clamp(lo as i32, hi as i32) as u8;
+        if next as i32 != pad.note as i32 + semitones {
+            clamped += 1;
+        }
+        pad.note = next;
+    }
+    app.create.undo.push(snapshot);
+    if let Some(open) = app.create.open.as_mut() {
+        open.dirty = true;
+    }
+    app.audio.clear_cache();
+    if clamped > 0 {
+        app.status(format!("transposed ({clamped} notes hit range edge)"));
+    }
+}
+
 /// Open the voice editor for the cursor track (Enter on the grid).
 pub fn open_track_editor(app: &mut App) {
     if app.create.open.is_none() {
@@ -285,13 +309,13 @@ pub fn open_track_editor(app: &mut App) {
         _ => (12 * (app.create.steps_octave[track_idx] as i16 + 1)).clamp(0, 127) as u8,
     };
     let source = Pad { instrument: track.instrument, note: hear, tweaks: track.tweaks };
-    app.create.editor = Some(PadEditor::open_track(track_idx, &source));
+    app.create.editor = Some(VoiceEditor::open(track_idx, &source));
 }
 
 /// Apply the track voice editor: instrument + knobs to the whole track.
 /// The audition pitch is never written to the steps. Returns false (with a
 /// status message) to keep the editor open when the voice cannot apply.
-pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &PadEditor) -> bool {
+pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) -> bool {
     let voice = editor.to_pad();
     let Some(mut pattern) = steps_pattern(app) else {
         app.status("off-grid content — Tracker only");
@@ -340,7 +364,7 @@ pub fn render_steps(frame: &mut Frame, app: &App, area: Rect) {
         return;
     };
     let used = pattern::pad_count(&pattern, false);
-    let mut block = Block::default().title(format!(" Steps {res} · {used}/{STEPS_MAX_PADS} pads ")).borders(Borders::ALL);
+    let mut block = Block::default().title(format!(" Steps {res} · {used}/{STEPS_MAX_PADS} voices ")).borders(Borders::ALL);
     if focused {
         block = block.border_style(palette::accent());
     }
