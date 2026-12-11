@@ -1,0 +1,163 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Coin ka-ching",
+  "tempo": 140,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "click",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "bell",
+        "note": 96,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 88,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 88,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "kick",
+        "note": 40,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "kick",
+        "note": 36,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "static",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "snare",
+        "note": 55,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "triangle",
+        "note": 36,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "glitch",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 6,
+      "pad": 0
+    },
+    {
+      "start": 6,
+      "len": 48,
+      "pad": 1
+    }
+  ]
+}

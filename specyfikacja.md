@@ -200,6 +200,7 @@ Użytkownik nie widzi parametrów syntezy, wybiera instrument, nutę i najwyżej
 | `square` | jasny lead NES | prostokąt 50%, jasny, lekki bitcrush |
 | `triangle` | miękki bas NES | trójkąt, niski filtr, sub |
 | `snare` | werbel szumowy | trójkąt + długi impuls szumu |
+| `zap` | laser arcade | piła ze zjazdem ~3 oktaw w 0,15 s, szum na ataku |
 
 Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-pong delay), bo to najtańszy sposób na efekt „wow”.
 

@@ -14,6 +14,7 @@ pub fn instrument_color(id: InstrumentId) -> Color {
         InstrumentId::Square => Color::Rgb(0xFF, 0xE1, 0x4D),
         InstrumentId::Triangle => Color::Rgb(0x53, 0xE0, 0xFF),
         InstrumentId::Snare => Color::Rgb(0xFF, 0x9E, 0x6B),
+        InstrumentId::Zap => Color::Rgb(0xFF, 0x2E, 0x88),
     }
 }
 
