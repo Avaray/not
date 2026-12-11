@@ -132,6 +132,16 @@ pub fn instrument_params(id: InstrumentId) -> VoiceParams {
         InstrumentId::Zap => VoiceParams { osc_a: OscKind::Saw, attack_ms: 2.0, decay_ms: 200.0, sustain_level: 0.05, release_ms: 120.0, cutoff_hz: 9000.0, pitch_drop_st: 35.0, pitch_drop_ms: 150.0, noise_mix: 0.25, noise_decay_ms: 25.0, gain: 0.6, ..base },
         InstrumentId::FmBass => VoiceParams { osc_a: OscKind::Sine, attack_ms: 3.0, decay_ms: 180.0, sustain_level: 0.5, release_ms: 150.0, cutoff_hz: 2500.0, fm_ratio: 1.0, fm_index: 1.5, drive: 0.35, sub_mix: 0.3, gain: 0.7, ..base },
         InstrumentId::Brass => VoiceParams { osc_a: OscKind::Saw, attack_ms: 5.0, decay_ms: 150.0, sustain_level: 0.6, release_ms: 120.0, cutoff_hz: 5000.0, fm_ratio: 1.0, fm_index: 1.0, drive: 0.1, detune_cents: 6.0, gain: 0.6, ..base },
+        InstrumentId::Squelch => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.5, attack_ms: 2.0, decay_ms: 120.0, sustain_level: 0.2, release_ms: 100.0, cutoff_hz: 3000.0, resonance: 0.6, cutoff_env_st: 24.0, cutoff_env_ms: 90.0, drive: 0.1, gain: 0.6, ..base },
+        InstrumentId::Tick => VoiceParams { osc_a: OscKind::Sine, attack_ms: 2.0, decay_ms: 35.0, sustain_level: 0.0, release_ms: 35.0, cutoff_hz: 10000.0, hp_cutoff_hz: 3000.0, noise_mix: 0.7, noise_decay_ms: 10.0, gain: 0.65, ..base },
+        InstrumentId::Shimmer => VoiceParams { osc_a: OscKind::Sine, attack_ms: 3.0, decay_ms: 400.0, sustain_level: 0.1, release_ms: 350.0, cutoff_hz: 10000.0, fm_ratio: 2.4, fm_index: 2.0, chorus_mix: 0.35, chorus_rate_hz: 0.9, chorus_depth_ms: 3.5, gain: 0.55, ..base },
+        InstrumentId::Pulse => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.5, pwm_rate_hz: 5.0, pwm_depth: 0.3, attack_ms: 2.0, decay_ms: 150.0, sustain_level: 0.5, release_ms: 120.0, cutoff_hz: 9000.0, gain: 0.55, ..base },
+        InstrumentId::Robot => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.5, ring_mix: 0.7, ring_hz: 70.0, attack_ms: 3.0, decay_ms: 140.0, sustain_level: 0.4, release_ms: 120.0, cutoff_hz: 6000.0, drive: 0.15, gain: 0.6, ..base },
+        InstrumentId::Riser => VoiceParams { osc_a: OscKind::Sine, attack_ms: 2.0, decay_ms: 100.0, sustain_level: 0.3, release_ms: 80.0, cutoff_hz: 10000.0, pitch_drop_st: -12.0, pitch_drop_ms: 120.0, gain: 0.6, ..base },
+        InstrumentId::Lead => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.5, osc_b: Some(OscKind::Square), osc_mix: 0.4, osc_b_shift_st: 12.0, attack_ms: 2.0, decay_ms: 120.0, sustain_level: 0.6, release_ms: 100.0, cutoff_hz: 10000.0, crush_bits: 10.0, detune_cents: 5.0, gain: 0.55, ..base },
+        InstrumentId::Growl => VoiceParams { osc_a: OscKind::Sine, attack_ms: 3.0, decay_ms: 200.0, sustain_level: 0.5, release_ms: 150.0, cutoff_hz: 1800.0, resonance: 0.5, cutoff_env_st: 18.0, cutoff_env_ms: 70.0, fm_ratio: 1.0, fm_index: 1.8, drive: 0.4, sub_mix: 0.3, gain: 0.7, ..base },
+        InstrumentId::Dub => VoiceParams { osc_a: OscKind::Tri, attack_ms: 3.0, decay_ms: 200.0, sustain_level: 0.4, release_ms: 180.0, cutoff_hz: 5000.0, delay_ms: 220.0, delay_mix: 0.25, delay_fb: 0.7, gain: 0.6, ..base },
+        InstrumentId::Crack => VoiceParams { osc_a: OscKind::Tri, attack_ms: 2.0, decay_ms: 150.0, sustain_level: 0.15, release_ms: 120.0, cutoff_hz: 7000.0, noise_mix: 0.8, noise_decay_ms: 100.0, noise_sustain: 0.5, gain: 0.65, ..base },
     }
 }
 

@@ -17,6 +17,16 @@ pub fn instrument_color(id: InstrumentId) -> Color {
         InstrumentId::Zap => Color::Rgb(0xFF, 0x2E, 0x88),
         InstrumentId::FmBass => Color::Rgb(0x9E, 0x7D, 0xFF),
         InstrumentId::Brass => Color::Rgb(0xFF, 0xC2, 0x4D),
+        InstrumentId::Squelch => Color::Rgb(0xB0, 0xFF, 0x2E),
+        InstrumentId::Tick => Color::Rgb(0xE0, 0xE0, 0xE0),
+        InstrumentId::Shimmer => Color::Rgb(0x7D, 0xDF, 0xFF),
+        InstrumentId::Pulse => Color::Rgb(0xFF, 0x6B, 0x6B),
+        InstrumentId::Robot => Color::Rgb(0xC0, 0xC0, 0xFF),
+        InstrumentId::Riser => Color::Rgb(0xFF, 0xF3, 0xA3),
+        InstrumentId::Lead => Color::Rgb(0x00, 0xD9, 0xFF),
+        InstrumentId::Growl => Color::Rgb(0x7A, 0x4D, 0xFF),
+        InstrumentId::Dub => Color::Rgb(0x4D, 0xFF, 0xB0),
+        InstrumentId::Crack => Color::Rgb(0xFF, 0xB3, 0x7D),
     }
 }
 

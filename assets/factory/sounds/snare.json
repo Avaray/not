@@ -8,6 +8,8 @@
     "brightness": 50,
     "decay": 50,
     "detune": 50,
-    "grit": 50
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
   }
 }

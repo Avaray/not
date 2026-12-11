@@ -206,10 +206,45 @@ pub enum InstrumentId {
     Zap,
     FmBass,
     Brass,
+    Squelch,
+    Tick,
+    Shimmer,
+    Pulse,
+    Robot,
+    Riser,
+    Lead,
+    Growl,
+    Dub,
+    Crack,
 }
 
 impl InstrumentId {
-    pub const ALL: [InstrumentId; 14] = [InstrumentId::Blip, InstrumentId::Bell, InstrumentId::Click, InstrumentId::Kick, InstrumentId::Hat, InstrumentId::Chirp, InstrumentId::Static, InstrumentId::Glitch, InstrumentId::Square, InstrumentId::Triangle, InstrumentId::Snare, InstrumentId::Zap, InstrumentId::FmBass, InstrumentId::Brass];
+    pub const ALL: [InstrumentId; 24] = [
+        InstrumentId::Blip,
+        InstrumentId::Bell,
+        InstrumentId::Click,
+        InstrumentId::Kick,
+        InstrumentId::Hat,
+        InstrumentId::Chirp,
+        InstrumentId::Static,
+        InstrumentId::Glitch,
+        InstrumentId::Square,
+        InstrumentId::Triangle,
+        InstrumentId::Snare,
+        InstrumentId::Zap,
+        InstrumentId::FmBass,
+        InstrumentId::Brass,
+        InstrumentId::Squelch,
+        InstrumentId::Tick,
+        InstrumentId::Shimmer,
+        InstrumentId::Pulse,
+        InstrumentId::Robot,
+        InstrumentId::Riser,
+        InstrumentId::Lead,
+        InstrumentId::Growl,
+        InstrumentId::Dub,
+        InstrumentId::Crack,
+    ];
 
     pub fn as_str(self) -> &'static str {
         match self {
@@ -227,6 +262,16 @@ impl InstrumentId {
             InstrumentId::Zap => "zap",
             InstrumentId::FmBass => "fmbass",
             InstrumentId::Brass => "brass",
+            InstrumentId::Squelch => "squelch",
+            InstrumentId::Tick => "tick",
+            InstrumentId::Shimmer => "shimmer",
+            InstrumentId::Pulse => "pulse",
+            InstrumentId::Robot => "robot",
+            InstrumentId::Riser => "riser",
+            InstrumentId::Lead => "lead",
+            InstrumentId::Growl => "growl",
+            InstrumentId::Dub => "dub",
+            InstrumentId::Crack => "crack",
         }
     }
 
@@ -246,6 +291,16 @@ impl InstrumentId {
             InstrumentId::Zap => (60, 108),
             InstrumentId::FmBass => (24, 60),
             InstrumentId::Brass => (48, 96),
+            InstrumentId::Squelch => (48, 108),
+            InstrumentId::Tick => (60, 108),
+            InstrumentId::Shimmer => (60, 108),
+            InstrumentId::Pulse => (48, 108),
+            InstrumentId::Robot => (48, 96),
+            InstrumentId::Riser => (60, 108),
+            InstrumentId::Lead => (48, 108),
+            InstrumentId::Growl => (24, 60),
+            InstrumentId::Dub => (36, 84),
+            InstrumentId::Crack => (36, 84),
         }
     }
 }

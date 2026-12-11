@@ -98,6 +98,10 @@ fn pad(inst: InstrumentId, note: u8) -> Pad {
     Pad { instrument: inst, note, tweaks: Tweaks::default() }
 }
 
+fn padt(inst: InstrumentId, note: u8, pan: u8, reso: u8) -> Pad {
+    Pad { instrument: inst, note, tweaks: Tweaks { pan, reso, ..Tweaks::default() } }
+}
+
 fn presets() -> BTreeMap<String, PresetFile> {
     use InstrumentId::*;
     let defs = vec![
@@ -105,8 +109,10 @@ fn presets() -> BTreeMap<String, PresetFile> {
         preset("nes", vec![pad(Square, 72), pad(Square, 76), pad(Square, 79), pad(Square, 84), pad(Square, 88), pad(Square, 91), pad(Triangle, 36), pad(Triangle, 40), pad(Triangle, 43), pad(Triangle, 48), pad(Snare, 48), pad(Snare, 55)]),
         preset("arcade", vec![pad(Zap, 88), pad(Zap, 84), pad(Kick, 40), pad(Kick, 36), pad(Click, 84), pad(Bell, 96), pad(Square, 88), pad(Square, 84), pad(Static, 72), pad(Snare, 55), pad(Triangle, 36), pad(Glitch, 84)]),
         preset("fm16", vec![pad(Bell, 96), pad(Bell, 91), pad(Brass, 64), pad(Brass, 67), pad(Brass, 72), pad(FmBass, 36), pad(FmBass, 40), pad(FmBass, 43), pad(Kick, 36), pad(Snare, 55), pad(Hat, 103), pad(Bell, 88)]),
+        preset("nothing-new", vec![padt(Squelch, 84, 35, 0), padt(Squelch, 88, 65, 0), padt(Tick, 96, 35, 0), padt(Tick, 91, 65, 0), padt(Shimmer, 96, 35, 0), padt(Shimmer, 93, 65, 0), padt(Pulse, 84, 35, 40), padt(Pulse, 79, 65, 40), padt(Robot, 72, 35, 0), padt(Robot, 67, 65, 0), padt(Riser, 88, 35, 0), padt(Riser, 93, 65, 0)]),
+        preset("retro-new", vec![padt(Lead, 72, 50, 25), padt(Lead, 76, 50, 25), padt(Lead, 79, 50, 25), pad(Growl, 36), pad(Growl, 43), pad(Crack, 48), pad(Crack, 55), pad(Dub, 48), pad(Dub, 55), pad(Zap, 88), pad(Square, 84), pad(Brass, 64)]),
     ];
-    assert_eq!(defs.len(), 4);
+    assert_eq!(defs.len(), 6);
     defs.into_iter().collect()
 }
 
@@ -125,5 +131,5 @@ fn main() {
     for (name, file) in sounds() {
         std::fs::write(root.join("sounds").join(format!("{name}.json")), serde_json::to_string_pretty(&file).unwrap()).unwrap();
     }
-    println!("factory library written to assets/factory (12 melodies, 4 presets, 14 sounds)");
+    println!("factory library written to assets/factory (12 melodies, 6 presets, 14 sounds)");
 }

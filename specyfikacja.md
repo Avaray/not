@@ -203,6 +203,16 @@ Użytkownik nie widzi parametrów syntezy, wybiera instrument, nutę i najwyżej
 | `zap` | laser arcade | piła ze zjazdem ~3 oktaw w 0,15 s, szum na ataku |
 | `fmbass` | bas FM 16-bit | FM 1:1 z przesterem, sub, punchy |
 | `brass` | dęciak FM | piła + lekkie FM, szybki atak, rozstrój |
+| `squelch` | kwasowy blip | prostokąt, rezonans + obwiednia odcięcia |
+| `tick` | jasny tik | szum i sinus przez filtr górnoprzepustowy |
+| `shimmer` | dzwon z chorusem | FM + lekki chorus |
+| `pulse` | prostokąt PWM | płynąca szerokość impulsu |
+| `robot` | robotyczny blip | prostokąt + ring modulation |
+| `riser` | wznoszący blip | sinus ze wznoszeniem tonu |
+| `lead` | gruby lead | prostokąt + oktawa w górze |
+| `growl` | warczący bas | FM + rezonans, przester, sub |
+| `dub` | dubowy trójkąt | delay z wysokim feedbackiem |
+| `crack` | soczysty werbel | szum z podtrzymaniem |
 
 Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-pong delay), bo to najtańszy sposób na efekt „wow”.
 

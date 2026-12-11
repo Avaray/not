@@ -18,4 +18,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Embedded factory library batch 3 (arcade): 4 melodies, 1 sound, 1 pad preset; new `zap` instrument.
 - Embedded factory library batch 4 (16-bit FM): 3 melodies, 2 sounds, 1 pad preset; new `fmbass` and `brass` instruments.
 - Engine expansion: per-voice pan, highpass, osc-B pitch shift, ring modulation, PWM sweep, sustained noise, delay feedback, resonant filter with cutoff envelope, chorus, and a gentle bus compressor; new `pan` and `reso` macro-knobs (old files default to neutral).
+- Showcase presets `nothing-new` and `retro-new` with 10 new instruments (`squelch`, `tick`, `shimmer`, `pulse`, `robot`, `riser`, `lead`, `growl`, `dub`, `crack`).
 - Second `notsound` binary for fish shell users (`not` is a fish builtin).

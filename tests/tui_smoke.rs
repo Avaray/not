@@ -402,9 +402,12 @@ fn pad_editor_lists_and_scrolls_all_knobs() {
     app.handle_key(key(KeyCode::Enter));
     assert!(app.create.editor.is_some());
     app.handle_key(key(KeyCode::Char('k')));
+    for _ in 0..25 {
+        app.handle_key(key(KeyCode::Down));
+    }
     let text = draw(&app, 100, 30);
-    assert!(text.contains("level"), "knobs must show:\n{text}");
-    for _ in 0..30 {
+    assert!(text.contains("level"), "scrolled knobs must show level:\n{text}");
+    for _ in 0..6 {
         app.handle_key(key(KeyCode::Down));
     }
     let text = draw(&app, 100, 30);
