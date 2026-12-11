@@ -1,3 +1,6 @@
+use clap::Parser;
+use not::cli::{Cli, run};
+
 fn main() {
-    println!("Hello, world!");
+    std::process::exit(run(&Cli::parse()));
 }

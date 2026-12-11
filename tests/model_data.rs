@@ -1,0 +1,154 @@
+use not::model::*;
+
+fn demo_kit() -> Kit {
+    let pads = (0..12).map(|i| Pad { instrument: InstrumentId::ALL[i % 8], note: 60, tweaks: Tweaks::default() }).collect();
+    Kit { grid: [3, 4], pads }
+}
+
+fn demo_body() -> MelodyBody {
+    MelodyBody { description: "demo".to_string(), tempo: 140, volume: 1.0, repeat: Repeat { count: 2, gap_ms: 300 }, kit: demo_kit(), events: vec![Event { start: 0, len: 24, pad: 2 }, Event { start: 48, len: 48, pad: 0 }] }
+}
+
+#[test]
+fn config_round_trip() {
+    let config = seed_config();
+    let json = serde_json::to_string(&config).unwrap();
+    let back: ConfigFile = serde_json::from_str(&json).unwrap();
+    assert_eq!(config, back);
+    assert_eq!(back.commands.len(), 9);
+}
+
+#[test]
+fn melody_file_round_trip() {
+    let file = MelodyFile { format: FORMAT_MELODY.to_string(), version: FORMAT_VERSION, body: demo_body() };
+    let json = serde_json::to_string_pretty(&file).unwrap();
+    let back: MelodyFile = serde_json::from_str(&json).unwrap();
+    assert_eq!(file, back);
+}
+
+#[test]
+fn bundle_write_and_parse_round_trip() {
+    let json = write_bundle(&[("a".to_string(), demo_body()), ("b".to_string(), demo_body())]);
+    assert_eq!(detect_format(json.as_bytes()).unwrap(), FileKind::Bundle);
+    let (entries, warnings) = parse_bundle_bytes(json.as_bytes()).unwrap();
+    assert!(warnings.is_empty());
+    assert_eq!(entries.len(), 2);
+    assert_eq!(entries[0].name, "a");
+}
+
+#[test]
+fn sound_and_preset_round_trip() {
+    let sound = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: InstrumentId::Glass, note: 72, tweaks: Tweaks::default() };
+    let json = serde_json::to_string(&sound).unwrap();
+    assert_eq!(detect_format(json.as_bytes()).unwrap(), FileKind::Sound);
+    let (pad, _) = parse_sound_bytes(json.as_bytes()).unwrap();
+    assert_eq!(pad.note, 72);
+
+    let preset = PresetFile { format: FORMAT_PRESET.to_string(), version: FORMAT_VERSION, grid: [3, 4], pads: demo_kit().pads };
+    let json = serde_json::to_string(&preset).unwrap();
+    assert_eq!(detect_format(json.as_bytes()).unwrap(), FileKind::Preset);
+    let (kit, _) = parse_preset_bytes(json.as_bytes()).unwrap();
+    assert_eq!(kit.pads.len(), 12);
+}
+
+#[test]
+fn name_validation_table() {
+    for good in ["info", "a", "x-y_z9", "0", &"a".repeat(32)] {
+        assert!(is_valid_name(good), "{good} should be valid");
+    }
+    for bad in ["", "A", "Info", "-x", "x y", "x.y", "ą", &"a".repeat(33)] {
+        assert!(!is_valid_name(bad), "{bad} should be invalid");
+    }
+}
+
+#[test]
+fn sanitize_clamps_with_warnings() {
+    let mut body = demo_body();
+    body.tempo = 500;
+    body.volume = 5.0;
+    body.repeat.count = 99;
+    body.events = (0..200).map(|i| Event { start: i * 24, len: 24, pad: 0 }).collect();
+    body.events.push(Event { start: 0, len: 24, pad: 99 });
+    body.events.push(Event { start: 0, len: 0, pad: 0 });
+    body.kit.pads[0].note = 200;
+    body.kit.pads[1].tweaks.grit = 150;
+    let warnings = sanitize_melody(&mut body);
+    assert!(!warnings.is_empty());
+    assert_eq!(body.tempo, 200);
+    assert_eq!(body.volume, 1.0);
+    assert_eq!(body.repeat.count, 10);
+    assert_eq!(body.events.len(), 128);
+    assert!(body.events.iter().all(|e| e.len > 0 && e.pad < 12));
+    let (lo, hi) = body.kit.pads[0].instrument.note_range();
+    assert!(body.kit.pads[0].note >= lo && body.kit.pads[0].note <= hi);
+    assert_eq!(body.kit.pads[1].tweaks.grit, 100);
+}
+
+#[test]
+fn sanitize_fixes_kit_size() {
+    let mut kit = Kit { grid: [9, 9], pads: vec![default_pad()] };
+    let mut warnings = Vec::new();
+    sanitize_kit(&mut kit, &mut warnings);
+    assert!(!warnings.is_empty());
+    assert_eq!(kit.grid, [3, 5]);
+    assert_eq!(kit.pads.len(), 15);
+}
+
+#[test]
+fn unknown_tweak_keys_are_reported() {
+    let json = serde_json::json!({ "pads": [{ "instrument": "buzz", "note": 60, "tweaks": { "brightness": 70, "reverb": 5, "mystery": 1 } }] });
+    let mut unknown = unknown_tweak_keys(&json);
+    unknown.sort();
+    assert_eq!(unknown, vec!["mystery".to_string(), "reverb".to_string()]);
+}
+
+#[test]
+fn strict_import_rejects_bad_melody() {
+    let mut body = demo_body();
+    body.tempo = 500;
+    let problems = check_melody_strict("bad", &body);
+    assert!(!problems.is_empty());
+    assert!(check_melody_strict("bad name!", &demo_body()).iter().any(|p| p.contains("name")));
+}
+
+#[test]
+fn import_rejects_unknown_instrument() {
+    let json = r#"{"format":"not-melody","version":1,"tempo":120,"volume":1.0,"kit":{"grid":[3,4],"pads":[{"instrument":"violin","note":60}]} ,"events":[]}"#.replace("} ,", "},");
+    let with_pads = json.replace(r#""pads":[{"instrument":"violin","note":60}]"#, &format!(r#""pads":[{}]"#, (0..12).map(|_| r#"{"instrument":"violin","note":60}"#.to_string()).collect::<Vec<_>>().join(",")));
+    let err = parse_melody_bytes(with_pads.as_bytes()).unwrap_err();
+    assert!(matches!(err, ImportError::InvalidJson { .. }), "unexpected: {err}");
+}
+
+#[test]
+fn import_rejects_oversize_and_bad_format() {
+    let big = vec![b'x'; IMPORT_MAX_BYTES + 1];
+    assert!(matches!(detect_format(&big), Err(ImportError::TooLarge { .. })));
+    assert!(matches!(detect_format(b"{\"format\":\"nope\"}"), Err(ImportError::UnknownFormat { .. })));
+    assert!(matches!(detect_format(b"not json"), Err(ImportError::InvalidJson { .. })));
+    let bundle = write_bundle(&(0..BUNDLE_MAX_MELODIES + 1).map(|i| (format!("m{i}"), demo_body())).collect::<Vec<_>>());
+    assert!(matches!(parse_bundle_bytes(bundle.as_bytes()), Err(ImportError::TooManyMelodies { .. })));
+}
+
+#[test]
+fn corrupt_inputs_never_panic() {
+    let mut state: u64 = 0x12345678;
+    let mut next = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (state >> 33) as u8
+    };
+    let valid = serde_json::to_vec(&MelodyFile { format: FORMAT_MELODY.to_string(), version: FORMAT_VERSION, body: demo_body() }).unwrap();
+    for round in 0..500 {
+        let len = (next() as usize % 300) + 1;
+        let mut bytes: Vec<u8> = (0..len).map(|_| next()).collect();
+        if round % 3 == 0 {
+            let cut = next() as usize % valid.len().max(1);
+            bytes = valid[..cut].to_vec();
+        }
+        let _ = detect_format(&bytes);
+        let _ = parse_melody_bytes(&bytes);
+        let _ = parse_sound_bytes(&bytes);
+        let _ = parse_preset_bytes(&bytes);
+        let _ = parse_bundle_bytes(&bytes);
+        let _ = serde_json::from_slice::<ConfigFile>(&bytes);
+    }
+}

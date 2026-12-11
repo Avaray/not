@@ -1,0 +1,33 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "CLI smoke fixture",
+  "tempo": 140,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [3, 4],
+    "pads": [
+      { "instrument": "buzz", "note": 57 },
+      { "instrument": "buzz", "note": 60, "tweaks": { "brightness": 70, "decay": 40 } },
+      { "instrument": "scanner", "note": 84 },
+      { "instrument": "chip", "note": 72 },
+      { "instrument": "glass", "note": 76 },
+      { "instrument": "pluck", "note": 64 },
+      { "instrument": "servo", "note": 55 },
+      { "instrument": "zap", "note": 88 },
+      { "instrument": "thump", "note": 43 },
+      { "instrument": "chip", "note": 67 },
+      { "instrument": "glass", "note": 79 },
+      { "instrument": "pluck", "note": 69 }
+    ]
+  },
+  "events": [
+    { "start": 0, "len": 24, "pad": 2 },
+    { "start": 48, "len": 48, "pad": 0 },
+    { "start": 96, "len": 24, "pad": 4 }
+  ]
+}

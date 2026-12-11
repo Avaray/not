@@ -1,0 +1,118 @@
+use crate::model::{InstrumentId, Tweaks};
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum OscKind {
+    Sine,
+    Tri,
+    Saw,
+    Square,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct VoiceParams {
+    pub osc_a: OscKind,
+    pub osc_b: Option<OscKind>,
+    pub osc_mix: f32,
+    pub pulse_width: f32,
+    pub detune_cents: f32,
+    pub attack_ms: f32,
+    pub decay_ms: f32,
+    pub sustain_level: f32,
+    pub release_ms: f32,
+    pub cutoff_hz: f32,
+    pub resonance: f32,
+    pub keytrack: f32,
+    pub drive: f32,
+    pub crush_bits: f32,
+    pub vibrato_rate_hz: f32,
+    pub vibrato_cents: f32,
+    pub vibrato_delay_ms: f32,
+    pub tremolo_rate_hz: f32,
+    pub tremolo_depth: f32,
+    pub glide_ms: f32,
+    pub glide_from_st: f32,
+    pub pitch_drop_st: f32,
+    pub pitch_drop_ms: f32,
+    pub fm_ratio: f32,
+    pub fm_index: f32,
+    pub noise_mix: f32,
+    pub noise_decay_ms: f32,
+    pub karplus: bool,
+    pub karplus_damping: f32,
+    pub sub_mix: f32,
+    pub delay_ms: f32,
+    pub delay_mix: f32,
+    pub verb_mix: f32,
+    pub gain: f32,
+}
+
+impl Default for VoiceParams {
+    fn default() -> Self {
+        Self {
+            osc_a: OscKind::Sine,
+            osc_b: None,
+            osc_mix: 0.0,
+            pulse_width: 0.5,
+            detune_cents: 0.0,
+            attack_ms: 3.0,
+            decay_ms: 120.0,
+            sustain_level: 0.7,
+            release_ms: 120.0,
+            cutoff_hz: 8000.0,
+            resonance: 0.0,
+            keytrack: 0.0,
+            drive: 0.0,
+            crush_bits: 0.0,
+            vibrato_rate_hz: 0.0,
+            vibrato_cents: 0.0,
+            vibrato_delay_ms: 0.0,
+            tremolo_rate_hz: 0.0,
+            tremolo_depth: 0.0,
+            glide_ms: 0.0,
+            glide_from_st: 0.0,
+            pitch_drop_st: 0.0,
+            pitch_drop_ms: 60.0,
+            fm_ratio: 0.0,
+            fm_index: 0.0,
+            noise_mix: 0.0,
+            noise_decay_ms: 40.0,
+            karplus: false,
+            karplus_damping: 0.95,
+            sub_mix: 0.0,
+            delay_ms: 0.0,
+            delay_mix: 0.0,
+            verb_mix: 0.0,
+            gain: 0.7,
+        }
+    }
+}
+
+pub fn instrument_params(id: InstrumentId) -> VoiceParams {
+    let base = VoiceParams::default();
+    match id {
+        InstrumentId::Scanner => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.4, attack_ms: 2.0, decay_ms: 60.0, sustain_level: 0.7, release_ms: 60.0, cutoff_hz: 6000.0, drive: 0.1, crush_bits: 12.0, gain: 0.55, ..base },
+        InstrumentId::Glass => VoiceParams { osc_a: OscKind::Sine, attack_ms: 3.0, decay_ms: 800.0, sustain_level: 0.2, release_ms: 900.0, cutoff_hz: 9000.0, fm_ratio: 2.76, fm_index: 2.5, delay_ms: 180.0, delay_mix: 0.15, verb_mix: 0.25, gain: 0.6, ..base },
+        InstrumentId::Pluck => VoiceParams { attack_ms: 2.0, decay_ms: 400.0, sustain_level: 0.0, release_ms: 200.0, cutoff_hz: 5000.0, karplus: true, karplus_damping: 0.955, gain: 0.75, ..base },
+        InstrumentId::Servo => VoiceParams { osc_a: OscKind::Saw, attack_ms: 8.0, decay_ms: 150.0, sustain_level: 0.6, release_ms: 150.0, cutoff_hz: 1800.0, keytrack: 0.5, noise_mix: 0.15, noise_decay_ms: 80.0, vibrato_rate_hz: 5.5, vibrato_cents: 15.0, glide_ms: 90.0, glide_from_st: -5.0, detune_cents: 8.0, gain: 0.6, ..base },
+        InstrumentId::Chip => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.25, osc_b: Some(OscKind::Square), osc_mix: 0.3, attack_ms: 3.0, decay_ms: 80.0, sustain_level: 0.8, release_ms: 80.0, cutoff_hz: 7000.0, vibrato_rate_hz: 6.0, vibrato_cents: 40.0, vibrato_delay_ms: 120.0, detune_cents: 6.0, gain: 0.5, ..base },
+        InstrumentId::Buzz => VoiceParams { osc_a: OscKind::Saw, osc_b: Some(OscKind::Saw), osc_mix: 0.5, attack_ms: 4.0, decay_ms: 200.0, sustain_level: 0.9, release_ms: 120.0, cutoff_hz: 3500.0, tremolo_rate_hz: 30.0, tremolo_depth: 0.7, drive: 0.45, detune_cents: 12.0, gain: 0.55, ..base },
+        InstrumentId::Zap => VoiceParams { osc_a: OscKind::Saw, osc_b: Some(OscKind::Sine), osc_mix: 0.4, attack_ms: 2.0, decay_ms: 250.0, sustain_level: 0.1, release_ms: 150.0, cutoff_hz: 8000.0, pitch_drop_st: 19.0, pitch_drop_ms: 180.0, noise_mix: 0.3, noise_decay_ms: 30.0, gain: 0.6, ..base },
+        InstrumentId::Thump => VoiceParams { osc_a: OscKind::Sine, attack_ms: 2.0, decay_ms: 180.0, sustain_level: 0.0, release_ms: 100.0, cutoff_hz: 900.0, pitch_drop_st: 7.0, pitch_drop_ms: 70.0, noise_mix: 0.5, noise_decay_ms: 8.0, sub_mix: 0.8, gain: 0.85, ..base },
+    }
+}
+
+pub fn apply_tweaks(base: &VoiceParams, tweaks: &Tweaks) -> VoiceParams {
+    let mut params = *base;
+    params.gain *= tweaks.level as f32 / 80.0;
+    params.cutoff_hz *= 4.0_f32.powf((tweaks.brightness as f32 - 50.0) / 50.0);
+    let decay_scale = 4.0_f32.powf((tweaks.decay as f32 - 50.0) / 50.0);
+    params.decay_ms *= decay_scale;
+    params.release_ms *= decay_scale;
+    params.detune_cents += tweaks.detune as f32 * 0.4;
+    params.drive = (params.drive + tweaks.grit as f32 / 100.0 * 0.8).min(1.0);
+    if tweaks.grit >= 60 {
+        let bits = 12.0 - (tweaks.grit as f32 - 60.0) / 40.0 * 9.0;
+        params.crush_bits = if params.crush_bits > 0.0 { params.crush_bits.min(bits) } else { bits };
+    }
+    params
+}
