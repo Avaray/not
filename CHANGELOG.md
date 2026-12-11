@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- First public release: CLI + daemon + TUI for short notification sounds.
+- 8-instrument synth engine with 5 macro-knobs (`level`, `brightness`, `decay`, `detune`, `grit`).
+- Background daemon with queue, duplicate coalescing, `--stop`, `--wait`, `--repeat`/`--gap`/`--volume` overrides.
+- Minimal CLI: play by name, `--tui`, `--render` to WAV, `--export`/`--import`, `--list-json`, `--config-path`, `--data-dir` (`NOT_DATA_DIR`).
+- Ratatui TUI: Manager (commands, melodies, Factory tab), Create (12 pads, tracker, REC with metronome, moods, transpose, waveform preview, mouse support), Settings; compact mode for small terminals.
+- Embedded factory library: 27 melodies, 22 sounds, 5 pad presets; 9 starter commands (`info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`).
+- Second `notsound` binary for fish shell users (`not` is a fish builtin).

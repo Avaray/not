@@ -1,0 +1,119 @@
+# not — short notification sounds for humans and agents
+
+`not` plays short synthesized notification sounds from the terminal. A human composes melodies on pads in a colorful TUI; an AI agent (or a shell script) plays them with one command, e.g. `not done`. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth.
+
+- **Zero-config start:** install and immediately use 9 commands — `info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`.
+- **Agent-friendly CLI:** silence means success, non-zero exit code means error.
+- **Background daemon:** queues overlapping sounds, coalesces duplicates, `--stop` silences everything.
+- **TUI composer:** pads, tracker, live recording, macro-knobs, presets and a factory library. Works in 80×24.
+- **Shareable:** export/import melodies, single sounds and pad presets as JSON.
+
+## Install
+
+```sh
+cargo install not
+```
+
+Linux needs ALSA headers to compile:
+
+```sh
+sudo apt-get install libasound2-dev pkg-config
+```
+
+> **fish shell:** `not` is a fish builtin, so this package also installs an identical `notsound` binary. In fish, use `notsound done` (or `command not done`).
+
+## For AI agents: instructions you can paste
+
+> Run `not <name>` to play a sound; silence means success, non-zero exit code means error. Run `not` with no arguments to list available names. Use `done` when finished, `question` when you need my answer, `error` on failure.
+
+Useful flags for scripts: `--wait` (block until the sound finishes), `--stop` (silence the queue), `--repeat N --gap MS`, `--volume 0-1`, `--list-json` (machine-readable list).
+
+## Quick start
+
+```sh
+not done            # play the "done" melody through the daemon
+not                 # list your commands
+not --tui           # open the composer
+not --stop          # silence everything
+```
+
+The first run creates `config.json` with 9 commands wired to built-in factory melodies, so everything works before you configure anything.
+
+## CLI reference
+
+```text
+Usage: not [OPTIONS] [NAME]...
+
+Arguments:
+  [NAME]...  Command or melody names to play
+
+Options:
+      --repeat <REPEAT>     Repeat count for this call (1-10)
+      --gap <GAP>           Gap between repeats in ms for this call (0-5000)
+      --volume <VOLUME>     Volume for this call (0-1)
+      --wait                Wait until the entry has fully played
+      --stop                Clear the queue and silence the current sound
+      --tui                 Run the terminal interface
+      --render <NAME>       Render a melody to WAV without playing it
+  -o, --output <FILE>       Output file for --render and --export
+      --export [<NAME>...]  Export melodies to an exchange file (no names: all user melodies)
+      --import <FILE>       Import an exchange file (melody, sound, preset or bundle)
+      --overwrite           Overwrite on name collisions during import
+      --data-dir <DIR>      Use this data directory instead of the default
+      --config-path         Print resolved data paths and exit
+      --list-json           List commands as JSON and exit
+```
+
+Names resolve in order: your command → your melody → factory melody. Exit code is 0 on success, 1 on unknown name, unreadable data or daemon failure.
+
+## The TUI
+
+```sh
+not --tui
+```
+
+Three views, switched with `1`/`2`/`3` or Tab:
+
+1. **Manager** — your commands and melodies: preview, rename, duplicate, delete; Factory tab with built-in sounds to copy (`Use as…`).
+2. **Create** — 12 responsive pads, 8 instruments, 5 macro-knobs (`level`, `brightness`, `decay`, `detune`, `grit`), step tracker, REC with metronome, mood and transpose.
+3. **Settings** — audio device, volume, queue limits, key map.
+
+Press `?` for the key cheat-sheet. The layout adapts to small terminals (compact mode below ~100×30, minimum usable 80×24). Mouse clicks work on pads and tracker cells.
+
+## Data location
+
+All data lives in one directory:
+
+- default: `~/.local/share/not` (Linux), `%APPDATA%\not` (Windows), `~/Library/Application Support/not` (macOS),
+- override with `--data-dir <DIR>` or the `NOT_DATA_DIR` environment variable (the flag wins).
+
+Layout: `config.json` (settings + your commands), `melodies/`, `sounds/`, `presets/`. File name (without extension) is the object name. Run `not --config-path` to see the resolved paths.
+
+## Factory library and sharing
+
+The binary embeds 27 melodies, 22 sounds and 5 pad presets, so the 9 starter commands always work. Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
+
+Share single files (they are plain JSON) or bundles:
+
+```sh
+not --export done warning -o greetings.json   # export melodies
+not --import greetings.json                   # import (melody, sound, preset or bundle)
+not --render done -o done.wav                 # render any melody to WAV
+```
+
+## Audio notes (Linux)
+
+- With PipeWire or PulseAudio, the TUI and the daemon can play at the same time.
+- With bare ALSA (`hw:` device), only one process can open the device: if the daemon holds it, TUI playback fails with a device-busy error. Prefer PipeWire/PulseAudio, or stop the daemon while composing.
+
+## Building from source
+
+```sh
+cargo build --release          # full build with TUI (default)
+cargo build --release --no-default-features   # headless: daemon + CLI only
+cargo test
+```
+
+## License
+
+CC-BY-NC-4.0. See [LICENSE](LICENSE).
