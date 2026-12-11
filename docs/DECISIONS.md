@@ -37,3 +37,11 @@ Date: 2026-12-11 · Context: the spec says user config "is repaired with a warni
 ### DEC-009 — Engine expansion without breaking approved sounds
 
 Date: 2026-12-11 · Context: more timbres were needed (pan, highpass, osc-B shift, ring mod, PWM sweep, sustained noise, delay feedback, resonant filter with envelope, chorus, bus compression). Decision: every new voice path is skipped when its parameter is neutral, so default renders stay bit-identical; only the master bus gained gentle compression (peak still capped at 1.0). Consequences: old files and approved batches keep working; new `pan` (default 50) and `reso` (default 0) knobs expose pan and resonance per pad, with old files defaulting to neutral.
+
+### DEC-010 — Step sequencer replaces pads
+
+Date: 2026-12-11 · Context: pad playing never felt right for composing (gated one-shots, no visual arrangement). Decision: 4 mono tracks x 16 steps as the primary editor; the grid decompiles kit+events at 1/16–1/32 and compiles back, so the tracker stays the editor for off-grid legacy (0/31 factory melodies fit the grid, all stay intact). Piano-key entry with gated audition and auto-advance; Shift only auditions. Consequences: visual composing with zero migration; same-voice tracks merge on re-decompile, so the cursor follows the note and the voice editor blocks clashes.
+
+### DEC-011 — Presets, REC, keymap and mouse removed
+
+Date: 2026-12-11 · Context: kit presets, live recording, configurable keymap, mouse capture, metronome and mood scales only served the pad workflow. Decision: remove them all; global transpose moves to the step grid; the track voice editor buffers instrument+knobs and validates range and voice clashes on close; tracker Insert keeps voice 0 with `,`/`.` adjust. Kit+events storage, the engine and all 31 factory melodies stay untouched. Consequences: ~2000 lines deleted; user docs say "voice" while the `pad` storage fields keep their names for format stability.

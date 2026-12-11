@@ -6,15 +6,15 @@ It needs no configuration: the sounds are built in, so you only tell the agent h
 
 This is useful when the agent runs tasks while you do other things near the computer — you hear the progress and the events that need your attention. No need to keep watching the screen; you walk back to the computer only when a sound tells you to.
 
-If the built-in sounds are not enough, `not` includes a full editor where you create your own: pads, tracker, recording, and macro-knobs in the terminal UI.
+If the built-in sounds are not enough, `not` includes a full editor where you create your own: a step sequencer, a tracker, and a track voice editor with macro-knobs in the terminal UI.
 
 Technically, `not` is a command-line tool with a terminal UI, written in Rust. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth, and a background daemon queues overlapping sounds.
 
 - **Built for agents:** silence means success, non-zero exit code means error, `--list-json` for discovery.
 - **Zero-config start:** install and play factory sounds by name right away; the 6 starter commands (`start`, `step`, `done`, `question`, `warning`, `error`) are seeded automatically.
 - **Background daemon:** queues overlapping sounds, coalesces duplicates, `--stop` silences everything.
-- **TUI composer:** pads, tracker, live recording, macro-knobs, presets and a factory library. Works in 80×24.
-- **Shareable:** export/import melodies, single sounds and pad presets as JSON.
+- **TUI composer:** step sequencer, tracker, track voice editor with macro-knobs and a factory library. Works in 80×24.
+- **Shareable:** export/import melodies and single sounds as JSON.
 
 ## Install
 
@@ -99,7 +99,7 @@ Options:
       --render <NAME>       Render a melody to WAV without playing it
   -o, --output <FILE>       Output file for --render and --export
       --export [<NAME>...]  Export melodies to an exchange file (no names: all user melodies)
-      --import <FILE>       Import an exchange file (melody, sound, preset or bundle)
+      --import <FILE>       Import an exchange file (melody, sound or bundle)
       --overwrite           Overwrite on name collisions during import
       --data-dir <DIR>      Use this data directory instead of the default
       --config-path         Print resolved data paths and exit
@@ -114,13 +114,13 @@ Names resolve in order: your command → your melody → factory melody. Exit co
 not --tui
 ```
 
-Three views, switched with `1`/`2`/`3` or Tab:
+Three views, switched with `1`/`2`/`3`, plus popups for settings (`F2`) and help (`?`):
 
-1. **Manager** — your commands and melodies: preview, rename, duplicate, delete; Factory tab with built-in sounds to copy (`Use as…`).
-2. **Create** — 12 responsive pads, 8 instruments, 5 macro-knobs (`level`, `brightness`, `decay`, `detune`, `grit`), step tracker, REC with metronome, mood and transpose.
-3. **Settings** — audio device, volume, queue limits, key map.
+1. **Manager** — your commands and melodies: preview, rename, duplicate, delete; factory sounds to copy (`Use as…`).
+2. **Create** — a 4-track × 16-step sequencer with piano-key entry (`a`–`l`), ties, mutes, per-track octave and grid resolution (`g`); `Enter` opens the track voice editor (24 instruments, 7 macro-knobs, load/save sounds). Off-grid legacy melodies open in the tracker below instead, with transport (tempo, volume, repeat) on top.
+3. **Library** — the read-only factory library: preview and copy melodies and sounds into your library.
 
-Press `?` for the key cheat-sheet. The layout adapts to small terminals (compact mode below ~100×30, minimum usable 80×24). Mouse clicks work on pads and tracker cells.
+Press `?` for the key cheat-sheet. The layout adapts to small terminals (compact mode below ~100×30, minimum usable 80×24).
 
 ## Data location
 
@@ -129,17 +129,17 @@ All data lives in one directory:
 - default: `~/.config/not` (Linux), `%APPDATA%\not` (Windows), `~/Library/Application Support/not` (macOS),
 - override with `--data-dir <DIR>` or the `NOT_DATA_DIR` environment variable (the flag wins).
 
-Layout: `config.json` (settings + your commands), `melodies/`, `sounds/`, `presets/`. File name (without extension) is the object name. Run `not --config-path` to see the resolved paths.
+Layout: `config.json` (settings + your commands), `melodies/`, `sounds/`. File name (without extension) is the object name. Run `not --config-path` to see the resolved paths.
 
 ## Factory library and sharing
 
-The binary embeds a factory library of 31 reviewed melodies in 6 agent categories (`done` a–c, `error` a–d, `question` a–g, `start` a–e, `step` a–d, `warning` a–h); each category's `-a` melody is the seeded default for that starter command. Two showcase presets use the newest engine features: `nothing-new` (resonant, chorus, PWM, ring-mod and riser instruments in stereo) and `retro-new` (octave lead, growling FM bass, dub delay, sustained snare). Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
+The binary embeds a factory library of 31 reviewed melodies in 6 agent categories (`done` a–c, `error` a–d, `question` a–g, `start` a–e, `step` a–d, `warning` a–h); each category's `-a` melody is the seeded default for that starter command. 14 factory sounds cover the classic instruments for composing your own. Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
 
 Share single files (they are plain JSON) or bundles:
 
 ```sh
 not --export done warning -o greetings.json   # export melodies
-not --import greetings.json                   # import (melody, sound, preset or bundle)
+not --import greetings.json                   # import (melody, sound or bundle)
 not --render done -o done.wav                 # render any melody to WAV
 ```
 

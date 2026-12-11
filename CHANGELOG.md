@@ -26,3 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Factory library pruned to the 31 approved melodies with `<category>-<letter>` naming; each category's `-a` melody is the seeded command default.
 - Gated pad voices in the TUI: a pad sounds while its key is held and stops on release (25 ms fade); key auto-repeat no longer retriggers held pads; new per-voice mixer `Stop` command.
 - The `decay` knob now also scales sustain level (still neutral at 50), so `decay` 0 gives a short plucky envelope on any instrument instead of only steepening the slope to a loud sustain.
+- Step sequencer in Create: 4 tracks x 16 steps with piano-key entry, ties, mutes, per-track octave and 1/16–1/32 grid; grid-fitting melodies open in Steps, off-grid legacy in the tracker.
+- Track voice editor (`Enter` on the grid): 24 instruments, 7 macro-knobs, load/save library sounds, validated on close.
+- Global transpose (`-`/`=`/`_`/`+`) moved to the step grid.
+
+### Removed
+- Pads, live recording, keymap and mouse settings, metronome, mood scales and kit presets (model, factory assets, exchange import, library tab); the kit+events format, engine and 31 factory melodies are unchanged.
