@@ -25,3 +25,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multi sets 4-6: 90 review candidates (3 sets x 6 categories x 5 instrument variants) composed from the approved reference melodies, pruned to 20 survivors after review.
 - Factory library pruned to the 31 approved melodies with `<category>-<letter>` naming; each category's `-a` melody is the seeded command default.
 - Gated pad voices in the TUI: a pad sounds while its key is held and stops on release (25 ms fade); key auto-repeat no longer retriggers held pads; new per-voice mixer `Stop` command.
+- The `decay` knob now also scales sustain level (still neutral at 50), so `decay` 0 gives a short plucky envelope on any instrument instead of only steepening the slope to a loud sustain.

@@ -152,6 +152,7 @@ pub fn apply_tweaks(base: &VoiceParams, tweaks: &Tweaks) -> VoiceParams {
     let decay_scale = 4.0_f32.powf((tweaks.decay as f32 - 50.0) / 50.0);
     params.decay_ms *= decay_scale;
     params.release_ms *= decay_scale;
+    params.sustain_level = (params.sustain_level * tweaks.decay as f32 / 50.0).clamp(0.0, 1.0);
     params.detune_cents += tweaks.detune as f32 * 0.4;
     params.drive = (params.drive + tweaks.grit as f32 / 100.0 * 0.8).min(1.0);
     if tweaks.grit >= 60 {

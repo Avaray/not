@@ -180,6 +180,28 @@ fn master_bus_makeup_raises_quiet_signal() {
 }
 
 #[test]
+fn decay_knob_scales_sustain_and_is_neutral_at_50() {
+    let base = instrument_params(InstrumentId::Square);
+    let neutral = apply_tweaks(&base, &Tweaks::default());
+    assert_eq!(neutral.sustain_level, base.sustain_level);
+    assert_eq!(neutral.decay_ms, base.decay_ms);
+    let plucked = apply_tweaks(&base, &Tweaks { decay: 0, ..Tweaks::default() });
+    assert_eq!(plucked.sustain_level, 0.0);
+    let mk = |decay| Pad { instrument: InstrumentId::Square, note: 72, tweaks: Tweaks { decay, ..Tweaks::default() } };
+    // fixed sustain window: buffers differ in length (release tail scales with decay)
+    let sus = |buf: &[[f32; 2]]| {
+        let (a, b) = ((0.3 * RATE as f32) as usize, (0.6 * RATE as f32) as usize);
+        rms(&buf[a..b])
+    };
+    let mid = render_pad(&mk(50), 0.8, RATE);
+    let short = render_pad(&mk(0), 0.8, RATE);
+    let long = render_pad(&mk(100), 0.8, RATE);
+    assert!(sus(&short) < 0.3 * sus(&mid), "decay 0 must audibly shorten the tail");
+    assert!(sus(&long) > sus(&mid), "decay 100 must lift the tail");
+    assert!(peak(&short) > 0.02, "decay 0 must keep the attack");
+}
+
+#[test]
 fn pan_and_reso_knobs_map_to_params() {
     let base = instrument_params(InstrumentId::Blip);
     let neutral = apply_tweaks(&base, &Tweaks::default());
