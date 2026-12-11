@@ -1,6 +1,10 @@
 # not — a sound board for AI agents
 
-`not` exists so that **AI agents can keep their users informed about progress with short audio cues**. While the agent works in the terminal, it plays a sound when a task finishes, when it needs an answer, or when something fails — the user hears it even when looking at another window. A human composes the melodies on pads in a colorful TUI; the agent plays them with one command, e.g. `not done`. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth.
+Operating systems already have notification sounds, but there is usually just one generic "ding" that says nothing about what kind of event happened. `not` gives every event type its own distinct sound.
+
+It is built for the user who is not sitting at the computer but is close by — lying in bed, cooking dinner in the kitchen. Hearing the sound, they know what is going on and whether they need to walk over and interact, without checking the screen.
+
+An AI agent working in the terminal plays a sound when a task finishes, when it needs an answer, or when something fails. A human composes the melodies on pads in a terminal UI; the agent plays them with one command, e.g. `not done`. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth.
 
 - **Built for agents:** silence means success, non-zero exit code means error, `--list-json` for discovery.
 - **Zero-config start:** install and play factory sounds by name right away; the 9 starter commands (`info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`) are seeded automatically once their melodies exist.

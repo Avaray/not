@@ -156,10 +156,8 @@ fn list_command(data_dir: &std::path::Path, json: bool) -> i32 {
                 for info in &infos {
                     if let Some(missing) = &info.broken {
                         println!("{} – [missing melody '{missing}']", info.name);
-                    } else if info.description.is_empty() {
-                        println!("{}", info.name);
                     } else {
-                        println!("{} – {}", info.name, info.description);
+                        println!("{}", info.name);
                     }
                 }
             }
