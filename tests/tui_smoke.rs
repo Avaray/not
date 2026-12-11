@@ -316,3 +316,54 @@ fn settings_toggle_persists() {
     assert!(config.contains("\"metronome\": true"));
     app.handle_key(key(KeyCode::Esc));
 }
+
+#[test]
+fn manager_hints_advertise_view_switching() {
+    let (app, _) = test_app("viewhints");
+    let text = draw(&app, 120, 40);
+    assert!(text.contains("1/2/3 views"), "manager must advertise 1/2/3:\n{text}");
+    let text = draw(&app, 80, 24);
+    assert!(text.contains("1/2/3 views"), "compact manager must advertise 1/2/3:\n{text}");
+}
+
+#[test]
+fn create_empty_state_hint_points_to_new_melody() {
+    let (mut app, _) = test_app("emptycreate");
+    app.handle_key(key(KeyCode::Char('2')));
+    let text = draw(&app, 100, 30);
+    assert!(text.contains("N new melody"), "empty create must hint N:\n{text}");
+}
+
+#[test]
+fn create_with_open_melody_shows_pads() {
+    let (mut app, dir) = test_app("padsvisible");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    let text = draw(&app, 120, 40);
+    assert!(!text.contains("No melody open"), "pads view must not show empty hint:\n{text}");
+    for pad_key in ["[q]", "[w]", "[e]", "[r]", "[a]", "[s]", "[d]", "[f]", "[z]", "[x]", "[c]", "[v]"] {
+        assert!(text.contains(pad_key), "pad key {pad_key} missing:\n{text}");
+    }
+    assert!(text.contains("buzz"), "demo pad instruments missing:\n{text}");
+}
+
+#[test]
+fn settings_popup_shows_adjust_hint() {
+    let (mut app, _) = test_app("settingshint");
+    app.handle_key(key(KeyCode::F(2)));
+    let text = draw(&app, 100, 30);
+    assert!(text.contains("-/+ adjust"), "settings must explain -/+:\n{text}");
+    assert!(text.contains("master volume"), "settings must list master volume:\n{text}");
+}
+
+#[test]
+fn master_volume_adjusts_with_plus_minus() {
+    let (mut app, _) = test_app("mastervol");
+    app.handle_key(key(KeyCode::F(2)));
+    app.handle_key(key(KeyCode::Char('-')));
+    assert!((app.config.settings.master_volume - 0.95).abs() < 1e-6);
+    app.handle_key(key(KeyCode::Char('+')));
+    app.handle_key(key(KeyCode::Char('+')));
+    assert!((app.config.settings.master_volume - 1.0).abs() < 1e-6, "volume must clamp at 1.0");
+    app.handle_key(key(KeyCode::Esc));
+}

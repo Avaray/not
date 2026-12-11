@@ -169,8 +169,9 @@ impl App {
             return;
         }
         let hints = match self.view {
-            View::Manager if compact => "Tab · Enter edit · Space play · / filter · ? help · q quit",
-            View::Manager => "Tab tabs · Enter edit · Space play · / filter · m map · o over · a/d/Del · F2 settings · ? help · q quit",
+            View::Manager if compact => "1/2/3 views · Enter edit · Space play · ? help · q quit",
+            View::Manager => "1/2/3 views · Tab tabs · Enter edit · Space play · / filter · m map · o over · a/d/Del · F2 · ? · q",
+            View::Create if self.create.open.is_none() => "N new melody · 1 back to manager · ? help · Q quit",
             View::Create if compact => "Tab focus · Space play · ^S save · ? help · Q quit",
             View::Create => match self.create.focus {
                 crate::tui::create::CreateFocus::Pads => "letters play · Enter edit · t/T preset · M mood · R rec · Tab · Space · ^S · F2 · ? · Q",

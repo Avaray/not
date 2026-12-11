@@ -22,6 +22,18 @@ sudo apt-get install libasound2-dev pkg-config
 
 > **fish shell:** `not` is a fish builtin, so this package also installs an identical `notsound` binary. In fish, use `notsound done` (or `command not done`).
 
+## Supported platforms
+
+Release binaries are single portable files: download, `chmod +x` (Linux/macOS), run. No extra assets needed — the factory sounds are embedded in the binary.
+
+| OS | Status | Requirements |
+| --- | --- | --- |
+| Linux (x86_64) | primary, fully supported | runtime: `libasound2` (present on desktop distros); to compile: `libasound2-dev` + `pkg-config`; PipeWire/PulseAudio recommended so the TUI and daemon can play at once |
+| Windows 10/11 (x86_64) | supported | no extra dependencies (uses WASAPI); a bare system may need the Visual C++ Redistributable |
+| macOS (arm64 + x86_64) | builds in CI, lightly tested | no extra dependencies (uses CoreAudio) |
+
+Data lives in `~/.local/share/not` (Linux), `%APPDATA%\not` (Windows) or `~/Library/Application Support/not` (macOS); override with `--data-dir` or `NOT_DATA_DIR`.
+
 ## For AI agents: instructions you can paste
 
 Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress with sounds:

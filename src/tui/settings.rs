@@ -2,7 +2,7 @@ use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::Line;
-use ratatui::widgets::{Block, Borders, Clear, List, ListItem};
+use ratatui::widgets::{Block, Borders, Clear, List, ListItem, Paragraph};
 
 use crate::model::save_config;
 use crate::tui::app::App;
@@ -111,8 +111,9 @@ fn persist(app: &mut App) {
 }
 
 pub fn render(app: &App, frame: &mut Frame, area: Rect) {
-    let popup = centered(area, 46, 22);
+    let popup = centered(area, 46, 23);
     frame.render_widget(Clear, popup);
+    let rows_area = ratatui::layout::Layout::vertical([ratatui::layout::Constraint::Fill(1), ratatui::layout::Constraint::Length(1)]).split(popup);
     let settings = &app.config.settings;
     let keymap = settings.keymap.get("3x4").cloned().unwrap_or_default();
     let rows: Vec<(String, String)> = ROWS
@@ -128,7 +129,7 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
             Row::Key(pad) => (format!("pad {pad} key"), keymap.get(*pad).cloned().unwrap_or_default()),
         })
         .collect();
-    let visible = (popup.height as usize).saturating_sub(2);
+    let visible = (rows_area[0].height as usize).saturating_sub(2);
     let start = app.settings.selected.saturating_sub(visible.saturating_sub(1)).min(rows.len().saturating_sub(visible));
     let items: Vec<ListItem> = rows
         .iter()
@@ -142,5 +143,7 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
         .collect();
     let title = if app.settings.capturing.is_some() { "Settings (press a key…)" } else { "Settings" };
     let widget = List::new(items).block(Block::default().title(title).borders(Borders::ALL));
-    frame.render_widget(widget, popup);
+    frame.render_widget(widget, rows_area[0]);
+    let footer = Paragraph::new(Line::from("↑↓ select · -/+ adjust · Enter toggle · Esc")).style(palette::dim());
+    frame.render_widget(footer, rows_area[1]);
 }
