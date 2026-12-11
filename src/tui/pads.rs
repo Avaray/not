@@ -113,6 +113,9 @@ pub const KNOB_DEFAULTS: [u8; 7] = [100, 50, 50, 50, 50, 50, 0];
 #[derive(Debug, Clone)]
 pub struct PadEditor {
     pub pad: usize,
+    /// Step-track voice mode: edits apply to the whole track on close,
+    /// and the note row only sets the audition pitch.
+    pub track: Option<usize>,
     pub instrument: InstrumentId,
     pub note: u8,
     pub note_text: String,
@@ -123,7 +126,13 @@ pub struct PadEditor {
 
 impl PadEditor {
     pub fn open(pad: usize, source: &Pad) -> Self {
-        Self { pad, instrument: source.instrument, note: source.note, note_text: note_name(source.note), knobs: [source.tweaks.level, source.tweaks.brightness, source.tweaks.decay, source.tweaks.detune, source.tweaks.grit, source.tweaks.pan, source.tweaks.reso], row: 0, knobs_open: false }
+        Self { pad, track: None, instrument: source.instrument, note: source.note, note_text: note_name(source.note), knobs: [source.tweaks.level, source.tweaks.brightness, source.tweaks.decay, source.tweaks.detune, source.tweaks.grit, source.tweaks.pan, source.tweaks.reso], row: 0, knobs_open: false }
+    }
+
+    pub fn open_track(track: usize, source: &Pad) -> Self {
+        let mut editor = Self::open(0, source);
+        editor.track = Some(track);
+        editor
     }
 
     fn rows(&self) -> Vec<EditorRow> {
@@ -234,6 +243,9 @@ fn apply_live(app: &mut App, editor: &PadEditor) {
     let pad = editor.to_pad();
     app.audio.clear_cache();
     app.audio.play_pad(&pad);
+    if editor.track.is_some() {
+        return;
+    }
     if let Some(open) = app.create.open.as_mut()
         && let Some(slot) = open.body.kit.pads.get_mut(editor.pad)
     {
@@ -250,7 +262,11 @@ pub fn render_editor(frame: &mut Frame, area: Rect, editor: &PadEditor) {
     let start = editor.row.saturating_sub(visible.saturating_sub(1)).min(rows.len().saturating_sub(visible));
     let more_above = start > 0;
     let more_below = start + visible < rows.len();
-    let mut lines = vec![Line::from(format!("Pad {}  (l load, s save, k knobs){}{}", editor.pad, if more_above { " ↑" } else { "" }, if more_below { " ↓" } else { "" }))];
+    let target = match editor.track {
+        Some(t) => format!("Track TR{} voice", t + 1),
+        None => format!("Pad {}", editor.pad),
+    };
+    let mut lines = vec![Line::from(format!("{target}  (l load, s save, k knobs){}{}", if more_above { " ↑" } else { "" }, if more_below { " ↓" } else { "" }))];
     for (i, row) in rows.iter().enumerate().skip(start).take(visible) {
         let style: Style = if i == editor.row { palette::selected() } else { Style::default() };
         let line = match row {
@@ -259,7 +275,10 @@ pub fn render_editor(frame: &mut Frame, area: Rect, editor: &PadEditor) {
                 let mark = if id == editor.instrument { "●" } else { "○" };
                 Line::from(format!("{mark} {}", id.as_str())).style(style)
             }
-            EditorRow::Note => Line::from(format!("note: {}▌", editor.note_text)).style(style),
+            EditorRow::Note => {
+                let label = if editor.track.is_some() { "hear (audition only)" } else { "note" };
+                Line::from(format!("{label}: {}▌", editor.note_text)).style(style)
+            }
             EditorRow::Knob(k) => {
                 let value = editor.knobs[*k];
                 let changed = if value == KNOB_DEFAULTS[*k] { " " } else { "*" };
@@ -269,7 +288,8 @@ pub fn render_editor(frame: &mut Frame, area: Rect, editor: &PadEditor) {
         };
         lines.push(line);
     }
-    let widget = Paragraph::new(lines).block(Block::default().title("Edit pad").borders(Borders::ALL));
+    let title = if editor.track.is_some() { "Edit track voice" } else { "Edit pad" };
+    let widget = Paragraph::new(lines).block(Block::default().title(title).borders(Borders::ALL));
     frame.render_widget(widget, popup);
 }
 

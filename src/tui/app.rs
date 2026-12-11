@@ -593,7 +593,8 @@ impl App {
                 return;
             }
         };
-        if let Some(open) = self.create.open.as_mut()
+        if editor.track.is_none()
+            && let Some(open) = self.create.open.as_mut()
             && let Some(slot) = open.body.kit.pads.get_mut(editor.pad)
         {
             *slot = pad;
@@ -601,7 +602,10 @@ impl App {
         }
         self.audio.clear_cache();
         self.audio.play_pad(&pad);
-        self.create.editor = Some(crate::tui::pads::PadEditor::open(editor.pad, &pad));
+        self.create.editor = Some(match editor.track {
+            Some(track) => crate::tui::pads::PadEditor::open_track(track, &pad),
+            None => crate::tui::pads::PadEditor::open(editor.pad, &pad),
+        });
         self.status(format!("sound '{name}' loaded"));
     }
 

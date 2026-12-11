@@ -8,7 +8,7 @@ use crate::model::pattern::{self, Pattern, STEP_COUNT, STEPS_MAX_PADS, Step, TRA
 use crate::model::{MelodyBody, Pad};
 use crate::tui::app::App;
 use crate::tui::create::CreateFocus;
-use crate::tui::pads::{ms_per_tick, note_name};
+use crate::tui::pads::{PadEditor, ms_per_tick, note_name};
 use crate::tui::palette;
 use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::Frame;
@@ -110,7 +110,7 @@ pub fn steps_key(app: &mut App, key: KeyEvent) {
         KeyCode::Left => app.create.step_pos = app.create.step_pos.saturating_sub(1),
         KeyCode::Right => app.create.step_pos = (app.create.step_pos + 1).min(STEP_COUNT - 1),
         KeyCode::Backspace => clear_step(app),
-        KeyCode::Enter => app.status("track voice editor arrives in stage 3 — Tracker edits still work"),
+        KeyCode::Enter => open_track_editor(app),
         KeyCode::Char('t') => toggle_tie(app),
         KeyCode::Char('m') => toggle_mute(app),
         KeyCode::Char('z') => shift_octave(app, -1),
@@ -263,6 +263,63 @@ fn cycle_resolution(app: &mut App) {
     } else {
         app.status(format!("music does not fit the {} grid", resolution_label(next)));
     }
+}
+
+/// Open the voice editor for the cursor track (Enter on the grid).
+pub fn open_track_editor(app: &mut App) {
+    if app.create.open.is_none() {
+        return;
+    }
+    let Some(pattern) = steps_pattern(app) else {
+        app.status("off-grid content — Tracker only");
+        return;
+    };
+    if pattern::pad_count(&pattern, false) > STEPS_MAX_PADS {
+        app.status("too many voices for steps — use Tracker");
+        return;
+    }
+    let track_idx = app.create.step_track;
+    let track = &pattern.tracks[track_idx];
+    let hear = match track.steps[app.create.step_pos] {
+        Step::Note(note) => note,
+        _ => (12 * (app.create.steps_octave[track_idx] as i16 + 1)).clamp(0, 127) as u8,
+    };
+    let source = Pad { instrument: track.instrument, note: hear, tweaks: track.tweaks };
+    app.create.editor = Some(PadEditor::open_track(track_idx, &source));
+}
+
+/// Apply the track voice editor: instrument + knobs to the whole track.
+/// The audition pitch is never written to the steps. Returns false (with a
+/// status message) to keep the editor open when the voice cannot apply.
+pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &PadEditor) -> bool {
+    let voice = editor.to_pad();
+    let Some(mut pattern) = steps_pattern(app) else {
+        app.status("off-grid content — Tracker only");
+        return false;
+    };
+    let track = &pattern.tracks[track_idx];
+    if track.instrument == voice.instrument && track.tweaks == voice.tweaks {
+        return true;
+    }
+    let (lo, hi) = voice.instrument.note_range();
+    if track.steps.iter().any(|s| matches!(s, Step::Note(n) if *n < lo || *n > hi)) {
+        app.status(format!("track notes out of {} range ({}-{}) — z/x octave first", voice.instrument.as_str(), note_name(lo), note_name(hi)));
+        return false;
+    }
+    let clash = pattern.tracks.iter().enumerate().position(|(i, t)| i != track_idx && t.steps.iter().any(|s| matches!(s, Step::Note(_))) && t.instrument == voice.instrument && t.tweaks == voice.tweaks);
+    if let Some(other) = clash {
+        app.status(format!("TR{} already uses this voice", other + 1));
+        return false;
+    }
+    let track = &mut pattern.tracks[track_idx];
+    track.instrument = voice.instrument;
+    track.tweaks = voice.tweaks;
+    if apply_pattern(app, &pattern) {
+        app.audio.clear_cache();
+    }
+    // A failed compile (unreachable past the open gate) still closes the
+    // editor so Esc can never trap the user; apply_pattern explains why.
+    true
 }
 
 pub fn render_steps(frame: &mut Frame, app: &App, area: Rect) {

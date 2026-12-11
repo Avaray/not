@@ -623,6 +623,93 @@ fn steps_new_melody_save_and_reload_roundtrip() {
 }
 
 #[test]
+fn steps_track_editor_applies_voice_with_undo() {
+    let (mut app, dir) = test_app("voiceapply");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Enter));
+    assert_eq!(app.create.editor.as_ref().unwrap().track, Some(0));
+    for _ in 0..8 {
+        app.handle_key(key(KeyCode::Down));
+    }
+    app.handle_key(key(KeyCode::Esc));
+    assert!(app.create.editor.is_none());
+    let body = &app.create.open.as_ref().unwrap().body;
+    let first = body.events.iter().find(|e| e.start == 0).unwrap();
+    assert_eq!(body.kit.pads[first.pad].instrument.as_str(), "square");
+    assert_eq!(body.kit.pads[first.pad].note, 88, "voice change must keep notes");
+    assert!(app.create.open.as_ref().unwrap().dirty);
+    app.handle_key(ctrl(KeyCode::Char('z')));
+    let body = &app.create.open.as_ref().unwrap().body;
+    let first = body.events.iter().find(|e| e.start == 0).unwrap();
+    assert_eq!(body.kit.pads[first.pad].instrument.as_str(), "bell", "one undo step for the voice edit");
+}
+
+#[test]
+fn steps_track_editor_blocks_bad_voice() {
+    let (mut app, dir) = test_app("voiceblock");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Enter));
+    for _ in 0..3 {
+        app.handle_key(key(KeyCode::Down));
+    }
+    app.handle_key(key(KeyCode::Esc));
+    assert!(app.create.editor.is_some(), "out-of-range voice must keep the editor open");
+    let message = app.status_msg.as_ref().map(|(m, _)| m.clone()).unwrap_or_default();
+    assert!(message.contains("range"), "got: {message}");
+    for _ in 0..2 {
+        app.handle_key(key(KeyCode::Up));
+    }
+    app.handle_key(key(KeyCode::Up));
+    app.handle_key(key(KeyCode::Esc));
+    assert!(app.create.editor.is_some(), "clashing voice must keep the editor open");
+    let message = app.status_msg.as_ref().map(|(m, _)| m.clone()).unwrap_or_default();
+    assert!(message.contains("TR2 already uses this voice"), "got: {message}");
+    app.handle_key(key(KeyCode::Down));
+    app.handle_key(key(KeyCode::Esc));
+    assert!(app.create.editor.is_none());
+    assert!(!app.create.open.as_ref().unwrap().dirty, "returning to the same voice must stay clean");
+}
+
+#[test]
+fn steps_track_editor_loads_and_saves_sound() {
+    let (mut app, dir) = test_app("voicesound");
+    seed_demo(&dir);
+    std::fs::create_dir_all(dir.join("sounds")).unwrap();
+    std::fs::write(dir.join("sounds").join("testvox.json"), r#"{"format": "not-sound", "version": 1, "instrument": "square", "note": 72}"#).unwrap();
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Enter));
+    app.handle_key(key(KeyCode::Char('l')));
+    app.handle_key(key(KeyCode::Enter));
+    assert_eq!(app.create.editor.as_ref().unwrap().instrument.as_str(), "square");
+    app.handle_key(key(KeyCode::Esc));
+    let body = &app.create.open.as_ref().unwrap().body;
+    let first = body.events.iter().find(|e| e.start == 0).unwrap();
+    assert_eq!(body.kit.pads[first.pad].instrument.as_str(), "square");
+    assert_eq!(body.kit.pads[first.pad].note, 88, "sound pitch is audition-only, steps keep notes");
+    app.handle_key(key(KeyCode::Enter));
+    app.handle_key(key(KeyCode::Char('s')));
+    for c in "savedvox".chars() {
+        app.handle_key(key(KeyCode::Char(c)));
+    }
+    app.handle_key(key(KeyCode::Enter));
+    let saved = std::fs::read_to_string(dir.join("sounds").join("savedvox.json")).unwrap();
+    assert!(saved.contains("\"square\""), "saved sound must carry the track voice:\n{saved}");
+}
+
+#[test]
+fn steps_track_editor_close_without_changes_is_clean() {
+    let (mut app, dir) = test_app("voiceclean");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Enter));
+    app.handle_key(key(KeyCode::Esc));
+    assert!(app.create.editor.is_none());
+    assert!(!app.create.open.as_ref().unwrap().dirty);
+}
+
+#[test]
 fn master_volume_adjusts_with_plus_minus() {
     let (mut app, _) = test_app("mastervol");
     app.handle_key(key(KeyCode::F(2)));

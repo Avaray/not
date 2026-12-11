@@ -13,6 +13,7 @@ pub fn help_lines(view: View) -> Vec<(&'static str, &'static str)> {
         View::Manager => lines.extend([("Tab", "Commands / Melodies"), ("↑↓ / /", "move / filter"), ("Enter", "edit melody"), ("Space / p", "preview"), ("m / o", "remap melody / overrides"), ("a / d / Del", "add / duplicate / delete"), ("e / r / i", "export JSON / WAV / import")]),
         View::Create => lines.extend([
             ("Tab", "steps / tracker / transport / pads"),
+            ("Enter (steps)", "track voice editor"),
             ("a-l / Shift", "write note / hear only (steps)"),
             ("t / m / z x", "tie / mute track / octave (steps)"),
             ("g (steps)", "grid 1/16 / 1/32 / 1/8"),

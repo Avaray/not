@@ -112,7 +112,13 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
     if let Some(mut editor) = app.create.editor.take() {
         match pads::handle_editor_key(app, &mut editor, key) {
             PadEditOutcome::Pending => app.create.editor = Some(editor),
-            PadEditOutcome::Closed => {}
+            PadEditOutcome::Closed => {
+                if let Some(track) = editor.track
+                    && !steps::apply_track_voice(app, track, &editor)
+                {
+                    app.create.editor = Some(editor);
+                }
+            }
             PadEditOutcome::LoadSound => {
                 let (options, factory) = app.all_sound_names();
                 app.create.popup = Some(Popup::List(ListSelect::new("Load sound", options.clone())));
