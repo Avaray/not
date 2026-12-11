@@ -159,6 +159,9 @@ pub fn handle_editor_key(app: &mut App, editor: &mut PadEditor, key: KeyEvent) -
         KeyCode::Down => editor.row = (editor.row + 1).min(editor.rows().len() - 1),
         KeyCode::Char('k') => {
             editor.knobs_open = !editor.knobs_open;
+            if editor.knobs_open {
+                editor.row = crate::model::InstrumentId::ALL.len() + 1;
+            }
             editor.row = editor.row.min(editor.rows().len() - 1);
         }
         KeyCode::Char('l') => return PadEditOutcome::LoadSound,
@@ -245,7 +248,9 @@ pub fn render_editor(frame: &mut Frame, area: Rect, editor: &PadEditor) {
     frame.render_widget(Clear, popup);
     let visible = (popup.height as usize).saturating_sub(3);
     let start = editor.row.saturating_sub(visible.saturating_sub(1)).min(rows.len().saturating_sub(visible));
-    let mut lines = vec![Line::from(format!("Pad {}  (l load, s save, k knobs)", editor.pad))];
+    let more_above = start > 0;
+    let more_below = start + visible < rows.len();
+    let mut lines = vec![Line::from(format!("Pad {}  (l load, s save, k knobs){}{}", editor.pad, if more_above { " ↑" } else { "" }, if more_below { " ↓" } else { "" }))];
     for (i, row) in rows.iter().enumerate().skip(start).take(visible) {
         let style: Style = if i == editor.row { palette::selected() } else { Style::default() };
         let line = match row {
