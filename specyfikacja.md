@@ -6,7 +6,7 @@ Dokument dla agenta AI implementującego aplikację · Rust (edition 2024, najno
 
 `not` to narzędzie CLI + TUI do tworzenia i odtwarzania krótkich dźwięków informacyjnych (sygnały urządzeń, roboty, błędy, ostrzeżenia). Użytkownik układa melodyjki na padach w TUI. Agent AI odtwarza je poleceniem terminalowym, np. `not done`. Projekt jest publiczny (crates.io), ma działać na **Linuxie i Windowsie** (macOS opcjonalnie).
 
-**Słowniczek:** komenda (nazwa CLI wskazująca melodyjkę), melodyjka (gotowy utwór: zestaw padów + zdarzenia), preset (zestaw 12 padów), dźwięk (jeden pad: instrument + nuta + pokrętła), instrument (jedno z 8 wbudowanych brzmień).
+**Słowniczek:** komenda (nazwa CLI wskazująca melodyjkę), melodyjka (gotowy utwór: zestaw padów + zdarzenia), preset (zestaw 12 padów), dźwięk (jeden pad: instrument + nuta + pokrętła), instrument (jedno z wbudowanych brzmień).
 
 **Priorytety:** (1) prostota obsługi, TUI nie ma przypominać syntezatora; (2) efekt „wow” w stylu Nothing Glyph, a nie realizm (kolory terminala, podgląd fali); (3) najpierw działanie, wygląd na końcu. Instalacja ma działać od razu, bez konfiguracji.
 
@@ -169,7 +169,7 @@ Każde wywołanie tworzy **wpis** `{melody, repeats_left, gap_ms, volume, last_e
 - **Kopiowanie, nie referencje:** melodyjka i preset przechowują własne kopie padów. Biblioteki to palety do kopiowania, więc współdzielenie nigdy nie psuje zapisanych utworów, a eksport melodyjki to jeden plik.
 - **Czas w tickach:** 96 ticków na ćwierćnutę (1/16 = 24 ticki). Zmiana tempa przeskalowuje melodię bez przepisywania zdarzeń. `start` i `len` w tickach, `pad` to indeks 0..11 (wiersz × kolumny + kolumna).
 - **Nuty:** numery MIDI (60 = C4). Każdy instrument ma dozwolony zakres, a wartości poza nim są ścinane.
-- **Makropokrętła (`tweaks`, opcjonalne):** `level` (głośność pada, domyślnie 100), `brightness`, `decay`, `detune`, `grit` (domyślnie 50). Zakres 0–100; brak klucza to wartość domyślna. Nieznane klucze są ignorowane z ostrzeżeniem, wartości spoza zakresu ścinane.
+- **Makropokrętła (`tweaks`, opcjonalne):** `level` (głośność pada, domyślnie 100), `brightness`, `decay`, `detune`, `grit`, `pan` (domyślnie 50) oraz `reso` (domyślnie 0). Zakres 0–100; brak klucza to wartość domyślna. Nieznane klucze są ignorowane z ostrzeżeniem, wartości spoza zakresu ścinane.
 - **Siatka** jest parametrem (`grid`), v1 TUI obsługuje tylko 3×4. Dane i silnik mają działać dla dowolnych 2×3 … 3×5.
 - **Pole `version`** + funkcja migracji. Nieznana nowsza wersja: odmowa z komunikatem, bez nadpisywania.
 - **Klawisze** zapisujemy jako znaki/klawisze `crossterm` (małe litery, np. `q`), dopasowywane po `KeyCode`. Układ inny niż QWERTY może wymagać własnej mapy w Settings (v1: best-effort). Mapa jest w ustawieniach, nie w melodyjkach.
@@ -215,7 +215,7 @@ Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-po
 **Pady w trybie Create (3×4):**
 
 - Każdy pad ma instrument (własny kolor) i nutę. Klawisz gra dźwięk natychmiast; kliknięcie myszą też działa, gdy terminal ją wspiera (opcjonalnie, domyślnie włączone).
-- Enter na zaznaczonym padzie otwiera okienko (`e` gra pad, więc nie może otwierać): lista instrumentów + nazwa nuty ze zmianą oktawy (`-`/`+`, `PgDn`/`PgUp`). Każda zmiana gra próbkę. Pod spodem sekcja makropokręteł (`k` zwija/rozwija): `level`, `brightness`, `decay`, `detune`, `grit` jako paski 0–100 (`-`/`+`), zmienione oznaczone `*`, `0` wraca do domyślnej. W trybie kompaktowym (mała wysokość) tryb jednego wiersza: `[`/`]` wybiera parametr, `-`/`+` zmienia wartość. `l` wczytuje dźwięk z biblioteki, `s` zapisuje pad jako dźwięk użytkownika.
+- Enter na zaznaczonym padzie otwiera okienko (`e` gra pad, więc nie może otwierać): lista instrumentów + nazwa nuty ze zmianą oktawy (`-`/`+`, `PgDn`/`PgUp`). Każda zmiana gra próbkę. Pod spodem sekcja makropokręteł (`k` zwija/rozwija): `level`, `brightness`, `decay`, `detune`, `grit`, `pan`, `reso` jako paski 0–100 (`-`/`+`), zmienione oznaczone `*`, `0` wraca do domyślnej. W trybie kompaktowym (mała wysokość) tryb jednego wiersza: `[`/`]` wybiera parametr, `-`/`+` zmienia wartość. `l` wczytuje dźwięk z biblioteki, `s` zapisuje pad jako dźwięk użytkownika.
 - **Wybór presetu:** `t` otwiera listę presetów (fabryczne + użytkownika), Enter kopiuje 12 padów do melodyjki; `T` zapisuje bieżący zestaw jako preset użytkownika.
 - **Szybki start zestawu:** wybierz instrument i „mood” (Cheerful, Serious, Alarm, Mysterious), a program rozkłada nuty skali na 12 padów (kolejno: pentatonika durowa, molowa, skala z trytonem, skala całotonowa). Transpozycja całego zestawu (±1 półton, ±oktawa).
 - Klawisze: domyślnie `q w e r / a s d f / z x c v` z ustawienia `keymap`. Zmiana w Settings przez „wybierz pad → naciśnij klawisz”, z wykrywaniem konfliktów. Skróty ignorowane, gdy aktywne jest pole tekstowe.
@@ -249,7 +249,7 @@ Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-po
 
 Wbudowana w binarkę (`include_str!` z `assets/factory/{melodies,presets,sounds}/*.json`), tylko do odczytu.
 
-**Melodyjki (27):** kategorie `info`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`, `done`, `question`. Po **3 warianty** na kategorię (`<kategoria>-1`, `<kategoria>-2`, `<kategoria>-3`), długość 1–3 s. Mogą używać makropokręteł dla różnorodności.
+**Melodyjki (docelowo 27):** kategorie `info`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`, `done`, `question`. Po **3 warianty** na kategorię (`<kategoria>-1`, `<kategoria>-2`, `<kategoria>-3`), długość 1–3 s. Mogą używać makropokręteł dla różnorodności. Biblioteka rośnie w recenzowanych partiach.
 
 **Presety (5):** `starter` oraz 4 moods (`cheerful`, `serious`, `alarm`, `mysterious`) zgodne ze skalami z sekcji 8.
 
@@ -296,7 +296,7 @@ assets/factory/{melodies,presets,sounds}/*.json
 
 ## 13. Etapy
 
-1. **Silnik i dane:** model, walidacja, render, 8 instrumentów jako struktury parametrów, makropokrętła, `--render`, testy renderu.
+1. **Silnik i dane:** model, walidacja, render, instrumenty jako struktury parametrów, makropokrętła, `--render`, testy renderu.
 2. **Demon i CLI:** mikser cpal, protokół, scheduler z kolejką, `--stop`, `--wait`, lista komend, komunikaty błędów, seedowanie configu dostępnymi komendami. **Już tu program jest użyteczny dla agenta.**
 3. **TUI minimum:** Manager (komendy i melodyjki, podgląd, Save, Duplicate, Delete), tryb Create (pady z odsłuchem, instrument, nuta i makropokrętła padów, wybór presetów, dźwięki, tracker: dodawanie, przesuwanie, długość, usuwanie), ▶, repeat i gap, undo/redo, Help (`?`).
 4. **Nagrywanie i komfort:** REC z metronomem i kwantyzacją, rozbłyski padów, mood i transpozycja, mapowanie klawiszy, Settings, kolory instrumentów, tryb kompaktowy na małe terminale, mysz, podgląd fali.

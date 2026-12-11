@@ -124,10 +124,12 @@ pub fn sanitize_tweaks(tweaks: &mut Tweaks, what: &str, warnings: &mut Vec<Strin
     tweaks.decay = clamped(tweaks.decay, 0, TWEAK_MAX, &format!("{what} tweaks.decay"), warnings);
     tweaks.detune = clamped(tweaks.detune, 0, TWEAK_MAX, &format!("{what} tweaks.detune"), warnings);
     tweaks.grit = clamped(tweaks.grit, 0, TWEAK_MAX, &format!("{what} tweaks.grit"), warnings);
+    tweaks.pan = clamped(tweaks.pan, 0, TWEAK_MAX, &format!("{what} tweaks.pan"), warnings);
+    tweaks.reso = clamped(tweaks.reso, 0, TWEAK_MAX, &format!("{what} tweaks.reso"), warnings);
 }
 
 pub fn unknown_tweak_keys(value: &serde_json::Value) -> Vec<String> {
-    const KNOWN: [&str; 5] = ["level", "brightness", "decay", "detune", "grit"];
+    const KNOWN: [&str; 7] = ["level", "brightness", "decay", "detune", "grit", "pan", "reso"];
     let mut out = Vec::new();
     collect_tweaks(value, &mut out);
     out.sort();

@@ -162,11 +162,15 @@ pub struct Tweaks {
     pub detune: u8,
     #[serde(default = "default_neutral")]
     pub grit: u8,
+    #[serde(default = "default_neutral")]
+    pub pan: u8,
+    #[serde(default)]
+    pub reso: u8,
 }
 
 impl Default for Tweaks {
     fn default() -> Self {
-        Self { level: default_level(), brightness: default_neutral(), decay: default_neutral(), detune: default_neutral(), grit: default_neutral() }
+        Self { level: default_level(), brightness: default_neutral(), decay: default_neutral(), detune: default_neutral(), grit: default_neutral(), pan: default_neutral(), reso: 0 }
     }
 }
 

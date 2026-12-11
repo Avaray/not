@@ -13,7 +13,12 @@ pub struct VoiceParams {
     pub osc_a: OscKind,
     pub osc_b: Option<OscKind>,
     pub osc_mix: f32,
+    pub osc_b_shift_st: f32,
     pub pulse_width: f32,
+    pub pwm_rate_hz: f32,
+    pub pwm_depth: f32,
+    pub ring_mix: f32,
+    pub ring_hz: f32,
     pub detune_cents: f32,
     pub attack_ms: f32,
     pub decay_ms: f32,
@@ -21,6 +26,9 @@ pub struct VoiceParams {
     pub release_ms: f32,
     pub cutoff_hz: f32,
     pub resonance: f32,
+    pub cutoff_env_st: f32,
+    pub cutoff_env_ms: f32,
+    pub hp_cutoff_hz: f32,
     pub keytrack: f32,
     pub drive: f32,
     pub crush_bits: f32,
@@ -37,12 +45,18 @@ pub struct VoiceParams {
     pub fm_index: f32,
     pub noise_mix: f32,
     pub noise_decay_ms: f32,
+    pub noise_sustain: f32,
     pub karplus: bool,
     pub karplus_damping: f32,
     pub sub_mix: f32,
     pub delay_ms: f32,
     pub delay_mix: f32,
+    pub delay_fb: f32,
     pub verb_mix: f32,
+    pub chorus_mix: f32,
+    pub chorus_rate_hz: f32,
+    pub chorus_depth_ms: f32,
+    pub pan: f32,
     pub gain: f32,
 }
 
@@ -52,7 +66,12 @@ impl Default for VoiceParams {
             osc_a: OscKind::Sine,
             osc_b: None,
             osc_mix: 0.0,
+            osc_b_shift_st: 0.0,
             pulse_width: 0.5,
+            pwm_rate_hz: 0.0,
+            pwm_depth: 0.0,
+            ring_mix: 0.0,
+            ring_hz: 50.0,
             detune_cents: 0.0,
             attack_ms: 3.0,
             decay_ms: 120.0,
@@ -60,6 +79,9 @@ impl Default for VoiceParams {
             release_ms: 120.0,
             cutoff_hz: 8000.0,
             resonance: 0.0,
+            cutoff_env_st: 0.0,
+            cutoff_env_ms: 100.0,
+            hp_cutoff_hz: 0.0,
             keytrack: 0.0,
             drive: 0.0,
             crush_bits: 0.0,
@@ -76,12 +98,18 @@ impl Default for VoiceParams {
             fm_index: 0.0,
             noise_mix: 0.0,
             noise_decay_ms: 40.0,
+            noise_sustain: 0.0,
             karplus: false,
             karplus_damping: 0.95,
             sub_mix: 0.0,
             delay_ms: 0.0,
             delay_mix: 0.0,
+            delay_fb: 0.35,
             verb_mix: 0.0,
+            chorus_mix: 0.0,
+            chorus_rate_hz: 0.8,
+            chorus_depth_ms: 3.0,
+            pan: 0.0,
             gain: 0.7,
         }
     }
@@ -120,5 +148,7 @@ pub fn apply_tweaks(base: &VoiceParams, tweaks: &Tweaks) -> VoiceParams {
         let bits = 12.0 - (tweaks.grit as f32 - 60.0) / 40.0 * 9.0;
         params.crush_bits = if params.crush_bits > 0.0 { params.crush_bits.min(bits) } else { bits };
     }
+    params.pan = (tweaks.pan as f32 - 50.0) / 50.0;
+    params.resonance = params.resonance.max(tweaks.reso as f32 / 100.0);
     params
 }

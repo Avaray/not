@@ -107,8 +107,8 @@ enum EditorRow {
     Knob(usize),
 }
 
-pub const KNOB_NAMES: [&str; 5] = ["level", "brightness", "decay", "detune", "grit"];
-pub const KNOB_DEFAULTS: [u8; 5] = [100, 50, 50, 50, 50];
+pub const KNOB_NAMES: [&str; 7] = ["level", "brightness", "decay", "detune", "grit", "pan", "reso"];
+pub const KNOB_DEFAULTS: [u8; 7] = [100, 50, 50, 50, 50, 50, 0];
 
 #[derive(Debug, Clone)]
 pub struct PadEditor {
@@ -116,21 +116,21 @@ pub struct PadEditor {
     pub instrument: InstrumentId,
     pub note: u8,
     pub note_text: String,
-    pub knobs: [u8; 5],
+    pub knobs: [u8; 7],
     pub row: usize,
     pub knobs_open: bool,
 }
 
 impl PadEditor {
     pub fn open(pad: usize, source: &Pad) -> Self {
-        Self { pad, instrument: source.instrument, note: source.note, note_text: note_name(source.note), knobs: [source.tweaks.level, source.tweaks.brightness, source.tweaks.decay, source.tweaks.detune, source.tweaks.grit], row: 0, knobs_open: false }
+        Self { pad, instrument: source.instrument, note: source.note, note_text: note_name(source.note), knobs: [source.tweaks.level, source.tweaks.brightness, source.tweaks.decay, source.tweaks.detune, source.tweaks.grit, source.tweaks.pan, source.tweaks.reso], row: 0, knobs_open: false }
     }
 
     fn rows(&self) -> Vec<EditorRow> {
         let mut rows: Vec<EditorRow> = (0..InstrumentId::ALL.len()).map(EditorRow::Instrument).collect();
         rows.push(EditorRow::Note);
         if self.knobs_open {
-            rows.extend((0..5).map(EditorRow::Knob));
+            rows.extend((0..KNOB_NAMES.len()).map(EditorRow::Knob));
         }
         rows
     }
@@ -140,7 +140,7 @@ impl PadEditor {
     }
 
     pub fn to_pad(&self) -> Pad {
-        Pad { instrument: self.instrument, note: self.note, tweaks: crate::model::Tweaks { level: self.knobs[0], brightness: self.knobs[1], decay: self.knobs[2], detune: self.knobs[3], grit: self.knobs[4] } }
+        Pad { instrument: self.instrument, note: self.note, tweaks: crate::model::Tweaks { level: self.knobs[0], brightness: self.knobs[1], decay: self.knobs[2], detune: self.knobs[3], grit: self.knobs[4], pan: self.knobs[5], reso: self.knobs[6] } }
     }
 }
 

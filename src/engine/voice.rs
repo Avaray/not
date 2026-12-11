@@ -13,14 +13,30 @@ pub fn render_note(params: &VoiceParams, freq: f32, note_sec: f32, sample_rate: 
     let mut rng = SplitMix64::new(seed);
 
     let string = if params.karplus { Some(render_karplus(freq, n, sample_rate, params.karplus_damping, &mut rng)) } else { None };
-    let cutoff = (params.cutoff_hz * (freq / 440.0).powf(params.keytrack)).min(sr * 0.45);
-    let lp_coeff = 1.0 - (-2.0 * std::f32::consts::PI * cutoff / sr).exp();
+    let cutoff_base = (params.cutoff_hz * (freq / 440.0).powf(params.keytrack)).min(sr * 0.45);
+    let lp_coeff = 1.0 - (-2.0 * std::f32::consts::PI * cutoff_base / sr).exp();
+    let resonant = params.resonance > 0.0;
+    let filter_env_on = params.cutoff_env_st != 0.0;
+    let filter_env_tau = (params.cutoff_env_ms / 1000.0 / 3.0).max(1e-4);
+    let biquad_q = 0.5 + params.resonance.clamp(0.0, 1.0) * 7.5;
+    let hp_on = params.hp_cutoff_hz > 0.0;
+    let hp_coeff = if hp_on { 1.0 - (-2.0 * std::f32::consts::PI * params.hp_cutoff_hz.min(sr * 0.45) / sr).exp() } else { 0.0 };
+    let pwm_on = params.pwm_rate_hz > 0.0 && params.pwm_depth > 0.0;
+    let ring_on = params.ring_mix > 0.0;
+    let b_shift = 2.0_f32.powf(params.osc_b_shift_st / 12.0);
+    let b_shifted = params.osc_b_shift_st != 0.0;
+    let delay_fb = params.delay_fb.clamp(0.0, 0.9);
 
     let delay_len = ((params.delay_ms / 1000.0 * sr) as usize).max(1);
     let mut delay_l = vec![0.0; delay_len];
     let mut delay_r = vec![0.0; delay_len];
     let mut comb_l = [vec![0.0; (0.029 * sr) as usize], vec![0.0; (0.037 * sr) as usize]];
     let mut comb_r = [vec![0.0; (0.033 * sr) as usize], vec![0.0; (0.041 * sr) as usize]];
+    let chorus_on = params.chorus_mix > 0.0;
+    let chorus_len = ((9.0 + params.chorus_depth_ms.max(0.0)) / 1000.0 * sr) as usize + 2;
+    let mut chorus_l = vec![0.0; chorus_len];
+    let mut chorus_r = vec![0.0; chorus_len];
+    let mut chorus_pos = 0;
 
     let attack_len = attack.min(note_sec);
     let decay_tau = (params.decay_ms / 1000.0 / 3.0).max(1e-4);
@@ -33,8 +49,19 @@ pub fn render_note(params: &VoiceParams, freq: f32, note_sec: f32, sample_rate: 
     let mut phase_l = 0.0;
     let mut phase_r = 0.0;
     let mut phase_fm = 0.0;
+    let mut phase_ring = 0.0;
     let mut lp_l = 0.0;
     let mut lp_r = 0.0;
+    let mut hp_l = 0.0;
+    let mut hp_r = 0.0;
+    let mut bq_x1l = 0.0;
+    let mut bq_x2l = 0.0;
+    let mut bq_y1l = 0.0;
+    let mut bq_y2l = 0.0;
+    let mut bq_x1r = 0.0;
+    let mut bq_x2r = 0.0;
+    let mut bq_y1r = 0.0;
+    let mut bq_y2r = 0.0;
     let mut delay_pos = 0;
     let mut comb_pos = [0, 0, 0, 0];
 
@@ -59,16 +86,26 @@ pub fn render_note(params: &VoiceParams, freq: f32, note_sec: f32, sample_rate: 
         let step = dt * ratio;
         phase_l = (phase_l + step / detune_ratio.sqrt()) % 1.0;
         phase_r = (phase_r + step * detune_ratio.sqrt()) % 1.0;
+        if ring_on {
+            phase_ring = (phase_ring + params.ring_hz.max(1.0) / sr) % 1.0;
+        }
+        let ring = sine(phase_ring);
+        let width = if pwm_on { (params.pulse_width + (t * params.pwm_rate_hz * 2.0 * std::f32::consts::PI).sin() * params.pwm_depth).clamp(0.05, 0.95) } else { params.pulse_width };
 
         let osc = |phase: f32| -> f32 {
             if let Some(string) = &string {
                 return string[i];
             }
-            let a = osc_sample(params.osc_a, phase, dt, params.pulse_width, fm);
-            match params.osc_b {
-                Some(kind) => a * (1.0 - params.osc_mix) + osc_sample(kind, phase, dt, params.pulse_width, fm) * params.osc_mix,
+            let a = osc_sample(params.osc_a, phase, dt, width, fm);
+            let mixed = match params.osc_b {
+                Some(kind) if b_shifted => {
+                    let shifted = (phase * b_shift) % 1.0;
+                    a * (1.0 - params.osc_mix) + osc_sample(kind, shifted, dt * b_shift, width, fm) * params.osc_mix
+                }
+                Some(kind) => a * (1.0 - params.osc_mix) + osc_sample(kind, phase, dt, width, fm) * params.osc_mix,
                 None => a,
-            }
+            };
+            if ring_on { mixed * (1.0 - params.ring_mix + ring * params.ring_mix) } else { mixed }
         };
         let mut left = osc(phase_l);
         let mut right = osc(phase_r);
@@ -80,17 +117,47 @@ pub fn render_note(params: &VoiceParams, freq: f32, note_sec: f32, sample_rate: 
         }
         if params.noise_mix > 0.0 {
             let noise_env = (-t / (params.noise_decay_ms / 1000.0).max(1e-4)).exp();
-            let noise = rng.next_bipolar() * params.noise_mix * noise_env;
+            let noise_amp = noise_env + params.noise_sustain * env;
+            let noise = rng.next_bipolar() * params.noise_mix * noise_amp;
             left += noise;
-            right += rng.next_bipolar() * params.noise_mix * noise_env;
+            right += rng.next_bipolar() * params.noise_mix * noise_amp;
         }
         left *= env;
         right *= env;
 
-        lp_l += lp_coeff * (left - lp_l);
-        lp_r += lp_coeff * (right - lp_r);
-        left = lp_l * (1.0 - params.resonance * 0.5) + (left - lp_l) * params.resonance * 0.5;
-        right = lp_r * (1.0 - params.resonance * 0.5) + (right - lp_r) * params.resonance * 0.5;
+        if resonant {
+            let fc = if filter_env_on { (cutoff_base * 2.0_f32.powf(params.cutoff_env_st * (-t / filter_env_tau).exp() / 12.0)).clamp(40.0, sr * 0.45) } else { cutoff_base.max(40.0) };
+            let (b0, b1, b2, a0, a1, a2) = biquad_lp(fc, biquad_q, sr);
+            let out_l = (b0 * left + b1 * bq_x1l + b2 * bq_x2l - a1 * bq_y1l - a2 * bq_y2l) / a0;
+            bq_x2l = bq_x1l;
+            bq_x1l = left;
+            bq_y2l = bq_y1l;
+            bq_y1l = out_l;
+            left = out_l;
+            let out_r = (b0 * right + b1 * bq_x1r + b2 * bq_x2r - a1 * bq_y1r - a2 * bq_y2r) / a0;
+            bq_x2r = bq_x1r;
+            bq_x1r = right;
+            bq_y2r = bq_y1r;
+            bq_y1r = out_r;
+            right = out_r;
+        } else {
+            let coeff = if filter_env_on {
+                let fc = (cutoff_base * 2.0_f32.powf(params.cutoff_env_st * (-t / filter_env_tau).exp() / 12.0)).clamp(40.0, sr * 0.45);
+                1.0 - (-2.0 * std::f32::consts::PI * fc / sr).exp()
+            } else {
+                lp_coeff
+            };
+            lp_l += coeff * (left - lp_l);
+            lp_r += coeff * (right - lp_r);
+            left = lp_l;
+            right = lp_r;
+        }
+        if hp_on {
+            hp_l += hp_coeff * (left - hp_l);
+            left -= hp_l;
+            hp_r += hp_coeff * (right - hp_r);
+            right -= hp_r;
+        }
 
         if params.drive > 0.0 {
             left = (left * (1.0 + params.drive * 6.0)).tanh() / (1.0 + params.drive * 1.5);
@@ -112,8 +179,8 @@ pub fn render_note(params: &VoiceParams, freq: f32, note_sec: f32, sample_rate: 
         if params.delay_mix > 0.0 {
             let from_r = delay_r[delay_pos];
             let from_l = delay_l[delay_pos];
-            delay_l[delay_pos] = left + from_r * 0.35;
-            delay_r[delay_pos] = right + from_l * 0.35;
+            delay_l[delay_pos] = left + from_r * delay_fb;
+            delay_r[delay_pos] = right + from_l * delay_fb;
             left += from_r * params.delay_mix;
             right += from_l * params.delay_mix;
             delay_pos = (delay_pos + 1) % delay_len;
@@ -125,6 +192,23 @@ pub fn render_note(params: &VoiceParams, freq: f32, note_sec: f32, sample_rate: 
             let v3 = comb_tick(&mut comb_r[1], &mut comb_pos[3], right);
             left += (v0 + v1) * 0.15 * params.verb_mix;
             right += (v2 + v3) * 0.15 * params.verb_mix;
+        }
+        if chorus_on {
+            chorus_l[chorus_pos] = left;
+            chorus_r[chorus_pos] = right;
+            let lfo = (t * params.chorus_rate_hz * 2.0 * std::f32::consts::PI).sin();
+            let delay_ms = (9.0 + params.chorus_depth_ms.max(0.0) * lfo).clamp(1.0, 9.0 + params.chorus_depth_ms.max(0.0));
+            left += chorus_read(&chorus_l, chorus_pos, delay_ms / 1000.0 * sr) * params.chorus_mix;
+            right += chorus_read(&chorus_r, chorus_pos, delay_ms / 1000.0 * sr) * params.chorus_mix;
+            chorus_pos = (chorus_pos + 1) % chorus_len;
+        }
+        if params.pan != 0.0 {
+            let p = params.pan.clamp(-1.0, 1.0);
+            if p > 0.0 {
+                left *= 1.0 - p;
+            } else {
+                right *= 1.0 + p;
+            }
         }
 
         frame[0] = left;
@@ -143,6 +227,25 @@ pub fn render_note(params: &VoiceParams, freq: f32, note_sec: f32, sample_rate: 
         frame[1] *= k;
     }
     out
+}
+
+fn biquad_lp(fc: f32, q: f32, sr: f32) -> (f32, f32, f32, f32, f32, f32) {
+    let w0 = 2.0 * std::f32::consts::PI * fc / sr;
+    let (sw, cw) = w0.sin_cos();
+    let alpha = sw / (2.0 * q.max(0.2));
+    let b0 = (1.0 - cw) / 2.0;
+    let b1 = 1.0 - cw;
+    let b2 = (1.0 - cw) / 2.0;
+    (b0, b1, b2, 1.0 + alpha, -2.0 * cw, 1.0 - alpha)
+}
+
+fn chorus_read(line: &[f32], write_pos: usize, delay_samp: f32) -> f32 {
+    let len = line.len() as f32;
+    let read = (write_pos as f32 - delay_samp).rem_euclid(len);
+    let i0 = read.floor() as usize % line.len();
+    let i1 = (i0 + 1) % line.len();
+    let frac = read - read.floor();
+    line[i0] * (1.0 - frac) + line[i1] * frac
 }
 
 fn comb_tick(comb: &mut [f32], pos: &mut usize, input: f32) -> f32 {

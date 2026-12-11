@@ -395,6 +395,24 @@ fn library_enter_preset_without_open_melody_guides_user() {
 }
 
 #[test]
+fn pad_editor_lists_and_scrolls_all_knobs() {
+    let (mut app, dir) = test_app("knobs7");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Enter));
+    assert!(app.create.editor.is_some());
+    app.handle_key(key(KeyCode::Char('k')));
+    let text = draw(&app, 100, 30);
+    assert!(text.contains("level"), "knobs must show:\n{text}");
+    for _ in 0..30 {
+        app.handle_key(key(KeyCode::Down));
+    }
+    let text = draw(&app, 100, 30);
+    assert!(text.contains("pan"), "scrolled knobs must show pan:\n{text}");
+    assert!(text.contains("reso"), "scrolled knobs must show reso:\n{text}");
+}
+
+#[test]
 fn master_volume_adjusts_with_plus_minus() {
     let (mut app, _) = test_app("mastervol");
     app.handle_key(key(KeyCode::F(2)));

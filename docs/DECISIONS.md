@@ -33,3 +33,7 @@ Date: 2026-12-11 · Context: most Linux terminals never report key release, so h
 ### DEC-005 — Config repaired on disk
 
 Date: 2026-12-11 · Context: the spec says user config "is repaired with a warning". Decision: `config.json` is rewritten (atomically) when repairs were needed; library files are repaired in memory only and normalized on next save. Consequences: config self-heals; user melody files are never rewritten behind their back.
+
+### DEC-009 — Engine expansion without breaking approved sounds
+
+Date: 2026-12-11 · Context: more timbres were needed (pan, highpass, osc-B shift, ring mod, PWM sweep, sustained noise, delay feedback, resonant filter with envelope, chorus, bus compression). Decision: every new voice path is skipped when its parameter is neutral, so default renders stay bit-identical; only the master bus gained gentle compression (peak still capped at 1.0). Consequences: old files and approved batches keep working; new `pan` (default 50) and `reso` (default 0) knobs expose pan and resonance per pad, with old files defaulting to neutral.

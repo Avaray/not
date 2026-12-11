@@ -17,11 +17,13 @@ struct PadKey {
     decay: u8,
     detune: u8,
     grit: u8,
+    pan: u8,
+    reso: u8,
 }
 
 impl PadKey {
     fn of(pad: &Pad) -> Self {
-        Self { instrument: pad.instrument as u8, note: pad.note, level: pad.tweaks.level, brightness: pad.tweaks.brightness, decay: pad.tweaks.decay, detune: pad.tweaks.detune, grit: pad.tweaks.grit }
+        Self { instrument: pad.instrument as u8, note: pad.note, level: pad.tweaks.level, brightness: pad.tweaks.brightness, decay: pad.tweaks.decay, detune: pad.tweaks.detune, grit: pad.tweaks.grit, pan: pad.tweaks.pan, reso: pad.tweaks.reso }
     }
 }
 

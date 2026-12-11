@@ -51,7 +51,7 @@ pub fn render_melody(body: &MelodyBody, sample_rate: u32) -> Vec<[f32; 2]> {
         frame[0] *= k;
         frame[1] *= k;
     }
-    limiter::limit(&mut bus);
+    limiter::limit(&mut bus, sample_rate);
     bus
 }
 
@@ -60,6 +60,6 @@ pub fn render_pad(pad: &Pad, seconds: f32, sample_rate: u32) -> Vec<[f32; 2]> {
     let seed = fnv_seed(&[pad.instrument as u64, pad.note as u64]);
     let params = apply_tweaks(&instrument_params(pad.instrument), &pad.tweaks);
     let mut out = render_note(&params, freq, seconds.min(NOTE_MAX_SEC), sample_rate, seed);
-    limiter::limit(&mut out);
+    limiter::limit(&mut out, sample_rate);
     out
 }
