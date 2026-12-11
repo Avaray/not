@@ -1,0 +1,193 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Brass stabs with groove",
+  "tempo": 120,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "brass",
+        "note": 64,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 67,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "fmbass",
+        "note": 36,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "fmbass",
+        "note": 36,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "fmbass",
+        "note": 43,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "kick",
+        "note": 36,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "snare",
+        "note": 55,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "hat",
+        "note": 103,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "bell",
+        "note": 88,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "fmbass",
+        "note": 40,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "fmbass",
+        "note": 48,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 19,
+      "pad": 0
+    },
+    {
+      "start": 38,
+      "len": 19,
+      "pad": 1
+    },
+    {
+      "start": 77,
+      "len": 48,
+      "pad": 2
+    },
+    {
+      "start": 0,
+      "len": 19,
+      "pad": 3
+    },
+    {
+      "start": 48,
+      "len": 19,
+      "pad": 3
+    },
+    {
+      "start": 96,
+      "len": 48,
+      "pad": 5
+    },
+    {
+      "start": 0,
+      "len": 19,
+      "pad": 6
+    },
+    {
+      "start": 48,
+      "len": 19,
+      "pad": 7
+    }
+  ]
+}

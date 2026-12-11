@@ -125,7 +125,7 @@ Layout: `config.json` (settings + your commands), `melodies/`, `sounds/`, `prese
 
 ## Factory library and sharing
 
-The binary embeds a factory library that grows in small reviewed batches: batch 1 is the Nothing Phone style palette (2 melodies, 8 sounds, preset `nothing`); batch 2 is Classic NES chiptune (melodies `nes-coin`, `nes-win`, `nes-lose`, sounds `square`, `triangle`, `snare`, preset `nes`); batch 3 is mechanical arcade (melodies `arc-coin`, `arc-alert`, `arc-win`, `arc-boom`, sound `zap`, preset `arcade`). Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
+The binary embeds a factory library that grows in small reviewed batches: batch 1 is the Nothing Phone style palette (2 melodies, 8 sounds, preset `nothing`); batch 2 is Classic NES chiptune (melodies `nes-coin`, `nes-win`, `nes-lose`, sounds `square`, `triangle`, `snare`, preset `nes`); batch 3 is mechanical arcade (melodies `arc-coin`, `arc-alert`, `arc-win`, `arc-boom`, sound `zap`, preset `arcade`); batch 4 is 16-bit FM (melodies `fm-ring`, `fm-win`, `fm-lose`, sounds `fmbass`, `brass`, preset `fm16`). Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
 
 Share single files (they are plain JSON) or bundles:
 

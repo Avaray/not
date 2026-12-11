@@ -8,7 +8,8 @@
 //! 606-style kick and hat, modem chirps, data static and bit-crush glitch.
 //! Batch 2 is Classic Nintendo NES chiptune: bright square lead, triangle
 //! bass and noise percussion. Batch 3 is loud mechanical arcade: laser zap,
-//! bass thump march, coin ka-ching and noise explosion.
+//! bass thump march, coin ka-ching and noise explosion. Batch 4 is 16-bit FM
+//! synthesis: FM bass, brass stabs and glassy FM bells.
 
 use not::model::*;
 use std::collections::BTreeMap;
@@ -51,8 +52,11 @@ fn melodies() -> BTreeMap<String, MelodyBody> {
         melody("arc-alert", "Accelerating thumps", 120, kit(Kick, 36, SCALE), vec![ev(0, 0.0, 0.25), ev(0, 0.45, 0.25), ev(0, 0.8, 0.25), ev(0, 1.05, 0.5)]),
         melody("arc-win", "Zap plus coin plus arp", 140, mix([(Zap, 88), (Click, 84), (Bell, 96), (Square, 88), (Square, 91), (Square, 84), (Kick, 36), (Static, 72), (Snare, 55), (Triangle, 36), (Square, 79), (Bell, 91)]), vec![ev(0, 0.0, 0.3), ev(1, 0.35, 0.08), ev(2, 0.43, 0.3), ev(3, 0.75, 0.25), ev(4, 1.0, 0.5)]),
         melody("arc-boom", "Noise explosion", 120, mix([(Static, 72), (Static, 76), (Static, 79), (Static, 84), (Static, 67), (Static, 64), (Kick, 36), (Kick, 40), (Kick, 33), (Kick, 43), (Snare, 48), (Snare, 55)]), vec![ev(0, 0.0, 0.8), ev(6, 0.0, 0.8)]),
+        melody("fm-ring", "Glassy ring bell", 120, kit(Bell, 89, SCALE), vec![ev(4, 0.0, 0.6)]),
+        melody("fm-win", "Brass stabs with groove", 120, mix([(Brass, 64), (Brass, 67), (Brass, 72), (FmBass, 36), (FmBass, 36), (FmBass, 43), (Kick, 36), (Snare, 55), (Hat, 103), (Bell, 88), (FmBass, 40), (FmBass, 48)]), vec![ev(0, 0.0, 0.2), ev(1, 0.4, 0.2), ev(2, 0.8, 0.5), ev(3, 0.0, 0.2), ev(3, 0.5, 0.2), ev(5, 1.0, 0.5), ev(6, 0.0, 0.2), ev(7, 0.5, 0.2)]),
+        melody("fm-lose", "Descending FM buzz", 120, kit(FmBass, 40, SCALE), vec![ev(4, 0.0, 0.3), ev(2, 0.3, 0.3), ev(0, 0.6, 0.8)]),
     ];
-    assert_eq!(defs.len(), 9);
+    assert_eq!(defs.len(), 12);
     defs.into_iter().collect()
 }
 
@@ -77,8 +81,10 @@ fn sounds() -> BTreeMap<String, SoundFile> {
         sound("triangle", Triangle, 36, Tweaks::default()),
         sound("snare", Snare, 48, Tweaks::default()),
         sound("zap", Zap, 88, Tweaks::default()),
+        sound("fmbass", FmBass, 36, Tweaks::default()),
+        sound("brass", Brass, 64, Tweaks::default()),
     ];
-    assert_eq!(defs.len(), 12);
+    assert_eq!(defs.len(), 14);
     defs.into_iter().collect()
 }
 
@@ -98,8 +104,9 @@ fn presets() -> BTreeMap<String, PresetFile> {
         preset("nothing", vec![pad(Blip, 96), pad(Blip, 93), pad(Bell, 88), pad(Bell, 84), pad(Click, 84), pad(Kick, 36), pad(Kick, 43), pad(Hat, 108), pad(Hat, 103), pad(Chirp, 91), pad(Static, 72), pad(Glitch, 84)]),
         preset("nes", vec![pad(Square, 72), pad(Square, 76), pad(Square, 79), pad(Square, 84), pad(Square, 88), pad(Square, 91), pad(Triangle, 36), pad(Triangle, 40), pad(Triangle, 43), pad(Triangle, 48), pad(Snare, 48), pad(Snare, 55)]),
         preset("arcade", vec![pad(Zap, 88), pad(Zap, 84), pad(Kick, 40), pad(Kick, 36), pad(Click, 84), pad(Bell, 96), pad(Square, 88), pad(Square, 84), pad(Static, 72), pad(Snare, 55), pad(Triangle, 36), pad(Glitch, 84)]),
+        preset("fm16", vec![pad(Bell, 96), pad(Bell, 91), pad(Brass, 64), pad(Brass, 67), pad(Brass, 72), pad(FmBass, 36), pad(FmBass, 40), pad(FmBass, 43), pad(Kick, 36), pad(Snare, 55), pad(Hat, 103), pad(Bell, 88)]),
     ];
-    assert_eq!(defs.len(), 3);
+    assert_eq!(defs.len(), 4);
     defs.into_iter().collect()
 }
 
@@ -118,5 +125,5 @@ fn main() {
     for (name, file) in sounds() {
         std::fs::write(root.join("sounds").join(format!("{name}.json")), serde_json::to_string_pretty(&file).unwrap()).unwrap();
     }
-    println!("factory library written to assets/factory (9 melodies, 3 presets, 12 sounds)");
+    println!("factory library written to assets/factory (12 melodies, 4 presets, 14 sounds)");
 }

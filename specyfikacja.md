@@ -201,6 +201,8 @@ Użytkownik nie widzi parametrów syntezy, wybiera instrument, nutę i najwyżej
 | `triangle` | miękki bas NES | trójkąt, niski filtr, sub |
 | `snare` | werbel szumowy | trójkąt + długi impuls szumu |
 | `zap` | laser arcade | piła ze zjazdem ~3 oktaw w 0,15 s, szum na ataku |
+| `fmbass` | bas FM 16-bit | FM 1:1 z przesterem, sub, punchy |
+| `brass` | dęciak FM | piła + lekkie FM, szybki atak, rozstrój |
 
 Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-pong delay), bo to najtańszy sposób na efekt „wow”.
 

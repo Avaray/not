@@ -16,4 +16,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Embedded factory library batch 1 (Nothing Phone style): 2 melodies, 8 sounds, 1 pad preset. Starter commands (`info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`) are seeded only for melodies the factory ships; more batches follow.
 - Embedded factory library batch 2 (NES chiptune): 3 melodies, 3 sounds, 1 pad preset; new `square`, `triangle` and `snare` instruments.
 - Embedded factory library batch 3 (arcade): 4 melodies, 1 sound, 1 pad preset; new `zap` instrument.
+- Embedded factory library batch 4 (16-bit FM): 3 melodies, 2 sounds, 1 pad preset; new `fmbass` and `brass` instruments.
 - Second `notsound` binary for fish shell users (`not` is a fish builtin).

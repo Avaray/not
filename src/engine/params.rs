@@ -102,6 +102,8 @@ pub fn instrument_params(id: InstrumentId) -> VoiceParams {
         InstrumentId::Triangle => VoiceParams { osc_a: OscKind::Tri, attack_ms: 3.0, decay_ms: 150.0, sustain_level: 0.6, release_ms: 120.0, cutoff_hz: 3000.0, sub_mix: 0.4, gain: 0.7, ..base },
         InstrumentId::Snare => VoiceParams { osc_a: OscKind::Tri, attack_ms: 2.0, decay_ms: 120.0, sustain_level: 0.1, release_ms: 100.0, cutoff_hz: 6000.0, noise_mix: 0.8, noise_decay_ms: 100.0, gain: 0.65, ..base },
         InstrumentId::Zap => VoiceParams { osc_a: OscKind::Saw, attack_ms: 2.0, decay_ms: 200.0, sustain_level: 0.05, release_ms: 120.0, cutoff_hz: 9000.0, pitch_drop_st: 35.0, pitch_drop_ms: 150.0, noise_mix: 0.25, noise_decay_ms: 25.0, gain: 0.6, ..base },
+        InstrumentId::FmBass => VoiceParams { osc_a: OscKind::Sine, attack_ms: 3.0, decay_ms: 180.0, sustain_level: 0.5, release_ms: 150.0, cutoff_hz: 2500.0, fm_ratio: 1.0, fm_index: 1.5, drive: 0.35, sub_mix: 0.3, gain: 0.7, ..base },
+        InstrumentId::Brass => VoiceParams { osc_a: OscKind::Saw, attack_ms: 5.0, decay_ms: 150.0, sustain_level: 0.6, release_ms: 120.0, cutoff_hz: 5000.0, fm_ratio: 1.0, fm_index: 1.0, drive: 0.1, detune_cents: 6.0, gain: 0.6, ..base },
     }
 }
 

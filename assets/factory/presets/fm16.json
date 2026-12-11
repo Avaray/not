@@ -1,0 +1,142 @@
+{
+  "format": "not-preset",
+  "version": 1,
+  "grid": [
+    3,
+    4
+  ],
+  "pads": [
+    {
+      "instrument": "bell",
+      "note": 96,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "bell",
+      "note": 91,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "brass",
+      "note": 64,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "brass",
+      "note": 67,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "brass",
+      "note": 72,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "fmbass",
+      "note": 36,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "fmbass",
+      "note": 40,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "fmbass",
+      "note": 43,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "kick",
+      "note": 36,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "snare",
+      "note": 55,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "hat",
+      "note": 103,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "bell",
+      "note": 88,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    }
+  ]
+}
