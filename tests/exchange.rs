@@ -37,12 +37,12 @@ fn export_names_skips_factory_with_warning() {
     let dir = workdir("exnames");
     std::fs::copy("tests/fixtures/demo-melody.json", dir.join("melodies").join("demo.json")).unwrap();
     let bundle = dir.join("bundle.json");
-    let output = cmd(&dir).args(["--export", "demo", "info-1", "-o"]).arg(&bundle).output().unwrap();
+    let output = cmd(&dir).args(["--export", "demo", "notify-1", "-o"]).arg(&bundle).output().unwrap();
     assert!(output.status.success());
     let text = String::from_utf8(output.stderr).unwrap();
     assert!(text.contains("factory melody"), "got: {text}");
     let bundle_text = std::fs::read_to_string(&bundle).unwrap();
-    assert!(bundle_text.contains("\"demo\"") && !bundle_text.contains("info-1"));
+    assert!(bundle_text.contains("\"demo\"") && !bundle_text.contains("notify-1"));
 }
 
 #[test]
@@ -57,12 +57,12 @@ fn export_errors() {
 #[test]
 fn import_sound_and_preset_files() {
     let dir = workdir("exsingle");
-    let sound = cmd(&dir).arg("--import").arg("assets/factory/sounds/till-beep.json").output().unwrap();
+    let sound = cmd(&dir).arg("--import").arg("assets/factory/sounds/blip.json").output().unwrap();
     assert!(sound.status.success(), "stderr: {}", String::from_utf8_lossy(&sound.stderr));
-    assert!(dir.join("sounds").join("till-beep.json").exists());
-    let preset = cmd(&dir).arg("--import").arg("assets/factory/presets/starter.json").output().unwrap();
+    assert!(dir.join("sounds").join("blip.json").exists());
+    let preset = cmd(&dir).arg("--import").arg("assets/factory/presets/nothing.json").output().unwrap();
     assert!(preset.status.success());
-    assert!(dir.join("presets").join("starter.json").exists());
+    assert!(dir.join("presets").join("nothing.json").exists());
 }
 
 #[test]

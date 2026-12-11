@@ -267,11 +267,11 @@ fn mood_and_transpose_change_notes() {
     app.handle_key(key(KeyCode::Char('=')));
     assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 61);
     app.handle_key(key(KeyCode::Char('+')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 64);
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 73);
     app.handle_key(key(KeyCode::Char('_')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 52);
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 61);
     app.handle_key(key(KeyCode::Char('-')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 51);
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 60);
 }
 
 #[test]
@@ -344,7 +344,7 @@ fn create_with_open_melody_shows_pads() {
     for pad_key in ["[q]", "[w]", "[e]", "[r]", "[a]", "[s]", "[d]", "[f]", "[z]", "[x]", "[c]", "[v]"] {
         assert!(text.contains(pad_key), "pad key {pad_key} missing:\n{text}");
     }
-    assert!(text.contains("buzz"), "demo pad instruments missing:\n{text}");
+    assert!(text.contains("blip"), "demo pad instruments missing:\n{text}");
 }
 
 #[test]

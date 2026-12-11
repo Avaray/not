@@ -27,7 +27,7 @@ pub fn is_valid_name(name: &str) -> bool {
 }
 
 pub fn default_pad() -> Pad {
-    Pad { instrument: InstrumentId::Scanner, note: 60, tweaks: Tweaks::default() }
+    Pad { instrument: InstrumentId::Blip, note: 84, tweaks: Tweaks::default() }
 }
 
 fn clamped<T: PartialOrd + Copy>(value: T, min: T, max: T, what: &str, warnings: &mut Vec<String>) -> T {

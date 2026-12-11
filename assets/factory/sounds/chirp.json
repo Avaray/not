@@ -1,13 +1,13 @@
 {
   "format": "not-sound",
   "version": 1,
-  "instrument": "scanner",
-  "note": 72,
+  "instrument": "chirp",
+  "note": 91,
   "tweaks": {
     "level": 100,
-    "brightness": 45,
-    "decay": 60,
+    "brightness": 50,
+    "decay": 50,
     "detune": 50,
-    "grit": 35
+    "grit": 50
   }
 }

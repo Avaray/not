@@ -188,42 +188,42 @@ pub struct Event {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum InstrumentId {
-    Beep,
-    Scanner,
-    Droid,
-    Servo,
-    Chip,
-    Amiga,
-    Buzz,
-    Thump,
+    Blip,
+    Bell,
+    Click,
+    Kick,
+    Hat,
+    Chirp,
+    Static,
+    Glitch,
 }
 
 impl InstrumentId {
-    pub const ALL: [InstrumentId; 8] = [InstrumentId::Beep, InstrumentId::Scanner, InstrumentId::Droid, InstrumentId::Servo, InstrumentId::Chip, InstrumentId::Amiga, InstrumentId::Buzz, InstrumentId::Thump];
+    pub const ALL: [InstrumentId; 8] = [InstrumentId::Blip, InstrumentId::Bell, InstrumentId::Click, InstrumentId::Kick, InstrumentId::Hat, InstrumentId::Chirp, InstrumentId::Static, InstrumentId::Glitch];
 
     pub fn as_str(self) -> &'static str {
         match self {
-            InstrumentId::Beep => "beep",
-            InstrumentId::Scanner => "scanner",
-            InstrumentId::Droid => "droid",
-            InstrumentId::Servo => "servo",
-            InstrumentId::Chip => "chip",
-            InstrumentId::Amiga => "amiga",
-            InstrumentId::Buzz => "buzz",
-            InstrumentId::Thump => "thump",
+            InstrumentId::Blip => "blip",
+            InstrumentId::Bell => "bell",
+            InstrumentId::Click => "click",
+            InstrumentId::Kick => "kick",
+            InstrumentId::Hat => "hat",
+            InstrumentId::Chirp => "chirp",
+            InstrumentId::Static => "static",
+            InstrumentId::Glitch => "glitch",
         }
     }
 
     pub fn note_range(self) -> (u8, u8) {
         match self {
-            InstrumentId::Beep => (64, 108),
-            InstrumentId::Scanner => (60, 108),
-            InstrumentId::Droid => (60, 108),
-            InstrumentId::Servo => (36, 84),
-            InstrumentId::Chip => (48, 108),
-            InstrumentId::Amiga => (36, 96),
-            InstrumentId::Buzz => (28, 64),
-            InstrumentId::Thump => (24, 60),
+            InstrumentId::Blip => (60, 108),
+            InstrumentId::Bell => (60, 108),
+            InstrumentId::Click => (60, 96),
+            InstrumentId::Kick => (24, 55),
+            InstrumentId::Hat => (84, 117),
+            InstrumentId::Chirp => (60, 108),
+            InstrumentId::Static => (48, 96),
+            InstrumentId::Glitch => (60, 108),
         }
     }
 }

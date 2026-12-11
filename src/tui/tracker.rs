@@ -173,7 +173,7 @@ mod tests {
     use crate::model::{InstrumentId, Kit, MelodyBody, Pad, Repeat, Tweaks};
 
     fn body() -> MelodyBody {
-        MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit: Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Scanner, note: 60, tweaks: Tweaks::default() }; 12] }, events: vec![] }
+        MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit: Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Blip, note: 84, tweaks: Tweaks::default() }; 12] }, events: vec![] }
     }
 
     #[test]

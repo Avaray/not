@@ -163,7 +163,7 @@ Każde wywołanie tworzy **wpis** `{melody, repeats_left, gap_ms, volume, last_e
 
 **Preset** (`presets/<nazwa>.json`): `{ "format": "not-preset", "version": 1, "grid": [3, 4], "pads": [ …ten sam schemat co w melodyjce… ] }`.
 
-**Dźwięk** (`sounds/<nazwa>.json`): `{ "format": "not-sound", "version": 1, "instrument": "beep", "note": 84, "tweaks": { "decay": 80 } }`.
+**Dźwięk** (`sounds/<nazwa>.json`): `{ "format": "not-sound", "version": 1, "instrument": "blip", "note": 96, "tweaks": { "decay": 80 } }`.
 
 - **Nazwa obiektu to nazwa pliku** bez `.json`; ewentualne pole nazwy w pliku jest ignorowane. W paczce wymiany każdy wpis niesie nazwę.
 - **Kopiowanie, nie referencje:** melodyjka i preset przechowują własne kopie padów. Biblioteki to palety do kopiowania, więc współdzielenie nigdy nie psuje zapisanych utworów, a eksport melodyjki to jeden plik.
@@ -189,14 +189,14 @@ Użytkownik nie widzi parametrów syntezy, wybiera instrument, nutę i najwyżej
 
 | Id | Charakter | Pomysł syntezy |
 | --- | --- | --- |
-| `beep` | czysty bip skanera | sinus, szybka obwiednia, bez dodatków |
-| `scanner` | jasny chirp skanera | prostokąt 50% z krótkim glissandem w górę |
-| `droid` | robot jak R2D2 | sinus + prostokąt, duży glissando w górę i szybkie vibrato (warble) |
-| `servo` | serwomechanizm | piła z glissandem, filtr dolnoprzepustowy, szum, wolne LFO |
-| `chip` | wczesne komputery | wąski prostokąt 25%, zwarta obwiednia, lekki rozstrój |
-| `amiga` | brzmienie 8-bitowe | piła + trójkąt, bitcrush 8-bit, krótki slap-delay |
-| `buzz` | niski brzęczyk | dwie zdetonowane piły, ciemny filtr, tremolo AM ok. 32 Hz, przester |
-| `thump` | niski stuk | sinus z opadającym tonem + krótki klik |
+| `blip` | krótki sinusoidalny blip | sinus, szybka obwiednia, jasno, sucho |
+| `bell` | dzwonek FM | FM o stosunku 2,4, średni zanik, krótki delay |
+| `click` | mechaniczny tik | impuls szumu + krótki korpus tonalny |
+| `kick` | miękka stopa 606 | sinus z opadającym tonem + klik, sub |
+| `hat` | suchy hat 606 | jasny impuls szumu + wysoki prostokąt, bardzo krótko |
+| `chirp` | chirp modemowy | glissando w górę, szybkie vibrato, szum, lekki bitcrush |
+| `static` | burst szumu danych | szum + bramkowany tremolem prostokąt, bitcrush |
+| `glitch` | cyfrowy glitch | wąski prostokąt, mocny bitcrush, krótki zjazd tonu |
 
 Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-pong delay), bo to najtańszy sposób na efekt „wow”.
 
@@ -251,7 +251,7 @@ Wbudowana w binarkę (`include_str!` z `assets/factory/{melodies,presets,sounds}
 
 **Zasady semantyczne** (po sekundzie słychać, co się stało): wznoszące się nuty = połączenie, start, sukces; opadające = rozłączenie, wyłączenie, błąd; jeden powtarzany ton = alarm, uwaga; dysonans (trytony, sekundy małe) = ostrzeżenie; krótka, wznosząca się końcówka = pytanie. Każda kategoria ma być rozpoznawalna po rytmie i kierunku melodii, nie tylko po brzmieniu.
 
-**Pierwsze uruchomienie:** `config.json` dostaje 9 komend (`info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`) wskazujących domyślne warianty fabryczne (`<kategoria>-1`).
+**Pierwsze uruchomienie:** `config.json` dostaje komendę startową dla każdej kategorii, której domyślny wariant fabryczny (`<kategoria>-1`) istnieje (`info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`). Brakujące warianty nie seedują komend.
 
 ## 10. Eksport i import
 
@@ -285,16 +285,16 @@ assets/factory/{melodies,presets,sounds}/*.json
 - **Dane:** round-trip JSON, migracje, clamp wartości, walidacja nazw, mapowania komend (rozpoznawanie komenda → melodyjka użytkownika → fabryka), cień fabryki, fuzzing importu (losowe i uszkodzone pliki nie powodują paniki).
 - **Protokół:** test integracyjny z atrapą mikserem: uruchomienie demona, dwa klienty naraz, zła wersja demona, `--wait`, nieznana nazwa i komenda bez melodyjki (komunikaty i kod 1).
 - **Biblioteka fabryczna:** każda melodyjka przechodzi walidację i mieści się w 1–3 s (test blokujący dodanie złego pliku); każdy dźwięk i preset przechodzi walidację.
-- **Seed:** pierwsze uruchomienie tworzy 9 działających komend ze startera.
+- **Seed:** pierwsze uruchomienie seeduje tylko komendy, których melodyjki istnieją w fabryce; każda seedowana komenda musi się odtwarzać.
 - **Narzędzie do odsłuchu:** `--render` generuje WAV-y wszystkich melodyjek fabrycznych, a człowiek słucha i kieruje iteracjami („ten ostrzejszy, ten ciszej”).
 
 ## 13. Etapy
 
 1. **Silnik i dane:** model, walidacja, render, 8 instrumentów jako struktury parametrów, makropokrętła, `--render`, testy renderu.
-2. **Demon i CLI:** mikser cpal, protokół, scheduler z kolejką, `--stop`, `--wait`, lista komend, komunikaty błędów, seedowanie configu 9 komendami. **Już tu program jest użyteczny dla agenta.**
+2. **Demon i CLI:** mikser cpal, protokół, scheduler z kolejką, `--stop`, `--wait`, lista komend, komunikaty błędów, seedowanie configu dostępnymi komendami. **Już tu program jest użyteczny dla agenta.**
 3. **TUI minimum:** Manager (komendy i melodyjki, podgląd, Save, Duplicate, Delete), tryb Create (pady z odsłuchem, instrument, nuta i makropokrętła padów, wybór presetów, dźwięki, tracker: dodawanie, przesuwanie, długość, usuwanie), ▶, repeat i gap, undo/redo, Help (`?`).
 4. **Nagrywanie i komfort:** REC z metronomem i kwantyzacją, rozbłyski padów, mood i transpozycja, mapowanie klawiszy, Settings, kolory instrumentów, tryb kompaktowy na małe terminale, mysz, podgląd fali.
-5. **Biblioteka i wymiana:** 27 melodyjek, 5 presetów i ~20 dźwięków fabrycznych, „Use as…”, eksport/import JSON, eksport WAV.
+5. **Biblioteka i wymiana:** biblioteka rośnie w małych recenzowanych partiach (partia 1: paleta Nothing — 8 dźwięków, 1 preset, 2 melodyjki demo), „Use as…”, eksport/import JSON, eksport WAV.
 6. **Finał:** README (instalacja, fish, ALSA, instrukcja dla agenta), dopracowanie wyglądu TUI i zrzuty do showcase, publikacja na crates.io.
 
 **Przykład instrukcji dla agenta (do README):** „Run `not <name>` to play a sound; silence means success, non-zero exit code means error. Run `not` with no arguments to list available names. Use `done` when finished, `question` when you need my answer, `error` on failure.”

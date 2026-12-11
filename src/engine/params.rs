@@ -90,14 +90,14 @@ impl Default for VoiceParams {
 pub fn instrument_params(id: InstrumentId) -> VoiceParams {
     let base = VoiceParams::default();
     match id {
-        InstrumentId::Beep => VoiceParams { osc_a: OscKind::Sine, attack_ms: 2.0, decay_ms: 90.0, sustain_level: 0.6, release_ms: 80.0, cutoff_hz: 10000.0, gain: 0.6, ..base },
-        InstrumentId::Scanner => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.5, attack_ms: 2.0, decay_ms: 70.0, sustain_level: 0.5, release_ms: 70.0, cutoff_hz: 9000.0, glide_ms: 40.0, glide_from_st: -3.0, drive: 0.05, gain: 0.5, ..base },
-        InstrumentId::Droid => VoiceParams { osc_a: OscKind::Sine, osc_b: Some(OscKind::Square), osc_mix: 0.35, attack_ms: 3.0, decay_ms: 120.0, sustain_level: 0.4, release_ms: 120.0, cutoff_hz: 8000.0, glide_ms: 120.0, glide_from_st: -12.0, vibrato_rate_hz: 16.0, vibrato_cents: 120.0, detune_cents: 5.0, gain: 0.55, ..base },
-        InstrumentId::Servo => VoiceParams { osc_a: OscKind::Saw, attack_ms: 8.0, decay_ms: 150.0, sustain_level: 0.6, release_ms: 150.0, cutoff_hz: 2200.0, keytrack: 0.5, noise_mix: 0.12, noise_decay_ms: 60.0, vibrato_rate_hz: 7.0, vibrato_cents: 60.0, glide_ms: 110.0, glide_from_st: -7.0, detune_cents: 8.0, gain: 0.6, ..base },
-        InstrumentId::Chip => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.25, osc_b: Some(OscKind::Square), osc_mix: 0.25, attack_ms: 3.0, decay_ms: 90.0, sustain_level: 0.75, release_ms: 90.0, cutoff_hz: 7500.0, detune_cents: 4.0, drive: 0.05, gain: 0.5, ..base },
-        InstrumentId::Amiga => VoiceParams { osc_a: OscKind::Saw, osc_b: Some(OscKind::Tri), osc_mix: 0.3, attack_ms: 3.0, decay_ms: 200.0, sustain_level: 0.5, release_ms: 200.0, cutoff_hz: 6000.0, crush_bits: 8.0, drive: 0.15, delay_ms: 120.0, delay_mix: 0.12, detune_cents: 3.0, gain: 0.6, ..base },
-        InstrumentId::Buzz => VoiceParams { osc_a: OscKind::Saw, osc_b: Some(OscKind::Saw), osc_mix: 0.5, attack_ms: 5.0, decay_ms: 250.0, sustain_level: 0.9, release_ms: 150.0, cutoff_hz: 1400.0, tremolo_rate_hz: 32.0, tremolo_depth: 0.75, drive: 0.5, detune_cents: 14.0, sub_mix: 0.3, gain: 0.6, ..base },
-        InstrumentId::Thump => VoiceParams { osc_a: OscKind::Sine, attack_ms: 2.0, decay_ms: 180.0, sustain_level: 0.0, release_ms: 100.0, cutoff_hz: 800.0, pitch_drop_st: 7.0, pitch_drop_ms: 70.0, noise_mix: 0.5, noise_decay_ms: 8.0, sub_mix: 0.8, gain: 0.85, ..base },
+        InstrumentId::Blip => VoiceParams { osc_a: OscKind::Sine, attack_ms: 2.0, decay_ms: 70.0, sustain_level: 0.3, release_ms: 60.0, cutoff_hz: 12000.0, gain: 0.65, ..base },
+        InstrumentId::Bell => VoiceParams { osc_a: OscKind::Sine, attack_ms: 3.0, decay_ms: 350.0, sustain_level: 0.1, release_ms: 300.0, cutoff_hz: 9000.0, fm_ratio: 2.4, fm_index: 2.0, delay_ms: 90.0, delay_mix: 0.1, gain: 0.6, ..base },
+        InstrumentId::Click => VoiceParams { osc_a: OscKind::Sine, attack_ms: 2.0, decay_ms: 40.0, sustain_level: 0.0, release_ms: 40.0, cutoff_hz: 8000.0, noise_mix: 0.8, noise_decay_ms: 12.0, gain: 0.7, ..base },
+        InstrumentId::Kick => VoiceParams { osc_a: OscKind::Sine, attack_ms: 2.0, decay_ms: 140.0, sustain_level: 0.0, release_ms: 90.0, cutoff_hz: 1200.0, pitch_drop_st: 8.0, pitch_drop_ms: 60.0, noise_mix: 0.4, noise_decay_ms: 6.0, sub_mix: 0.5, gain: 0.85, ..base },
+        InstrumentId::Hat => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.5, attack_ms: 2.0, decay_ms: 35.0, sustain_level: 0.0, release_ms: 35.0, cutoff_hz: 12000.0, noise_mix: 0.7, noise_decay_ms: 20.0, gain: 0.5, ..base },
+        InstrumentId::Chirp => VoiceParams { osc_a: OscKind::Sine, osc_b: Some(OscKind::Square), osc_mix: 0.3, attack_ms: 2.0, decay_ms: 120.0, sustain_level: 0.3, release_ms: 100.0, cutoff_hz: 9000.0, glide_ms: 80.0, glide_from_st: -8.0, vibrato_rate_hz: 22.0, vibrato_cents: 200.0, noise_mix: 0.25, noise_decay_ms: 40.0, crush_bits: 10.0, gain: 0.55, ..base },
+        InstrumentId::Static => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.5, attack_ms: 2.0, decay_ms: 90.0, sustain_level: 0.2, release_ms: 80.0, cutoff_hz: 7000.0, noise_mix: 1.0, noise_decay_ms: 60.0, tremolo_rate_hz: 45.0, tremolo_depth: 0.6, crush_bits: 6.0, gain: 0.55, ..base },
+        InstrumentId::Glitch => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.25, attack_ms: 2.0, decay_ms: 80.0, sustain_level: 0.2, release_ms: 70.0, cutoff_hz: 8000.0, pitch_drop_st: 4.0, pitch_drop_ms: 30.0, crush_bits: 5.0, drive: 0.1, gain: 0.55, ..base },
     }
 }
 

@@ -357,7 +357,7 @@ pub fn run(data_dir: &Path) -> i32 {
             return 1;
         }
     };
-    let (startup_config, _) = load_config(data_dir).unwrap_or((seed_config(), Vec::new()));
+    let (startup_config, _) = load_config(data_dir).unwrap_or((seed_config(&Factory::embedded()), Vec::new()));
     let audio = match AudioOutput::start(startup_config.settings.master_volume) {
         Ok(audio) => audio,
         Err(e) => {

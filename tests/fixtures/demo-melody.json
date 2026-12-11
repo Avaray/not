@@ -11,18 +11,18 @@
   "kit": {
     "grid": [3, 4],
     "pads": [
-      { "instrument": "buzz", "note": 57 },
-      { "instrument": "buzz", "note": 60, "tweaks": { "brightness": 70, "decay": 40 } },
-      { "instrument": "scanner", "note": 84 },
-      { "instrument": "chip", "note": 72 },
-      { "instrument": "beep", "note": 76 },
-      { "instrument": "amiga", "note": 64 },
-      { "instrument": "servo", "note": 55 },
-      { "instrument": "droid", "note": 88 },
-      { "instrument": "thump", "note": 43 },
-      { "instrument": "chip", "note": 67 },
-      { "instrument": "beep", "note": 79 },
-      { "instrument": "amiga", "note": 69 }
+      { "instrument": "blip", "note": 96 },
+      { "instrument": "click", "note": 84, "tweaks": { "brightness": 70, "decay": 40 } },
+      { "instrument": "bell", "note": 88 },
+      { "instrument": "chirp", "note": 91 },
+      { "instrument": "static", "note": 72 },
+      { "instrument": "kick", "note": 36 },
+      { "instrument": "hat", "note": 108 },
+      { "instrument": "glitch", "note": 84 },
+      { "instrument": "blip", "note": 93 },
+      { "instrument": "bell", "note": 84 },
+      { "instrument": "click", "note": 79 },
+      { "instrument": "kick", "note": 43 }
     ]
   },
   "events": [

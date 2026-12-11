@@ -3,7 +3,7 @@
 `not` exists so that **AI agents can keep their users informed about progress with short audio cues**. While the agent works in the terminal, it plays a sound when a task finishes, when it needs an answer, or when something fails — the user hears it even when looking at another window. A human composes the melodies on pads in a colorful TUI; the agent plays them with one command, e.g. `not done`. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth.
 
 - **Built for agents:** silence means success, non-zero exit code means error, `--list-json` for discovery.
-- **Zero-config start:** install and immediately use 9 commands — `info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`.
+- **Zero-config start:** install and play factory sounds by name right away; the 9 starter commands (`info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`) are seeded automatically once their melodies exist.
 - **Background daemon:** queues overlapping sounds, coalesces duplicates, `--stop` silences everything.
 - **TUI composer:** pads, tracker, live recording, macro-knobs, presets and a factory library. Works in 80×24.
 - **Shareable:** export/import melodies, single sounds and pad presets as JSON.
@@ -60,16 +60,18 @@ while you work — I may not be watching the terminal.
 
 Useful flags for scripts: `--wait` (block until the sound finishes), `--stop` (silence the queue), `--repeat N --gap MS`, `--volume 0-1`, `--list-json` (machine-readable list).
 
+> **Note:** the factory library is being rebuilt sound-by-sound. The starter commands above (`done`, `question`, …) are the design target and return with batch 2; batch 1 ships the Nothing palette — try `not notify-1` and `not notify-2`.
+
 ## Quick start
 
 ```sh
-not done            # play the "done" melody through the daemon
+not notify-1        # play a factory melody through the daemon
 not                 # list your commands
 not --tui           # open the composer
 not --stop          # silence everything
 ```
 
-The first run creates `config.json` with 9 commands wired to built-in factory melodies, so everything works before you configure anything.
+The first run creates `config.json`, seeding a command for every starter melody the factory ships, so everything works before you configure anything. Factory melodies are always playable by name (e.g. `not notify-1`).
 
 ## CLI reference
 
@@ -123,7 +125,7 @@ Layout: `config.json` (settings + your commands), `melodies/`, `sounds/`, `prese
 
 ## Factory library and sharing
 
-The binary embeds 27 melodies, 20 sounds and 5 pad presets in four families — warehouse scanners, R2D2-like droids, Amiga/early computers and low-frequency buzzers — so the 9 starter commands always work. Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
+The binary embeds a factory library that grows in small reviewed batches. Batch 1 is the Nothing Phone style palette: 2 melodies (`notify-1`, `notify-2`), 8 sounds (`blip`, `bell`, `click`, `kick`, `hat`, `chirp`, `static`, `glitch`) and 1 pad preset (`nothing`). Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
 
 Share single files (they are plain JSON) or bundles:
 

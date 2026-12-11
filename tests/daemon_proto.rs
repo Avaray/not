@@ -19,14 +19,14 @@ fn seed_melody(dir: &std::path::Path) {
 }
 
 #[test]
-fn seed_and_list_nine_commands() {
+fn seed_lists_only_available_commands() {
     let dir = workdir("seed");
     let output = cmd(&dir).output().unwrap();
     assert!(output.status.success());
     let text = String::from_utf8(output.stdout).unwrap();
-    assert_eq!(text.lines().count(), 9, "expected 9 seeded commands, got:\n{text}");
-    let config = std::fs::read_to_string(dir.join("config.json")).unwrap();
-    assert!(config.contains("\"done\""));
+    let config: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("config.json")).unwrap()).unwrap();
+    let seeded = config["commands"].as_object().map(|m| m.len()).unwrap_or(0);
+    assert_eq!(text.lines().count(), seeded, "listed commands must match seeded ones, got:\n{text}");
 }
 
 #[test]
@@ -36,8 +36,12 @@ fn list_json_is_machine_readable() {
     assert!(output.status.success());
     let text = String::from_utf8(output.stdout).unwrap();
     let items: Vec<serde_json::Value> = serde_json::from_str(&text).unwrap();
-    assert_eq!(items.len(), 9);
-    assert!(items[0].get("command").is_some());
+    let config: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("config.json")).unwrap()).unwrap();
+    let seeded = config["commands"].as_object().map(|m| m.len()).unwrap_or(0);
+    assert_eq!(items.len(), seeded);
+    for item in &items {
+        assert!(item.get("command").is_some() && item.get("melody").is_some());
+    }
 }
 
 #[test]
@@ -67,9 +71,9 @@ fn command_without_melody_fails_with_code_1() {
 }
 
 #[test]
-fn seeded_factory_command_plays() {
+fn factory_melody_plays_by_name() {
     let dir = workdir("seedplay");
-    let output = cmd(&dir).args(["info", "--wait"]).output().unwrap();
+    let output = cmd(&dir).args(["notify-1", "--wait"]).output().unwrap();
     assert!(output.status.success(), "stderr: {}", String::from_utf8_lossy(&output.stderr));
 }
 

@@ -1,8 +1,8 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Amiga off",
-  "tempo": 110,
+  "description": "Click plus two bells",
+  "tempo": 120,
   "volume": 1.0,
   "repeat": {
     "count": 1,
@@ -15,8 +15,8 @@
     ],
     "pads": [
       {
-        "instrument": "amiga",
-        "note": 60,
+        "instrument": "click",
+        "note": 84,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -26,8 +26,8 @@
         }
       },
       {
-        "instrument": "amiga",
-        "note": 62,
+        "instrument": "blip",
+        "note": 96,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -37,8 +37,8 @@
         }
       },
       {
-        "instrument": "amiga",
-        "note": 64,
+        "instrument": "blip",
+        "note": 93,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -48,8 +48,8 @@
         }
       },
       {
-        "instrument": "amiga",
-        "note": 65,
+        "instrument": "blip",
+        "note": 91,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -59,8 +59,8 @@
         }
       },
       {
-        "instrument": "amiga",
-        "note": 67,
+        "instrument": "bell",
+        "note": 88,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -70,8 +70,8 @@
         }
       },
       {
-        "instrument": "amiga",
-        "note": 69,
+        "instrument": "bell",
+        "note": 84,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -81,8 +81,8 @@
         }
       },
       {
-        "instrument": "amiga",
-        "note": 71,
+        "instrument": "kick",
+        "note": 36,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -92,7 +92,29 @@
         }
       },
       {
-        "instrument": "amiga",
+        "instrument": "hat",
+        "note": 108,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 91,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "static",
         "note": 72,
         "tweaks": {
           "level": 100,
@@ -103,8 +125,8 @@
         }
       },
       {
-        "instrument": "amiga",
-        "note": 74,
+        "instrument": "glitch",
+        "note": 84,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -114,30 +136,8 @@
         }
       },
       {
-        "instrument": "amiga",
-        "note": 76,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "amiga",
-        "note": 77,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "amiga",
-        "note": 79,
+        "instrument": "blip",
+        "note": 88,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -151,28 +151,18 @@
   "events": [
     {
       "start": 0,
-      "len": 19,
+      "len": 8,
+      "pad": 0
+    },
+    {
+      "start": 8,
+      "len": 38,
       "pad": 4
     },
     {
-      "start": 19,
-      "len": 19,
-      "pad": 3
-    },
-    {
-      "start": 38,
-      "len": 19,
-      "pad": 2
-    },
-    {
       "start": 58,
-      "len": 19,
-      "pad": 1
-    },
-    {
-      "start": 77,
-      "len": 96,
-      "pad": 0
+      "len": 77,
+      "pad": 5
     }
   ]
 }

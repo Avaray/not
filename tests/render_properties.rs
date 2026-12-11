@@ -37,7 +37,7 @@ fn every_instrument_and_note_renders_clean_sound() {
 
 #[test]
 fn render_is_deterministic() {
-    let pad = Pad { instrument: InstrumentId::Servo, note: 57, tweaks: Tweaks { grit: 80, ..Tweaks::default() } };
+    let pad = Pad { instrument: InstrumentId::Kick, note: 36, tweaks: Tweaks { grit: 80, ..Tweaks::default() } };
     let a = render_pad(&pad, 0.4, RATE);
     let b = render_pad(&pad, 0.4, RATE);
     assert_eq!(a, b);
@@ -70,7 +70,7 @@ fn melody_mixes_events_within_limits() {
 
 #[test]
 fn wav_output_is_valid_stereo() {
-    let pad = Pad { instrument: InstrumentId::Beep, note: 72, tweaks: Tweaks::default() };
+    let pad = Pad { instrument: InstrumentId::Blip, note: 72, tweaks: Tweaks::default() };
     let buf = render_pad(&pad, 0.2, 44_100);
     let bytes = encode_wav_16(&buf, 44_100);
     let mut reader = hound::WavReader::new(std::io::Cursor::new(bytes)).unwrap();

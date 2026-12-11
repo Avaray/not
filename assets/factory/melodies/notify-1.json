@@ -1,8 +1,8 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Boot beeps",
-  "tempo": 140,
+  "description": "Click plus two blips",
+  "tempo": 120,
   "volume": 1.0,
   "repeat": {
     "count": 1,
@@ -15,7 +15,7 @@
     ],
     "pads": [
       {
-        "instrument": "beep",
+        "instrument": "click",
         "note": 84,
         "tweaks": {
           "level": 100,
@@ -26,73 +26,7 @@
         }
       },
       {
-        "instrument": "beep",
-        "note": 86,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "beep",
-        "note": 88,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "beep",
-        "note": 89,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "beep",
-        "note": 91,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "beep",
-        "note": 93,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "beep",
-        "note": 95,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "beep",
+        "instrument": "blip",
         "note": 96,
         "tweaks": {
           "level": 100,
@@ -103,8 +37,8 @@
         }
       },
       {
-        "instrument": "beep",
-        "note": 98,
+        "instrument": "blip",
+        "note": 93,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -114,8 +48,8 @@
         }
       },
       {
-        "instrument": "beep",
-        "note": 100,
+        "instrument": "blip",
+        "note": 91,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -125,8 +59,8 @@
         }
       },
       {
-        "instrument": "beep",
-        "note": 101,
+        "instrument": "bell",
+        "note": 88,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -136,8 +70,74 @@
         }
       },
       {
-        "instrument": "beep",
-        "note": 103,
+        "instrument": "bell",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "kick",
+        "note": 36,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "hat",
+        "note": 108,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "chirp",
+        "note": 91,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "static",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "glitch",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 88,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -151,28 +151,18 @@
   "events": [
     {
       "start": 0,
-      "len": 19,
+      "len": 8,
       "pad": 0
     },
     {
-      "start": 19,
-      "len": 19,
+      "start": 8,
+      "len": 29,
       "pad": 1
     },
     {
-      "start": 38,
-      "len": 19,
+      "start": 48,
+      "len": 58,
       "pad": 2
-    },
-    {
-      "start": 58,
-      "len": 19,
-      "pad": 3
-    },
-    {
-      "start": 77,
-      "len": 96,
-      "pad": 4
     }
   ]
 }

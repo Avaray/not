@@ -7,8 +7,8 @@
   ],
   "pads": [
     {
-      "instrument": "droid",
-      "note": 72,
+      "instrument": "blip",
+      "note": 96,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -18,8 +18,8 @@
       }
     },
     {
-      "instrument": "droid",
-      "note": 76,
+      "instrument": "blip",
+      "note": 93,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -29,29 +29,7 @@
       }
     },
     {
-      "instrument": "droid",
-      "note": 79,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "droid",
-      "note": 84,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "droid",
+      "instrument": "bell",
       "note": 88,
       "tweaks": {
         "level": 100,
@@ -62,8 +40,8 @@
       }
     },
     {
-      "instrument": "droid",
-      "note": 91,
+      "instrument": "bell",
+      "note": 84,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -73,7 +51,29 @@
       }
     },
     {
-      "instrument": "servo",
+      "instrument": "click",
+      "note": 84,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "kick",
+      "note": 36,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "kick",
       "note": 43,
       "tweaks": {
         "level": 100,
@@ -84,8 +84,8 @@
       }
     },
     {
-      "instrument": "servo",
-      "note": 48,
+      "instrument": "hat",
+      "note": 108,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -95,8 +95,8 @@
       }
     },
     {
-      "instrument": "servo",
-      "note": 52,
+      "instrument": "hat",
+      "note": 103,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -106,8 +106,8 @@
       }
     },
     {
-      "instrument": "servo",
-      "note": 55,
+      "instrument": "chirp",
+      "note": 91,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -117,8 +117,8 @@
       }
     },
     {
-      "instrument": "servo",
-      "note": 60,
+      "instrument": "static",
+      "note": 72,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -128,8 +128,8 @@
       }
     },
     {
-      "instrument": "servo",
-      "note": 64,
+      "instrument": "glitch",
+      "note": 84,
       "tweaks": {
         "level": 100,
         "brightness": 50,

@@ -4,7 +4,7 @@ One entry per decision: title · Date · Context · Decision · Consequences.
 
 ### DEC-001 — Instrument note ranges
 
-Date: 2026-12-11 · Context: the spec requires per-instrument note ranges but does not give them. Decision: beep 64–108, scanner 60–108, droid 60–108, servo 36–84, chip 48–108, amiga 36–96, buzz 28–64, thump 24–60. Consequences: values outside clamp with a warning; ranges can be retuned by ear later without format changes. (Retuned 2026-12-11 when instruments were redesigned into four families: scanners, droids, Amiga/retro, buzzers.)
+Date: 2026-12-11 · Context: the spec requires per-instrument note ranges but does not give them. Decision: blip 60–108, bell 60–108, click 60–96, kick 24–55, hat 84–117, chirp 60–108, static 48–96, glitch 60–108. Consequences: values outside clamp with a warning; ranges can be retuned by ear later without format changes. (Redesigned 2026-12-11 into the Nothing Phone style palette, batch 1.)
 
 ### DEC-002 — Name resolution order
 

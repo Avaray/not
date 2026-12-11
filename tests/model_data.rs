@@ -17,11 +17,15 @@ fn demo_body() -> MelodyBody {
 
 #[test]
 fn config_round_trip() {
-    let config = seed_config();
+    let factory = Factory::embedded();
+    let config = seed_config(&factory);
     let json = serde_json::to_string(&config).unwrap();
     let back: ConfigFile = serde_json::from_str(&json).unwrap();
     assert_eq!(config, back);
-    assert_eq!(back.commands.len(), 9);
+    for (name, command) in &back.commands {
+        assert_eq!(command.melody, format!("{name}-1"));
+        assert!(factory.melodies.contains_key(&command.melody), "{name} points at missing factory melody");
+    }
 }
 
 #[test]
@@ -44,7 +48,7 @@ fn bundle_write_and_parse_round_trip() {
 
 #[test]
 fn sound_and_preset_round_trip() {
-    let sound = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: InstrumentId::Beep, note: 72, tweaks: Tweaks::default() };
+    let sound = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: InstrumentId::Blip, note: 72, tweaks: Tweaks::default() };
     let json = serde_json::to_string(&sound).unwrap();
     assert_eq!(detect_format(json.as_bytes()).unwrap(), FileKind::Sound);
     let (pad, _) = parse_sound_bytes(json.as_bytes()).unwrap();

@@ -79,9 +79,9 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), DataError> {
     Ok(())
 }
 
-pub fn seed_config() -> ConfigFile {
+pub fn seed_config(factory: &Factory) -> ConfigFile {
     const COMMANDS: [&str; 9] = ["info", "question", "done", "warning", "error", "connected", "disconnected", "startup", "shutdown"];
-    let commands = COMMANDS.into_iter().map(|name| (name.to_string(), Command { melody: format!("{name}-1"), repeat: None, volume: None })).collect();
+    let commands = COMMANDS.into_iter().filter(|name| factory.melodies.contains_key(&format!("{name}-1"))).map(|name| (name.to_string(), Command { melody: format!("{name}-1"), repeat: None, volume: None })).collect();
     ConfigFile { version: FORMAT_VERSION, settings: Settings::default(), commands }
 }
 
@@ -91,7 +91,7 @@ pub fn load_config(data_dir: &Path) -> Result<(ConfigFile, Vec<String>), DataErr
     let bytes = match fs::read(&path) {
         Ok(bytes) => bytes,
         Err(source) if source.kind() == io::ErrorKind::NotFound => {
-            let config = seed_config();
+            let config = seed_config(&Factory::embedded());
             save_config(data_dir, &config)?;
             return Ok((config, Vec::new()));
         }
