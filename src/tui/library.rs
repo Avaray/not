@@ -3,6 +3,7 @@ use ratatui::Frame;
 use ratatui::layout::{Constraint, Rect};
 use ratatui::widgets::{Block, Borders, List, ListItem, ListState};
 
+use crate::model::{Event, MelodyBody, Pad, PresetFile, Repeat};
 use crate::tui::app::App;
 use crate::tui::palette;
 use crate::tui::popup::{Popup, PopupOutcome, PopupValue, TextInput};
@@ -85,6 +86,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         KeyCode::Char('a') => apply_preset(app),
         KeyCode::Char('l') => load_sound(app),
         KeyCode::Char(' ') | KeyCode::Char('p') => preview_selected(app),
+        KeyCode::Enter => open_selected(app),
         _ => {}
     }
 }
@@ -122,17 +124,51 @@ fn load_sound(app: &mut App) {
 }
 
 fn preview_selected(app: &mut App) {
-    if app.audio.is_playing() {
-        app.audio.stop_preview();
-        return;
-    }
-    if app.library.section != LibrarySection::Melodies {
-        return;
-    }
     let Some(name) = selected_name(app) else { return };
-    if let Some(body) = app.factory.melodies.get(&name) {
-        app.audio.play_melody(body);
+    match app.library.section {
+        LibrarySection::Melodies => {
+            if app.audio.is_playing() {
+                app.audio.stop_preview();
+                return;
+            }
+            if let Some(body) = app.factory.melodies.get(&name) {
+                app.audio.play_melody(body);
+            }
+        }
+        // Sounds and presets restart on every press so browsing rows with
+        // Space always plays the newly selected row.
+        LibrarySection::Sounds => {
+            app.audio.stop_preview();
+            if let Some(sound) = app.factory.sounds.get(&name) {
+                let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks };
+                app.audio.play_melody(&sound_body(&pad));
+            }
+        }
+        LibrarySection::Presets => {
+            app.audio.stop_preview();
+            if let Some(preset) = app.factory.presets.get(&name) {
+                app.audio.play_melody(&strum_body(preset));
+            }
+        }
     }
+}
+
+fn open_selected(app: &mut App) {
+    let Some(name) = selected_name(app) else { return };
+    match app.library.section {
+        LibrarySection::Melodies => app.open_melody_by_name(&name),
+        LibrarySection::Presets => app.apply_preset_to_open(&name, true),
+        LibrarySection::Sounds => app.load_sound_to_selected_pad(&name, true),
+    }
+}
+
+fn sound_body(pad: &Pad) -> MelodyBody {
+    MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit: crate::model::Kit { grid: [3, 4], pads: vec![*pad] }, events: vec![Event { start: 0, len: 48, pad: 0 }] }
+}
+
+fn strum_body(preset: &PresetFile) -> MelodyBody {
+    let events = preset.pads.iter().enumerate().map(|(i, _)| Event { start: (i * 24) as u32, len: 12, pad: i }).collect();
+    MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit: crate::model::Kit { grid: preset.grid, pads: preset.pads.clone() }, events }
 }
 
 fn apply_popup(app: &mut App, action: LibraryPopupAction, value: PopupValue) {
@@ -156,7 +192,7 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
     frame.render_widget(tabs_widget, chunks[0]);
     let names = section_names(app);
     if names.is_empty() {
-        let widget = List::new(vec![ListItem::new("(factory library arrives with stage 5)")]).block(Block::default().borders(Borders::ALL).title(" Library "));
+        let widget = List::new(vec![ListItem::new("(empty)")]).block(Block::default().borders(Borders::ALL).title(" Library "));
         frame.render_widget(widget, chunks[1]);
     } else {
         let items: Vec<ListItem> = names.iter().map(|name| ListItem::new(name.as_str())).collect();

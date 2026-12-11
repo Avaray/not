@@ -178,8 +178,8 @@ impl App {
                 crate::tui::create::CreateFocus::Tracker => "Ins add · Del ^D · [ ] move · + - len · , . pad · v multi · g snap · Tab · Space · F2 · ? · Q",
                 crate::tui::create::CreateFocus::Transport => "← → field · - + adjust · l loop · Space play · Tab · F2 · ? · Q",
             },
-            View::Library if compact => "Tab section · u use · Space play · ? help · q quit",
-            View::Library => "Tab section · u use as · a apply · l load · Space play · F2 settings · ? help · q quit",
+            View::Library if compact => "Tab section · Enter open · Space play · ? help · q quit",
+            View::Library => "Tab section · Enter open · u use as · a apply · l load · Space play · F2 · ? · q",
         };
         frame.render_widget(Paragraph::new(hints).style(crate::tui::palette::dim()), area);
     }

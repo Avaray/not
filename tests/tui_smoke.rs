@@ -357,6 +357,44 @@ fn settings_popup_shows_adjust_hint() {
 }
 
 #[test]
+fn library_enter_opens_factory_melody() {
+    let (mut app, _) = test_app("libopen");
+    let first = app.factory.melodies.keys().next().cloned().unwrap();
+    app.handle_key(key(KeyCode::Char('3')));
+    app.handle_key(key(KeyCode::Enter));
+    assert_eq!(app.view, View::Create);
+    let open = app.create.open.as_ref().unwrap();
+    assert_eq!(open.name, first);
+    assert!(!open.body.kit.pads.is_empty());
+}
+
+#[test]
+fn library_space_previews_preset_and_sound() {
+    let (mut app, _) = test_app("libpreview");
+    app.handle_key(key(KeyCode::Char('3')));
+    app.handle_key(key(KeyCode::Tab));
+    app.handle_key(key(KeyCode::Char(' ')));
+    assert!(app.audio.is_playing(), "space must strum a preset");
+    app.handle_key(key(KeyCode::Down));
+    app.handle_key(key(KeyCode::Char(' ')));
+    assert!(app.audio.is_playing(), "space must restart on the next preset");
+    app.handle_key(key(KeyCode::Tab));
+    app.handle_key(key(KeyCode::Char(' ')));
+    assert!(app.audio.is_playing(), "space must play a sound");
+}
+
+#[test]
+fn library_enter_preset_without_open_melody_guides_user() {
+    let (mut app, _) = test_app("libnoguide");
+    app.handle_key(key(KeyCode::Char('3')));
+    app.handle_key(key(KeyCode::Tab));
+    app.handle_key(key(KeyCode::Enter));
+    assert!(app.create.open.is_none());
+    let message = app.status_msg.as_ref().map(|(m, _)| m.clone()).unwrap_or_default();
+    assert!(message.contains("open a melody"), "got: {message}");
+}
+
+#[test]
 fn master_volume_adjusts_with_plus_minus() {
     let (mut app, _) = test_app("mastervol");
     app.handle_key(key(KeyCode::F(2)));
