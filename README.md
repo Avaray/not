@@ -32,7 +32,7 @@ Release binaries are single portable files: download, `chmod +x` (Linux/macOS), 
 | Windows 10/11 (x86_64) | supported | no extra dependencies (uses WASAPI); a bare system may need the Visual C++ Redistributable |
 | macOS (arm64 + x86_64) | builds in CI, lightly tested | no extra dependencies (uses CoreAudio) |
 
-Data lives in `~/.local/share/not` (Linux), `%APPDATA%\not` (Windows) or `~/Library/Application Support/not` (macOS); override with `--data-dir` or `NOT_DATA_DIR`.
+Data lives in `~/.config/not` (Linux), `%APPDATA%\not` (Windows) or `~/Library/Application Support/not` (macOS); override with `--data-dir` or `NOT_DATA_DIR`.
 
 ## For AI agents: instructions you can paste
 
@@ -118,7 +118,7 @@ Press `?` for the key cheat-sheet. The layout adapts to small terminals (compact
 
 All data lives in one directory:
 
-- default: `~/.local/share/not` (Linux), `%APPDATA%\not` (Windows), `~/Library/Application Support/not` (macOS),
+- default: `~/.config/not` (Linux), `%APPDATA%\not` (Windows), `~/Library/Application Support/not` (macOS),
 - override with `--data-dir <DIR>` or the `NOT_DATA_DIR` environment variable (the flag wins).
 
 Layout: `config.json` (settings + your commands), `melodies/`, `sounds/`, `presets/`. File name (without extension) is the object name. Run `not --config-path` to see the resolved paths.
