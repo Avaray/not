@@ -1,0 +1,346 @@
+//! Step-sequencer grid: 4 mono tracks x 16 steps.
+//!
+//! The grid is a live view over the stored kit + events music: every action
+//! decompiles the open melody at the chosen resolution, edits the pattern
+//! and compiles it back, so tracker edits stay visible with no extra sync.
+
+use crate::model::pattern::{self, Pattern, STEP_COUNT, STEPS_MAX_PADS, Step, TRACK_COUNT};
+use crate::model::{MelodyBody, Pad};
+use crate::tui::app::App;
+use crate::tui::create::CreateFocus;
+use crate::tui::pads::{ms_per_tick, note_name};
+use crate::tui::palette;
+use crossterm::event::{KeyCode, KeyEvent};
+use ratatui::Frame;
+use ratatui::layout::Rect;
+use ratatui::style::Style;
+use ratatui::text::{Line, Span};
+use ratatui::widgets::{Block, Borders, Paragraph};
+
+/// Audio hold-slot offset for track audition (pads use 0..12, gone in stage 4).
+pub const AUDITION_SLOT: usize = 100;
+
+/// Piano-key entry: home-row keys to semitone offsets from the track C.
+pub fn piano_semitone(key: char) -> Option<u8> {
+    match key.to_ascii_lowercase() {
+        'a' => Some(0),
+        'w' => Some(1),
+        's' => Some(2),
+        'e' => Some(3),
+        'd' => Some(4),
+        'f' => Some(5),
+        't' => Some(6),
+        'g' => Some(7),
+        'y' => Some(8),
+        'h' => Some(9),
+        'u' => Some(10),
+        'j' => Some(11),
+        'k' => Some(12),
+        'o' => Some(13),
+        'l' => Some(14),
+        _ => None,
+    }
+}
+
+pub fn is_piano_key(key: char) -> bool {
+    piano_semitone(key).is_some()
+}
+
+/// Uppercase (Shift + key) piano keys only audition, they never write.
+fn audition_only(key: char) -> bool {
+    key.is_ascii_uppercase()
+}
+
+pub fn resolution_label(steps_per_beat: u32) -> &'static str {
+    match steps_per_beat {
+        2 => "1/8",
+        8 => "1/32",
+        _ => "1/16",
+    }
+}
+
+/// Derive step-editor state for a freshly opened melody: the first grid the
+/// music fits plus per-track entry octaves. None means off-grid (tracker only).
+pub fn open_state_for(body: &MelodyBody) -> Option<(u32, [i8; TRACK_COUNT])> {
+    for steps_per_beat in [4, 8, 2] {
+        if let Some(pattern) = pattern::decompile_with_spb(&body.kit, &body.events, steps_per_beat) {
+            let mut octaves = [4; TRACK_COUNT];
+            for (slot, track) in octaves.iter_mut().zip(pattern.tracks.iter()) {
+                *slot = track.octave.clamp(0, 7);
+            }
+            return Some((steps_per_beat, octaves));
+        }
+    }
+    None
+}
+
+/// Decompile the open melody at the user-chosen grid, with mute flags overlaid
+/// (mute lives in the editor state because kit + events cannot store it).
+pub fn steps_pattern(app: &App) -> Option<Pattern> {
+    let open = app.create.open.as_ref()?;
+    let mut pattern = pattern::decompile_with_spb(&open.body.kit, &open.body.events, app.create.steps_res)?;
+    for (track, muted) in pattern.tracks.iter_mut().zip(app.create.steps_mute.iter()) {
+        track.muted = *muted;
+    }
+    Some(pattern)
+}
+
+/// Apply an edited pattern: compile back to kit + events with undo support.
+/// Muted tracks stay in the saved music; muting only affects the preview.
+fn apply_pattern(app: &mut App, pattern: &Pattern) -> bool {
+    let (kit, events) = match pattern::compile(pattern, false) {
+        Ok(done) => done,
+        Err(needed) => {
+            app.status(format!("needs {needed} voice pads (max {STEPS_MAX_PADS}) — use Tracker"));
+            return false;
+        }
+    };
+    let Some(open) = app.create.open.as_mut() else { return false };
+    app.create.undo.push(open.body.clone());
+    open.body.kit = kit;
+    open.body.events = events;
+    open.dirty = true;
+    true
+}
+
+pub fn steps_key(app: &mut App, key: KeyEvent) {
+    match key.code {
+        KeyCode::Up => app.create.step_track = app.create.step_track.saturating_sub(1),
+        KeyCode::Down => app.create.step_track = (app.create.step_track + 1).min(TRACK_COUNT - 1),
+        KeyCode::Left => app.create.step_pos = app.create.step_pos.saturating_sub(1),
+        KeyCode::Right => app.create.step_pos = (app.create.step_pos + 1).min(STEP_COUNT - 1),
+        KeyCode::Backspace => clear_step(app),
+        KeyCode::Enter => app.status("track voice editor arrives in stage 3 — Tracker edits still work"),
+        KeyCode::Char('t') => toggle_tie(app),
+        KeyCode::Char('m') => toggle_mute(app),
+        KeyCode::Char('z') => shift_octave(app, -1),
+        KeyCode::Char('x') => shift_octave(app, 1),
+        KeyCode::Char('g') => cycle_resolution(app),
+        KeyCode::Char(c) => piano_press(app, c),
+        _ => {}
+    }
+}
+
+fn piano_press(app: &mut App, key: char) {
+    let Some(semitone) = piano_semitone(key) else { return };
+    if app.create.open.is_none() {
+        return;
+    }
+    let track_idx = app.create.step_track;
+    // Terminal key repeat: a held key must not rewrite or re-advance.
+    if app.audio.pad_held(AUDITION_SLOT + track_idx) {
+        return;
+    }
+    let Some(pattern) = steps_pattern(app) else {
+        app.status("off-grid content — Tracker only (g tries another grid)");
+        return;
+    };
+    let track = &pattern.tracks[track_idx];
+    let pitch = 12 * (app.create.steps_octave[track_idx] as i16 + 1) + semitone as i16;
+    let (lo, hi) = track.instrument.note_range();
+    if pitch < lo as i16 || pitch > hi as i16 {
+        app.status(format!("{} plays {}-{} — z/x octave", track.instrument.as_str(), note_name(lo), note_name(hi)));
+        return;
+    }
+    let pitch = pitch as u8;
+    app.audio.press_pad(AUDITION_SLOT + track_idx, &Pad { instrument: track.instrument, note: pitch, tweaks: track.tweaks });
+    if audition_only(key) {
+        return;
+    }
+    let mut edited = pattern.clone();
+    edited.tracks[track_idx].steps[app.create.step_pos] = Step::Note(pitch);
+    if apply_pattern(app, &edited) {
+        let written = app.create.step_pos;
+        app.create.step_pos = (written + 1).min(STEP_COUNT - 1);
+        // Same-voice tracks merge on re-decompile: follow the note to its track.
+        if let Some(landed) = steps_pattern(app)
+            && let Some(found) = landed.tracks.iter().position(|t| t.steps[written] == Step::Note(pitch))
+        {
+            if found != track_idx {
+                app.status(format!("same voice as TR{} — merged", found + 1));
+            }
+            app.create.step_track = found;
+        }
+    }
+}
+
+/// Stop track-audition voices (called on piano-key release).
+pub fn release_audition(app: &mut App) {
+    for slot in 0..TRACK_COUNT {
+        app.audio.release_pad(AUDITION_SLOT + slot);
+    }
+}
+
+pub fn clear_step(app: &mut App) {
+    if app.create.open.is_none() {
+        return;
+    }
+    let Some(mut pattern) = steps_pattern(app) else { return };
+    let step = &mut pattern.tracks[app.create.step_track].steps[app.create.step_pos];
+    if *step == Step::Empty {
+        return;
+    }
+    *step = Step::Empty;
+    apply_pattern(app, &pattern);
+}
+
+fn toggle_tie(app: &mut App) {
+    if app.create.open.is_none() {
+        return;
+    }
+    let Some(mut pattern) = steps_pattern(app) else { return };
+    let pos = app.create.step_pos;
+    let steps = &mut pattern.tracks[app.create.step_track].steps;
+    match steps[pos] {
+        Step::Empty => {
+            if pos == 0 || !matches!(steps[pos - 1], Step::Note(_) | Step::Tie) {
+                app.status("t extends the note on the left");
+                return;
+            }
+            steps[pos] = Step::Tie;
+        }
+        Step::Tie => steps[pos] = Step::Empty,
+        Step::Note(_) => {
+            app.status("move right first — t extends the note on the left");
+            return;
+        }
+    }
+    apply_pattern(app, &pattern);
+}
+
+fn toggle_mute(app: &mut App) {
+    if app.create.open.is_none() {
+        return;
+    }
+    let track = app.create.step_track;
+    app.create.steps_mute[track] = !app.create.steps_mute[track];
+    app.status(format!("TR{} {}", track + 1, if app.create.steps_mute[track] { "muted" } else { "audible" }));
+}
+
+fn shift_octave(app: &mut App, delta: i8) {
+    if app.create.open.is_none() {
+        return;
+    }
+    let track_idx = app.create.step_track;
+    let octave = app.create.steps_octave[track_idx].clamp(0, 7);
+    let next = (octave + delta).clamp(0, 7);
+    if next == octave {
+        app.status("octave limit");
+        return;
+    }
+    let Some(mut pattern) = steps_pattern(app) else { return };
+    let track = &mut pattern.tracks[track_idx];
+    let (lo, hi) = track.instrument.note_range();
+    let shift = (next - octave) as i16 * 12;
+    let mut moved = Vec::new();
+    for (index, step) in track.steps.iter().enumerate() {
+        if let Step::Note(note) = step {
+            let pitched = *note as i16 + shift;
+            if pitched < lo as i16 || pitched > hi as i16 {
+                app.status(format!("TR{} notes would leave the {} range", track_idx + 1, track.instrument.as_str()));
+                return;
+            }
+            moved.push((index, pitched as u8));
+        }
+    }
+    for (index, note) in moved {
+        track.steps[index] = Step::Note(note);
+    }
+    if apply_pattern(app, &pattern) {
+        app.create.steps_octave[track_idx] = next;
+    }
+}
+
+fn cycle_resolution(app: &mut App) {
+    let Some(open) = app.create.open.as_ref() else { return };
+    let next = match app.create.steps_res {
+        4 => 8,
+        8 => 2,
+        _ => 4,
+    };
+    if pattern::decompile_with_spb(&open.body.kit, &open.body.events, next).is_some() {
+        app.create.steps_res = next;
+    } else {
+        app.status(format!("music does not fit the {} grid", resolution_label(next)));
+    }
+}
+
+pub fn render_steps(frame: &mut Frame, app: &App, area: Rect) {
+    let Some(open) = app.create.open.as_ref() else {
+        let block = Block::default().title(" Steps ").borders(Borders::ALL);
+        frame.render_widget(Paragraph::new("no melody open — pick one in the Manager [1]").block(block), area);
+        return;
+    };
+    let res = resolution_label(app.create.steps_res);
+    let focused = app.create.focus == CreateFocus::Steps;
+    let Some(pattern) = steps_pattern(app) else {
+        let mut block = Block::default().title(format!(" Steps {res} · off-grid ")).borders(Borders::ALL);
+        if focused {
+            block = block.border_style(palette::accent());
+        }
+        let lines = vec![Line::from("this melody needs off-grid timing or more voices than the grid holds,"), Line::from("edit it in the Tracker below (Tab) — or press g to try another grid.")];
+        frame.render_widget(Paragraph::new(lines).block(block), area);
+        return;
+    };
+    let used = pattern::pad_count(&pattern, false);
+    let mut block = Block::default().title(format!(" Steps {res} · {used}/{STEPS_MAX_PADS} pads ")).borders(Borders::ALL);
+    if focused {
+        block = block.border_style(palette::accent());
+    }
+    let play_step: Option<usize> = if app.create.preview_on {
+        app.audio.position().and_then(|pos| {
+            let tick = (pos.as_secs_f32() * 1000.0 / ms_per_tick(open.body.tempo)) as u32;
+            let step = (tick / pattern::step_ticks(app.create.steps_res)) as usize;
+            (step < STEP_COUNT).then_some(step)
+        })
+    } else {
+        None
+    };
+    let mut lines = Vec::new();
+    for (t, track) in pattern.tracks.iter().enumerate() {
+        let selected_track = t == app.create.step_track;
+        let marker = if selected_track { "▸" } else { " " };
+        let mute = if track.muted { "M" } else { " " };
+        let mut spans = vec![Span::styled(format!("{marker}TR{} ", t + 1), if selected_track { palette::accent() } else { Style::default() }), Span::styled(format!("{:<6.6}", track.instrument.as_str()), palette::instrument_style(track.instrument)), Span::raw(format!(" o{} {mute} ", app.create.steps_octave[t]))];
+        for (s, step) in track.steps.iter().enumerate() {
+            let text = match step {
+                Step::Note(note) => format!("{:<3}", note_name(*note)),
+                Step::Tie => "───".to_string(),
+                Step::Empty => "···".to_string(),
+            };
+            let mut style = if track.muted { palette::dim() } else { Style::default() };
+            if Some(s) == play_step {
+                style = palette::accent();
+            }
+            if selected_track && s == app.create.step_pos {
+                style = palette::selected();
+            }
+            spans.push(Span::styled(text, style));
+        }
+        lines.push(Line::from(spans));
+    }
+    lines.push(Line::from(Span::styled("piano a-l write · Shift+key hear only · t tie · m mute · z/x octave · g grid · BKSP clear", palette::dim())));
+    frame.render_widget(Paragraph::new(lines).block(block), area);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn piano_map_is_chromatic() {
+        let keys = ['a', 'w', 's', 'e', 'd', 'f', 't', 'g', 'y', 'h', 'u', 'j', 'k', 'o', 'l'];
+        for (index, key) in keys.iter().enumerate() {
+            assert_eq!(piano_semitone(*key), Some(index as u8));
+            assert_eq!(piano_semitone(key.to_ascii_uppercase()), Some(index as u8));
+        }
+        assert_eq!(piano_semitone('q'), None);
+        assert_eq!(piano_semitone(' '), None);
+    }
+
+    #[test]
+    fn uppercase_means_audition_only() {
+        assert!(audition_only('A'));
+        assert!(!audition_only('a'));
+    }
+}

@@ -8,6 +8,7 @@ pub mod pads;
 pub mod palette;
 pub mod popup;
 pub mod settings;
+pub mod steps;
 pub mod tracker;
 pub mod undo;
 

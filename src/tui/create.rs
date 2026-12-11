@@ -5,17 +5,20 @@ use ratatui::style::Style;
 use ratatui::text::Line;
 use ratatui::widgets::{Block, Borders, Paragraph};
 
+use crate::model::pattern::TRACK_COUNT;
 use crate::model::{MelodyBody, is_valid_name};
 use crate::tui::app::App;
 use crate::tui::pads::{self, PadEditOutcome, PadEditor, ms_per_tick, pad_flash};
 use crate::tui::palette;
 use crate::tui::popup::{Confirm, ListSelect, Popup, PopupOutcome, PopupValue, TextInput};
+use crate::tui::steps;
 use crate::tui::tracker::{self, SNAPS};
 use crate::tui::undo::UndoStack;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CreateFocus {
     #[default]
+    Steps,
     Pads,
     Tracker,
     Transport,
@@ -46,6 +49,11 @@ pub struct CreateState {
     pub popup_action: Option<CreatePopupAction>,
     pub editor: Option<PadEditor>,
     pub undo: UndoStack<MelodyBody>,
+    pub step_track: usize,
+    pub step_pos: usize,
+    pub steps_res: u32,
+    pub steps_mute: [bool; TRACK_COUNT],
+    pub steps_octave: [i8; TRACK_COUNT],
 }
 
 impl Default for UndoStack<MelodyBody> {
@@ -56,7 +64,7 @@ impl Default for UndoStack<MelodyBody> {
 
 impl Default for CreateState {
     fn default() -> Self {
-        Self { open: None, focus: CreateFocus::Pads, pad_selected: 0, track_selected: 0, track_multi: Vec::new(), time_cursor: 0, snap_idx: 2, transport_field: 0, loop_preview: false, preview_on: false, quantize: true, rec: None, popup: None, popup_action: None, editor: None, undo: UndoStack::new(100) }
+        Self { open: None, focus: CreateFocus::Steps, pad_selected: 0, track_selected: 0, track_multi: Vec::new(), time_cursor: 0, snap_idx: 2, transport_field: 0, loop_preview: false, preview_on: false, quantize: true, rec: None, popup: None, popup_action: None, editor: None, undo: UndoStack::new(100), step_track: 0, step_pos: 0, steps_res: 4, steps_mute: [false; TRACK_COUNT], steps_octave: [4; TRACK_COUNT] }
     }
 }
 
@@ -148,18 +156,19 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
     match key.code {
         KeyCode::Tab => {
             app.create.focus = match app.create.focus {
-                CreateFocus::Pads => CreateFocus::Tracker,
+                CreateFocus::Steps => CreateFocus::Tracker,
+                CreateFocus::Pads => CreateFocus::Steps,
                 CreateFocus::Tracker => CreateFocus::Transport,
                 CreateFocus::Transport => CreateFocus::Pads,
             };
         }
         KeyCode::Char(' ') => toggle_preview(app),
-        KeyCode::Char('l') => {
+        KeyCode::Char('l') if app.create.focus != CreateFocus::Steps => {
             app.create.loop_preview = !app.create.loop_preview;
             app.status(if app.create.loop_preview { "loop on" } else { "loop off" });
         }
         KeyCode::Char('R') => toggle_recording(app),
-        KeyCode::Char('u') => {
+        KeyCode::Char('u') if app.create.focus != CreateFocus::Steps => {
             app.create.quantize = !app.create.quantize;
             app.status(if app.create.quantize { "quantize on" } else { "quantize off" });
         }
@@ -174,25 +183,27 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
             app.create.popup = Some(Popup::Text(TextInput::new("New melody", "")));
             app.create.popup_action = Some(CreatePopupAction::NewMelody);
         }
-        KeyCode::Char('D') => {
+        KeyCode::Char('D') if app.create.focus != CreateFocus::Steps => {
             let current = app.create.open.as_ref().map(|o| o.body.description.clone()).unwrap_or_default();
             app.create.popup = Some(Popup::Text(TextInput::new("Description", &current)));
             app.create.popup_action = Some(CreatePopupAction::Description);
         }
-        KeyCode::Char('d') if app.create.focus != CreateFocus::Pads => {
+        KeyCode::Char('d') if app.create.focus != CreateFocus::Pads && app.create.focus != CreateFocus::Steps => {
             app.create.popup = Some(Popup::Text(TextInput::new("Duplicate as", "")));
             app.create.popup_action = Some(CreatePopupAction::Duplicate);
         }
         KeyCode::Delete => {
             if app.create.focus == CreateFocus::Tracker {
                 tracker_delete(app);
+            } else if app.create.focus == CreateFocus::Steps {
+                steps::clear_step(app);
             } else {
                 let name = app.create.open.as_ref().map(|o| o.name.clone()).unwrap_or_default();
                 app.create.popup = Some(Popup::Confirm(Confirm { message: format!("Delete melody '{name}'?") }));
                 app.create.popup_action = Some(CreatePopupAction::DeleteConfirm);
             }
         }
-        KeyCode::Char('e') if app.create.focus != CreateFocus::Pads => {
+        KeyCode::Char('e') if app.create.focus != CreateFocus::Pads && app.create.focus != CreateFocus::Steps => {
             app.create.popup = Some(Popup::Text(TextInput::new("Export to", "")));
             app.create.popup_action = Some(CreatePopupAction::ExportJson);
         }
@@ -205,6 +216,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
             app.create.popup_action = Some(CreatePopupAction::Import);
         }
         _ => match app.create.focus {
+            CreateFocus::Steps => steps::steps_key(app, key),
             CreateFocus::Pads => pads_key(app, key),
             CreateFocus::Tracker => tracker_key(app, key),
             CreateFocus::Transport => transport_key(app, key),
@@ -364,6 +376,9 @@ pub fn handle_release(app: &mut App, key: KeyEvent) {
             if app.create.rec.is_some() {
                 rec_release(app, index);
             }
+        }
+        if steps::is_piano_key(c) {
+            steps::release_audition(app);
         }
     }
 }
@@ -603,7 +618,14 @@ fn toggle_preview(app: &mut App) {
         return;
     }
     if let Some(open) = &app.create.open {
-        let body = open.body.clone();
+        // Muted step tracks stay out of the preview (they stay in the saved music).
+        let body = match steps::steps_pattern(app) {
+            Some(pattern) => match crate::model::pattern::compile(&pattern, true) {
+                Ok((kit, events)) => MelodyBody { kit, events, ..open.body.clone() },
+                Err(_) => open.body.clone(),
+            },
+            None => open.body.clone(),
+        };
         app.audio.play_melody(&body);
         app.create.preview_on = true;
     }
@@ -755,7 +777,11 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
         Some(pos) => pad_flash(&open.body.events, open.body.tempo, pos.as_millis() as u64),
         None => Default::default(),
     };
-    pads::render_pads(frame, chunks[1], &open.body.kit, &keymap, app.create.pad_selected, &flashes, compact);
+    if app.create.focus == CreateFocus::Steps {
+        steps::render_steps(frame, app, chunks[1]);
+    } else {
+        pads::render_pads(frame, chunks[1], &open.body.kit, &keymap, app.create.pad_selected, &flashes, compact);
+    }
     let play_tick = app.audio.position().map(|pos| (pos.as_secs_f32() * 1000.0 / ms_per_tick(open.body.tempo)) as u32);
     tracker::render(frame, chunks[2], &open.body, app.create.track_selected, &app.create.track_multi, app.create.snap_idx, play_tick, app.create.time_cursor, compact);
     if let Some(popup) = &app.create.popup {
@@ -786,6 +812,7 @@ fn render_transport(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect)
     let loop_mark = if app.create.loop_preview { " loop: on" } else { " loop: off" };
     spans.push(ratatui::text::Span::raw(loop_mark));
     let title = match app.create.focus {
+        CreateFocus::Steps => " Create: steps ",
         CreateFocus::Pads => " Create: pads ",
         CreateFocus::Tracker => " Create: tracker ",
         CreateFocus::Transport => " Create: transport ",

@@ -39,7 +39,7 @@ impl Default for Pattern {
     }
 }
 
-fn step_ticks(steps_per_beat: u32) -> u32 {
+pub fn step_ticks(steps_per_beat: u32) -> u32 {
     TICKS_PER_BEAT / steps_per_beat.max(1)
 }
 
@@ -114,7 +114,10 @@ pub fn decompile(kit: &Kit, events: &[Event]) -> Option<Pattern> {
     [4, 8, 2].into_iter().find_map(|spb| decompile_with_spb(kit, events, spb))
 }
 
-fn decompile_with_spb(kit: &Kit, events: &[Event], steps_per_beat: u32) -> Option<Pattern> {
+/// Decompile at one explicit grid resolution (steps per beat).
+/// The step editor uses this so the user-chosen grid stays stable
+/// across decompiles instead of snapping back to the first fit.
+pub fn decompile_with_spb(kit: &Kit, events: &[Event], steps_per_beat: u32) -> Option<Pattern> {
     let ticks = step_ticks(steps_per_beat);
     let horizon = STEP_COUNT as u32 * ticks;
     if events.iter().any(|e| e.start % ticks != 0 || (e.start + e.len) % ticks != 0 || e.len < ticks || e.start + e.len > horizon) {

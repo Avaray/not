@@ -78,7 +78,7 @@ impl App {
             self.route_to_view(key);
             return;
         }
-        let quit_key = matches!(key.code, KeyCode::Char('q')) && !(self.view == View::Create && self.create.focus == crate::tui::create::CreateFocus::Pads && self.create.open.is_some());
+        let quit_key = matches!(key.code, KeyCode::Char('q')) && !(self.view == View::Create && matches!(self.create.focus, crate::tui::create::CreateFocus::Pads | crate::tui::create::CreateFocus::Steps) && self.create.open.is_some());
         match key.code {
             KeyCode::Char('1') => self.switch_view(View::Manager),
             KeyCode::Char('2') => self.switch_view(View::Create),
@@ -175,6 +175,7 @@ impl App {
             View::Create if self.create.open.is_none() => "N new melody · 1 back to manager · ? help · Q quit",
             View::Create if compact => "Tab focus · Space play · ^S save · ? help · Q quit",
             View::Create => match self.create.focus {
+                crate::tui::create::CreateFocus::Steps => "a-l write · Shift hear · t tie · m mute · z/x oct · g grid · Tab · Space · ^S · F2 · ? · Q",
                 crate::tui::create::CreateFocus::Pads => "letters play · Enter edit · t/T preset · M mood · R rec · D desc · Tab · Space · ^S · F2 · ? · Q",
                 crate::tui::create::CreateFocus::Tracker => "Ins add · Del ^D · [ ] move · + - len · , . pad · v multi · g snap · Tab · Space · F2 · ? · Q",
                 crate::tui::create::CreateFocus::Transport => "← → field · - + adjust · l loop · Space play · Tab · F2 · ? · Q",
@@ -291,11 +292,29 @@ impl App {
 
     pub fn open_melody(&mut self, name: String, body: MelodyBody) {
         self.audio.prerender(&body.kit.pads);
+        // Grid-fitting music opens in Steps, off-grid legacy in Tracker.
+        let steps = crate::tui::steps::open_state_for(&body);
         self.create.open = Some(OpenMelody { name, body, dirty: false });
         self.create.undo.clear();
         self.create.track_selected = 0;
         self.create.track_multi.clear();
         self.create.time_cursor = 0;
+        self.create.step_track = 0;
+        self.create.step_pos = 0;
+        self.create.steps_mute = [false; crate::model::pattern::TRACK_COUNT];
+        match steps {
+            Some((res, octaves)) => {
+                self.create.steps_res = res;
+                self.create.steps_octave = octaves;
+                self.create.focus = crate::tui::create::CreateFocus::Steps;
+            }
+            None => {
+                self.create.steps_res = 4;
+                self.create.steps_octave = [4; crate::model::pattern::TRACK_COUNT];
+                self.create.focus = crate::tui::create::CreateFocus::Tracker;
+                self.status("off-grid timing — Tracker view");
+            }
+        }
         self.audio.clear_cache();
         self.view = View::Create;
     }
@@ -313,6 +332,12 @@ impl App {
         let body = MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit, events: Vec::new() };
         self.create.open = Some(OpenMelody { name: name.to_string(), body, dirty: true });
         self.create.undo.clear();
+        self.create.focus = crate::tui::create::CreateFocus::Steps;
+        self.create.step_track = 0;
+        self.create.step_pos = 0;
+        self.create.steps_res = 4;
+        self.create.steps_mute = [false; crate::model::pattern::TRACK_COUNT];
+        self.create.steps_octave = [4; crate::model::pattern::TRACK_COUNT];
         self.status(format!("new melody '{name}' (Ctrl+S to save)"));
     }
 

@@ -8,11 +8,14 @@ use crate::tui::palette;
 use crate::tui::popup::centered;
 
 pub fn help_lines(view: View) -> Vec<(&'static str, &'static str)> {
-    let mut lines = vec![("1 / 2 / 3", "Manager / Create / Library"), ("?", "this help"), ("q (Q in pads)", "quit")];
+    let mut lines = vec![("1 / 2 / 3", "Manager / Create / Library"), ("?", "this help"), ("q (Q in Create)", "quit")];
     match view {
         View::Manager => lines.extend([("Tab", "Commands / Melodies"), ("↑↓ / /", "move / filter"), ("Enter", "edit melody"), ("Space / p", "preview"), ("m / o", "remap melody / overrides"), ("a / d / Del", "add / duplicate / delete"), ("e / r / i", "export JSON / WAV / import")]),
         View::Create => lines.extend([
-            ("Tab", "pads / tracker / transport"),
+            ("Tab", "steps / tracker / transport / pads"),
+            ("a-l / Shift", "write note / hear only (steps)"),
+            ("t / m / z x", "tie / mute track / octave (steps)"),
+            ("g (steps)", "grid 1/16 / 1/32 / 1/8"),
             ("QWER…", "play pads (pads focus)"),
             ("Enter", "edit selected pad"),
             ("t / T", "apply / save kit preset"),
