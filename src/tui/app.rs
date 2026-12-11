@@ -174,7 +174,7 @@ impl App {
             View::Create if self.create.open.is_none() => "N new melody · 1 back to manager · ? help · Q quit",
             View::Create if compact => "Tab focus · Space play · ^S save · ? help · Q quit",
             View::Create => match self.create.focus {
-                crate::tui::create::CreateFocus::Pads => "letters play · Enter edit · t/T preset · M mood · R rec · Tab · Space · ^S · F2 · ? · Q",
+                crate::tui::create::CreateFocus::Pads => "letters play · Enter edit · t/T preset · M mood · R rec · D desc · Tab · Space · ^S · F2 · ? · Q",
                 crate::tui::create::CreateFocus::Tracker => "Ins add · Del ^D · [ ] move · + - len · , . pad · v multi · g snap · Tab · Space · F2 · ? · Q",
                 crate::tui::create::CreateFocus::Transport => "← → field · - + adjust · l loop · Space play · Tab · F2 · ? · Q",
             },

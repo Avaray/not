@@ -87,6 +87,7 @@ pub enum CreatePopupAction {
     ApplyPreset { options: Vec<String>, factory: Vec<bool> },
     SavePreset,
     Rename,
+    Description,
     Duplicate,
     DeleteConfirm,
     ExportJson,
@@ -172,6 +173,11 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         KeyCode::Char('N') => {
             app.create.popup = Some(Popup::Text(TextInput::new("New melody", "")));
             app.create.popup_action = Some(CreatePopupAction::NewMelody);
+        }
+        KeyCode::Char('D') => {
+            let current = app.create.open.as_ref().map(|o| o.body.description.clone()).unwrap_or_default();
+            app.create.popup = Some(Popup::Text(TextInput::new("Description", &current)));
+            app.create.popup_action = Some(CreatePopupAction::Description);
         }
         KeyCode::Char('d') if app.create.focus != CreateFocus::Pads => {
             app.create.popup = Some(Popup::Text(TextInput::new("Duplicate as", "")));
@@ -647,6 +653,13 @@ fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
             app.save_open_kit_as_preset(&name);
         }
         (CreatePopupAction::Rename, PopupValue::Text(name)) => app.rename_open(&name),
+        (CreatePopupAction::Description, PopupValue::Text(description)) => {
+            if let Some(open) = app.create.open.as_mut() {
+                open.body.description = description;
+                open.dirty = true;
+            }
+            app.status("description set (Ctrl+S to save)");
+        }
         (CreatePopupAction::Duplicate, PopupValue::Text(name)) => app.duplicate_open(&name),
         (CreatePopupAction::DeleteConfirm, PopupValue::Yes) => {
             let name = app.create.open.as_ref().map(|o| o.name.clone()).unwrap_or_default();

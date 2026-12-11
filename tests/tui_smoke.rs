@@ -413,6 +413,24 @@ fn pad_editor_lists_and_scrolls_all_knobs() {
 }
 
 #[test]
+fn description_edits_and_saves() {
+    let (mut app, dir) = test_app("desc");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Char('D')));
+    for c in " v2".chars() {
+        app.handle_key(key(KeyCode::Char(c)));
+    }
+    app.handle_key(key(KeyCode::Enter));
+    let open = app.create.open.as_ref().unwrap();
+    assert_eq!(open.body.description, "CLI smoke fixture v2");
+    assert!(open.dirty);
+    app.handle_key(ctrl(KeyCode::Char('s')));
+    let saved = std::fs::read_to_string(dir.join("melodies").join("demo.json")).unwrap();
+    assert!(saved.contains("CLI smoke fixture v2"));
+}
+
+#[test]
 fn master_volume_adjusts_with_plus_minus() {
     let (mut app, _) = test_app("mastervol");
     app.handle_key(key(KeyCode::F(2)));

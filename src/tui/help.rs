@@ -25,6 +25,7 @@ pub fn help_lines(view: View) -> Vec<(&'static str, &'static str)> {
             ("g / v", "snap grid / multi-select"),
             ("Space / l", "play-stop / loop"),
             ("^S ^Z ^Y", "save / undo / redo"),
+            ("n / N / D", "rename / new melody / edit description"),
         ]),
         View::Library => lines.extend([("Tab", "melodies / presets / sounds"), ("Enter", "open melody / apply preset / load sound"), ("Space / p", "preview melody / strum preset / play sound"), ("u", "copy to my library"), ("a", "apply preset to open melody"), ("l", "load sound to selected pad")]),
     }
