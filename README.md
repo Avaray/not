@@ -1,4 +1,4 @@
-# 🤖 not - sound notifications for AI agents
+# 🔔 not
 
 **not** is a notification tool for AI agents. It ships a list of sounds prepared for the most common situations in agent work: a task was completed, something failed, or a question needs your answer.
 
