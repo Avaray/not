@@ -125,7 +125,7 @@ Layout: `config.json` (settings + your commands), `melodies/`, `sounds/`, `prese
 
 ## Factory library and sharing
 
-The binary embeds a factory library that grows in small reviewed batches. Batch 1 is the Nothing Phone style palette: 2 melodies (`notify-1`, `notify-2`), 8 sounds (`blip`, `bell`, `click`, `kick`, `hat`, `chirp`, `static`, `glitch`) and 1 pad preset (`nothing`). Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
+The binary embeds a factory library that grows in small reviewed batches: batch 1 is the Nothing Phone style palette (2 melodies, 8 sounds, preset `nothing`); batch 2 is Classic NES chiptune (melodies `nes-coin`, `nes-win`, `nes-lose`, sounds `square`, `triangle`, `snare`, preset `nes`). Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
 
 Share single files (they are plain JSON) or bundles:
 

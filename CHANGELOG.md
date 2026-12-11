@@ -14,4 +14,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Minimal CLI: play by name, `--tui`, `--render` to WAV, `--export`/`--import`, `--list-json`, `--config-path`, `--data-dir` (`NOT_DATA_DIR`).
 - Ratatui TUI: Manager (commands, melodies, Factory tab), Create (12 pads, tracker, REC with metronome, moods, transpose, waveform preview, mouse support), Settings; compact mode for small terminals.
 - Embedded factory library batch 1 (Nothing Phone style): 2 melodies, 8 sounds, 1 pad preset. Starter commands (`info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`) are seeded only for melodies the factory ships; more batches follow.
+- Embedded factory library batch 2 (NES chiptune): 3 melodies, 3 sounds, 1 pad preset; new `square`, `triangle` and `snare` instruments.
 - Second `notsound` binary for fish shell users (`not` is a fish builtin).

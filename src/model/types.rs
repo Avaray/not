@@ -196,10 +196,13 @@ pub enum InstrumentId {
     Chirp,
     Static,
     Glitch,
+    Square,
+    Triangle,
+    Snare,
 }
 
 impl InstrumentId {
-    pub const ALL: [InstrumentId; 8] = [InstrumentId::Blip, InstrumentId::Bell, InstrumentId::Click, InstrumentId::Kick, InstrumentId::Hat, InstrumentId::Chirp, InstrumentId::Static, InstrumentId::Glitch];
+    pub const ALL: [InstrumentId; 11] = [InstrumentId::Blip, InstrumentId::Bell, InstrumentId::Click, InstrumentId::Kick, InstrumentId::Hat, InstrumentId::Chirp, InstrumentId::Static, InstrumentId::Glitch, InstrumentId::Square, InstrumentId::Triangle, InstrumentId::Snare];
 
     pub fn as_str(self) -> &'static str {
         match self {
@@ -211,6 +214,9 @@ impl InstrumentId {
             InstrumentId::Chirp => "chirp",
             InstrumentId::Static => "static",
             InstrumentId::Glitch => "glitch",
+            InstrumentId::Square => "square",
+            InstrumentId::Triangle => "triangle",
+            InstrumentId::Snare => "snare",
         }
     }
 
@@ -224,6 +230,9 @@ impl InstrumentId {
             InstrumentId::Chirp => (60, 108),
             InstrumentId::Static => (48, 96),
             InstrumentId::Glitch => (60, 108),
+            InstrumentId::Square => (48, 108),
+            InstrumentId::Triangle => (24, 72),
+            InstrumentId::Snare => (36, 84),
         }
     }
 }

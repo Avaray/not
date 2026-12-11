@@ -98,6 +98,9 @@ pub fn instrument_params(id: InstrumentId) -> VoiceParams {
         InstrumentId::Chirp => VoiceParams { osc_a: OscKind::Sine, osc_b: Some(OscKind::Square), osc_mix: 0.3, attack_ms: 2.0, decay_ms: 120.0, sustain_level: 0.3, release_ms: 100.0, cutoff_hz: 9000.0, glide_ms: 80.0, glide_from_st: -8.0, vibrato_rate_hz: 22.0, vibrato_cents: 200.0, noise_mix: 0.25, noise_decay_ms: 40.0, crush_bits: 10.0, gain: 0.55, ..base },
         InstrumentId::Static => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.5, attack_ms: 2.0, decay_ms: 90.0, sustain_level: 0.2, release_ms: 80.0, cutoff_hz: 7000.0, noise_mix: 1.0, noise_decay_ms: 60.0, tremolo_rate_hz: 45.0, tremolo_depth: 0.6, crush_bits: 6.0, gain: 0.55, ..base },
         InstrumentId::Glitch => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.25, attack_ms: 2.0, decay_ms: 80.0, sustain_level: 0.2, release_ms: 70.0, cutoff_hz: 8000.0, pitch_drop_st: 4.0, pitch_drop_ms: 30.0, crush_bits: 5.0, drive: 0.1, gain: 0.55, ..base },
+        InstrumentId::Square => VoiceParams { osc_a: OscKind::Square, pulse_width: 0.5, attack_ms: 2.0, decay_ms: 90.0, sustain_level: 0.7, release_ms: 80.0, cutoff_hz: 11000.0, crush_bits: 9.0, drive: 0.05, gain: 0.55, ..base },
+        InstrumentId::Triangle => VoiceParams { osc_a: OscKind::Tri, attack_ms: 3.0, decay_ms: 150.0, sustain_level: 0.6, release_ms: 120.0, cutoff_hz: 3000.0, sub_mix: 0.4, gain: 0.7, ..base },
+        InstrumentId::Snare => VoiceParams { osc_a: OscKind::Tri, attack_ms: 2.0, decay_ms: 120.0, sustain_level: 0.1, release_ms: 100.0, cutoff_hz: 6000.0, noise_mix: 0.8, noise_decay_ms: 100.0, gain: 0.65, ..base },
     }
 }
 

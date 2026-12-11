@@ -127,7 +127,7 @@ impl PadEditor {
     }
 
     fn rows(&self) -> Vec<EditorRow> {
-        let mut rows: Vec<EditorRow> = (0..8).map(EditorRow::Instrument).collect();
+        let mut rows: Vec<EditorRow> = (0..InstrumentId::ALL.len()).map(EditorRow::Instrument).collect();
         rows.push(EditorRow::Note);
         if self.knobs_open {
             rows.extend((0..5).map(EditorRow::Knob));
@@ -181,7 +181,7 @@ pub fn handle_editor_key(app: &mut App, editor: &mut PadEditor, key: KeyEvent) -
         _ => {}
     }
     if let EditorRow::Instrument(i) = editor.current_row() {
-        let id = InstrumentId::ALL[i.min(7)];
+        let id = InstrumentId::ALL[i.min(InstrumentId::ALL.len().saturating_sub(1))];
         if id != editor.instrument {
             editor.instrument = id;
             apply_live(app, editor);
@@ -243,12 +243,14 @@ pub fn render_editor(frame: &mut Frame, area: Rect, editor: &PadEditor) {
     let rows = editor.rows();
     let popup = centered(area, 44, (rows.len() + 6).min(22) as u16);
     frame.render_widget(Clear, popup);
+    let visible = (popup.height as usize).saturating_sub(3);
+    let start = editor.row.saturating_sub(visible.saturating_sub(1)).min(rows.len().saturating_sub(visible));
     let mut lines = vec![Line::from(format!("Pad {}  (l load, s save, k knobs)", editor.pad))];
-    for (i, row) in rows.iter().enumerate() {
+    for (i, row) in rows.iter().enumerate().skip(start).take(visible) {
         let style: Style = if i == editor.row { palette::selected() } else { Style::default() };
         let line = match row {
             EditorRow::Instrument(idx) => {
-                let id = InstrumentId::ALL[(*idx).min(7)];
+                let id = InstrumentId::ALL[(*idx).min(InstrumentId::ALL.len().saturating_sub(1))];
                 let mark = if id == editor.instrument { "●" } else { "○" };
                 Line::from(format!("{mark} {}", id.as_str())).style(style)
             }

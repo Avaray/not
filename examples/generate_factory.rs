@@ -6,9 +6,18 @@
 //! The library grows in small reviewed batches. Batch 1 is the Nothing Phone
 //! style palette: minimalist retro-futuristic blips, FM bells, clicks, dry
 //! 606-style kick and hat, modem chirps, data static and bit-crush glitch.
+//! Batch 2 is Classic Nintendo NES chiptune: bright square lead, triangle
+//! bass and noise percussion.
 
 use not::model::*;
 use std::collections::BTreeMap;
+
+const SCALE: [i32; 12] = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
+
+fn kit(inst: InstrumentId, base: u8, scale: [i32; 12]) -> Kit {
+    let pads = scale.into_iter().map(|off| Pad { instrument: inst, note: (base as i32 + off) as u8, tweaks: Tweaks::default() }).collect();
+    Kit { grid: [3, 4], pads }
+}
 
 fn mix(defs: [(InstrumentId, u8); 12]) -> Kit {
     let pads = defs.into_iter().map(|(instrument, note)| Pad { instrument, note, tweaks: Tweaks::default() }).collect();
@@ -30,9 +39,15 @@ fn melody(name: &str, description: &str, tempo: u32, kit: Kit, events: Vec<Event
 
 fn melodies() -> BTreeMap<String, MelodyBody> {
     use InstrumentId::*;
-    let kit = mix([(Click, 84), (Blip, 96), (Blip, 93), (Blip, 91), (Bell, 88), (Bell, 84), (Kick, 36), (Hat, 108), (Chirp, 91), (Static, 72), (Glitch, 84), (Blip, 88)]);
-    let defs: Vec<(String, MelodyBody)> = vec![melody("notify-1", "Click plus two blips", 120, kit.clone(), vec![ev(0, 0.0, 0.08), ev(1, 0.08, 0.3), ev(2, 0.5, 0.6)]), melody("notify-2", "Click plus two bells", 120, kit, vec![ev(0, 0.0, 0.08), ev(4, 0.08, 0.4), ev(5, 0.6, 0.8)])];
-    assert_eq!(defs.len(), 2);
+    let nkit = mix([(Click, 84), (Blip, 96), (Blip, 93), (Blip, 91), (Bell, 88), (Bell, 84), (Kick, 36), (Hat, 108), (Chirp, 91), (Static, 72), (Glitch, 84), (Blip, 88)]);
+    let defs: Vec<(String, MelodyBody)> = vec![
+        melody("notify-1", "Click plus two blips", 120, nkit.clone(), vec![ev(0, 0.0, 0.08), ev(1, 0.08, 0.3), ev(2, 0.5, 0.6)]),
+        melody("notify-2", "Click plus two bells", 120, nkit, vec![ev(0, 0.0, 0.08), ev(4, 0.08, 0.4), ev(5, 0.6, 0.8)]),
+        melody("nes-coin", "Mario-style coin", 140, kit(Square, 83, SCALE), vec![ev(0, 0.0, 0.15), ev(3, 0.15, 0.6)]),
+        melody("nes-win", "Ascending arp with bass", 140, mix([(Square, 72), (Square, 74), (Square, 76), (Square, 79), (Square, 81), (Square, 84), (Triangle, 36), (Triangle, 38), (Triangle, 40), (Triangle, 43), (Triangle, 45), (Triangle, 48)]), vec![ev(0, 0.0, 0.15), ev(2, 0.15, 0.15), ev(3, 0.3, 0.15), ev(5, 0.45, 0.8), ev(6, 0.0, 0.45), ev(9, 0.45, 0.8)]),
+        melody("nes-lose", "Descending two-note", 140, kit(Square, 74, SCALE), vec![ev(2, 0.0, 0.3), ev(0, 0.3, 0.8)]),
+    ];
+    assert_eq!(defs.len(), 5);
     defs.into_iter().collect()
 }
 
@@ -44,8 +59,20 @@ fn sound(name: &str, inst: InstrumentId, note: u8, tweaks: Tweaks) -> (String, S
 
 fn sounds() -> BTreeMap<String, SoundFile> {
     use InstrumentId::*;
-    let defs = vec![sound("blip", Blip, 96, Tweaks::default()), sound("bell", Bell, 88, Tweaks::default()), sound("click", Click, 84, Tweaks::default()), sound("kick", Kick, 36, Tweaks::default()), sound("hat", Hat, 108, Tweaks::default()), sound("chirp", Chirp, 91, Tweaks::default()), sound("static", Static, 72, Tweaks::default()), sound("glitch", Glitch, 84, Tweaks::default())];
-    assert_eq!(defs.len(), 8);
+    let defs = vec![
+        sound("blip", Blip, 96, Tweaks::default()),
+        sound("bell", Bell, 88, Tweaks::default()),
+        sound("click", Click, 84, Tweaks::default()),
+        sound("kick", Kick, 36, Tweaks::default()),
+        sound("hat", Hat, 108, Tweaks::default()),
+        sound("chirp", Chirp, 91, Tweaks::default()),
+        sound("static", Static, 72, Tweaks::default()),
+        sound("glitch", Glitch, 84, Tweaks::default()),
+        sound("square", Square, 84, Tweaks::default()),
+        sound("triangle", Triangle, 36, Tweaks::default()),
+        sound("snare", Snare, 48, Tweaks::default()),
+    ];
+    assert_eq!(defs.len(), 11);
     defs.into_iter().collect()
 }
 
@@ -61,8 +88,11 @@ fn pad(inst: InstrumentId, note: u8) -> Pad {
 
 fn presets() -> BTreeMap<String, PresetFile> {
     use InstrumentId::*;
-    let defs = vec![preset("nothing", vec![pad(Blip, 96), pad(Blip, 93), pad(Bell, 88), pad(Bell, 84), pad(Click, 84), pad(Kick, 36), pad(Kick, 43), pad(Hat, 108), pad(Hat, 103), pad(Chirp, 91), pad(Static, 72), pad(Glitch, 84)])];
-    assert_eq!(defs.len(), 1);
+    let defs = vec![
+        preset("nothing", vec![pad(Blip, 96), pad(Blip, 93), pad(Bell, 88), pad(Bell, 84), pad(Click, 84), pad(Kick, 36), pad(Kick, 43), pad(Hat, 108), pad(Hat, 103), pad(Chirp, 91), pad(Static, 72), pad(Glitch, 84)]),
+        preset("nes", vec![pad(Square, 72), pad(Square, 76), pad(Square, 79), pad(Square, 84), pad(Square, 88), pad(Square, 91), pad(Triangle, 36), pad(Triangle, 40), pad(Triangle, 43), pad(Triangle, 48), pad(Snare, 48), pad(Snare, 55)]),
+    ];
+    assert_eq!(defs.len(), 2);
     defs.into_iter().collect()
 }
 
@@ -81,5 +111,5 @@ fn main() {
     for (name, file) in sounds() {
         std::fs::write(root.join("sounds").join(format!("{name}.json")), serde_json::to_string_pretty(&file).unwrap()).unwrap();
     }
-    println!("factory library written to assets/factory (2 melodies, 1 preset, 8 sounds)");
+    println!("factory library written to assets/factory (5 melodies, 2 presets, 11 sounds)");
 }

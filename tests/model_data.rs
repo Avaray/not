@@ -3,7 +3,7 @@ use not::model::*;
 fn demo_kit() -> Kit {
     let pads = (0..12)
         .map(|i| {
-            let instrument = InstrumentId::ALL[i % 8];
+            let instrument = InstrumentId::ALL[i % InstrumentId::ALL.len()];
             let (lo, hi) = instrument.note_range();
             Pad { instrument, note: 60.clamp(lo, hi), tweaks: Tweaks::default() }
         })

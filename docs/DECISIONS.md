@@ -4,7 +4,7 @@ One entry per decision: title · Date · Context · Decision · Consequences.
 
 ### DEC-001 — Instrument note ranges
 
-Date: 2026-12-11 · Context: the spec requires per-instrument note ranges but does not give them. Decision: blip 60–108, bell 60–108, click 60–96, kick 24–55, hat 84–117, chirp 60–108, static 48–96, glitch 60–108. Consequences: values outside clamp with a warning; ranges can be retuned by ear later without format changes. (Redesigned 2026-12-11 into the Nothing Phone style palette, batch 1.)
+Date: 2026-12-11 · Context: the spec requires per-instrument note ranges but does not give them. Decision: blip 60–108, bell 60–108, click 60–96, kick 24–55, hat 84–117, chirp 60–108, static 48–96, glitch 60–108, square 48–108, triangle 24–72, snare 36–84. Consequences: values outside clamp with a warning; ranges can be retuned by ear later without format changes. (Redesigned 2026-12-11 into the Nothing Phone style palette, batch 1; extended with the NES batch 2.)
 
 ### DEC-002 — Name resolution order
 

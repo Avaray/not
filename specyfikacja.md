@@ -197,6 +197,9 @@ Użytkownik nie widzi parametrów syntezy, wybiera instrument, nutę i najwyżej
 | `chirp` | chirp modemowy | glissando w górę, szybkie vibrato, szum, lekki bitcrush |
 | `static` | burst szumu danych | szum + bramkowany tremolem prostokąt, bitcrush |
 | `glitch` | cyfrowy glitch | wąski prostokąt, mocny bitcrush, krótki zjazd tonu |
+| `square` | jasny lead NES | prostokąt 50%, jasny, lekki bitcrush |
+| `triangle` | miękki bas NES | trójkąt, niski filtr, sub |
+| `snare` | werbel szumowy | trójkąt + długi impuls szumu |
 
 Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-pong delay), bo to najtańszy sposób na efekt „wow”.
 
@@ -294,7 +297,7 @@ assets/factory/{melodies,presets,sounds}/*.json
 2. **Demon i CLI:** mikser cpal, protokół, scheduler z kolejką, `--stop`, `--wait`, lista komend, komunikaty błędów, seedowanie configu dostępnymi komendami. **Już tu program jest użyteczny dla agenta.**
 3. **TUI minimum:** Manager (komendy i melodyjki, podgląd, Save, Duplicate, Delete), tryb Create (pady z odsłuchem, instrument, nuta i makropokrętła padów, wybór presetów, dźwięki, tracker: dodawanie, przesuwanie, długość, usuwanie), ▶, repeat i gap, undo/redo, Help (`?`).
 4. **Nagrywanie i komfort:** REC z metronomem i kwantyzacją, rozbłyski padów, mood i transpozycja, mapowanie klawiszy, Settings, kolory instrumentów, tryb kompaktowy na małe terminale, mysz, podgląd fali.
-5. **Biblioteka i wymiana:** biblioteka rośnie w małych recenzowanych partiach (partia 1: paleta Nothing — 8 dźwięków, 1 preset, 2 melodyjki demo), „Use as…”, eksport/import JSON, eksport WAV.
+5. **Biblioteka i wymiana:** biblioteka rośnie w małych recenzowanych partiach (partia 1: paleta Nothing; partia 2: chiptune NES; partia 3: arcade; partia 4: FM 16-bit), „Use as…”, eksport/import JSON, eksport WAV.
 6. **Finał:** README (instalacja, fish, ALSA, instrukcja dla agenta), dopracowanie wyglądu TUI i zrzuty do showcase, publikacja na crates.io.
 
 **Przykład instrukcji dla agenta (do README):** „Run `not <name>` to play a sound; silence means success, non-zero exit code means error. Run `not` with no arguments to list available names. Use `done` when finished, `question` when you need my answer, `error` on failure.”
