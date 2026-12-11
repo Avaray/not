@@ -26,6 +26,10 @@ Date: 2026-12-11 · Context: pad keys (qwer/asdf/zxcv) collide with app shortcut
 
 Date: 2026-12-11 · Context: pad preview must feel instant and playback needs a position cursor. Decision: pad buffers render on first hit and cache (background prerender deferred to stage 4); playback position comes from a wall clock started at play time, not from the mixer. Consequences: first pad hit may take ~100 ms; UI cursor may drift a few ms from real audio; both fine for stage 3.
 
+### DEC-008 — Recording without key-release events
+
+Date: 2026-12-11 · Context: most Linux terminals never report key release, so hold-for-length recording cannot rely on it. Decision: a press starts a note; release ends it when the terminal reports it, otherwise a second press of the same pad (re-trigger) or R stop ends it. Consequences: recording works everywhere; single undo step per take; count-in only with metronome on.
+
 ### DEC-005 — Config repaired on disk
 
 Date: 2026-12-11 · Context: the spec says user config "is repaired with a warning". Decision: `config.json` is rewritten (atomically) when repairs were needed; library files are repaired in memory only and normalized on next save. Consequences: config self-heals; user melody files are never rewritten behind their back.

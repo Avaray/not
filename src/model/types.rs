@@ -30,13 +30,15 @@ pub struct Settings {
     pub lead_in_ms: u32,
     #[serde(default)]
     pub metronome: bool,
+    #[serde(default = "default_true")]
+    pub mouse: bool,
     #[serde(default = "default_keymap")]
     pub keymap: BTreeMap<String, Vec<String>>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { master_volume: default_master_volume(), max_queue: default_max_queue(), max_queue_seconds: default_max_queue_seconds(), idle_timeout_s: default_idle_timeout_s(), lead_in_ms: 0, metronome: false, keymap: default_keymap() }
+        Self { master_volume: default_master_volume(), max_queue: default_max_queue(), max_queue_seconds: default_max_queue_seconds(), idle_timeout_s: default_idle_timeout_s(), lead_in_ms: 0, metronome: false, mouse: true, keymap: default_keymap() }
     }
 }
 
@@ -54,6 +56,10 @@ fn default_max_queue_seconds() -> u32 {
 
 fn default_idle_timeout_s() -> u64 {
     5
+}
+
+fn default_true() -> bool {
+    true
 }
 
 fn default_keymap() -> BTreeMap<String, Vec<String>> {

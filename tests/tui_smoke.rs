@@ -215,6 +215,95 @@ fn pad_editor_opens_and_edits() {
 }
 
 #[test]
+fn recording_press_press_stop_adds_two_events() {
+    let (mut app, dir) = test_app("rec");
+    seed_demo(&dir);
+    app.refresh_manager();
+    app.handle_key(key(KeyCode::Char('2')));
+    app.handle_key(key(KeyCode::Char('N')));
+    for c in "rectest".chars() {
+        app.handle_key(key(KeyCode::Char(c)));
+    }
+    app.handle_key(key(KeyCode::Enter));
+    let before = app.create.open.as_ref().unwrap().body.events.len();
+    assert_eq!(before, 0);
+    app.handle_key(key(KeyCode::Char('R')));
+    assert!(app.create.rec.is_some());
+    app.handle_key(key(KeyCode::Char('q')));
+    std::thread::sleep(std::time::Duration::from_millis(150));
+    app.handle_key(key(KeyCode::Char('q')));
+    std::thread::sleep(std::time::Duration::from_millis(150));
+    app.handle_key(key(KeyCode::Char('R')));
+    assert!(app.create.rec.is_none());
+    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), before + 2);
+    assert!(app.create.open.as_ref().unwrap().dirty);
+    app.handle_key(ctrl(KeyCode::Char('z')));
+    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), before, "one undo step for the whole take");
+}
+
+#[test]
+fn recording_release_ends_note() {
+    let (mut app, dir) = test_app("recrel");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    let before = app.create.open.as_ref().unwrap().body.events.len();
+    app.handle_key(key(KeyCode::Char('R')));
+    app.handle_key(key(KeyCode::Char('w')));
+    app.handle_release(key(KeyCode::Char('w')));
+    app.handle_key(key(KeyCode::Char('R')));
+    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), before + 1);
+}
+
+#[test]
+fn mood_and_transpose_change_notes() {
+    let (mut app, dir) = test_app("mood");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Char('M')));
+    app.handle_key(key(KeyCode::Enter));
+    app.handle_key(key(KeyCode::Enter));
+    let notes: Vec<u8> = app.create.open.as_ref().unwrap().body.kit.pads.iter().map(|p| p.note).collect();
+    assert_eq!(&notes[0..3], &[60, 62, 64]);
+    app.handle_key(key(KeyCode::Char('=')));
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 61);
+    app.handle_key(key(KeyCode::Char('+')));
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 72);
+    app.handle_key(key(KeyCode::Char('_')));
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 60);
+    app.handle_key(key(KeyCode::Char('-')));
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 59);
+}
+
+#[test]
+fn waveform_cache_fills_for_selected_melody() {
+    let (mut app, dir) = test_app("wave");
+    seed_demo(&dir);
+    app.refresh_manager();
+    app.handle_key(key(KeyCode::Tab));
+    app.tick();
+    let cached = app.manager.wave_cache.get("demo");
+    assert!(cached.is_some(), "waveform should render for selected melody");
+    assert_eq!(cached.unwrap().len(), 160);
+    let text = draw(&app, 120, 40);
+    assert!(text.contains("Wave: demo"), "got:\n{text}");
+}
+
+#[test]
+fn mouse_click_selects_and_plays_pad() {
+    let (mut app, dir) = test_app("mouse");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    draw(&app, 100, 30);
+    app.handle_mouse(2, 4);
+    assert_eq!(app.create.pad_selected, 0);
+    app.handle_mouse(60, 4);
+    assert_eq!(app.create.pad_selected, 2);
+    app.config.settings.mouse = false;
+    app.handle_mouse(2, 4);
+    assert_eq!(app.create.pad_selected, 2, "mouse off must ignore clicks");
+}
+
+#[test]
 fn settings_toggle_persists() {
     let (mut app, dir) = test_app("settings");
     app.handle_key(key(KeyCode::F(2)));

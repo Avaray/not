@@ -17,10 +17,11 @@ enum Row {
     IdleTimeout,
     LeadIn,
     Metronome,
+    Mouse,
     Key(usize),
 }
 
-const ROWS: [Row; 18] = [Row::Master, Row::MaxQueue, Row::MaxQueueSeconds, Row::IdleTimeout, Row::LeadIn, Row::Metronome, Row::Key(0), Row::Key(1), Row::Key(2), Row::Key(3), Row::Key(4), Row::Key(5), Row::Key(6), Row::Key(7), Row::Key(8), Row::Key(9), Row::Key(10), Row::Key(11)];
+const ROWS: [Row; 19] = [Row::Master, Row::MaxQueue, Row::MaxQueueSeconds, Row::IdleTimeout, Row::LeadIn, Row::Metronome, Row::Mouse, Row::Key(0), Row::Key(1), Row::Key(2), Row::Key(3), Row::Key(4), Row::Key(5), Row::Key(6), Row::Key(7), Row::Key(8), Row::Key(9), Row::Key(10), Row::Key(11)];
 
 #[derive(Debug, Default)]
 pub struct SettingsState {
@@ -63,6 +64,7 @@ fn adjust(app: &mut App, dir: i32) {
         Row::IdleTimeout => settings.idle_timeout_s = ((settings.idle_timeout_s as i32) + dir).clamp(1, 300) as u64,
         Row::LeadIn => settings.lead_in_ms = ((settings.lead_in_ms as i32) + dir * 50).clamp(0, 2000) as u32,
         Row::Metronome => settings.metronome = !settings.metronome,
+        Row::Mouse => settings.mouse = !settings.mouse,
         Row::Key(_) => {}
     }
     persist(app);
@@ -72,6 +74,10 @@ fn toggle_or_capture(app: &mut App) {
     match ROWS[app.settings.selected] {
         Row::Metronome => {
             app.config.settings.metronome = !app.config.settings.metronome;
+            persist(app);
+        }
+        Row::Mouse => {
+            app.config.settings.mouse = !app.config.settings.mouse;
             persist(app);
         }
         Row::Key(pad) => {
@@ -118,6 +124,7 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
             Row::IdleTimeout => ("idle timeout s".to_string(), settings.idle_timeout_s.to_string()),
             Row::LeadIn => ("lead-in ms".to_string(), settings.lead_in_ms.to_string()),
             Row::Metronome => ("metronome".to_string(), if settings.metronome { "on".to_string() } else { "off".to_string() }),
+            Row::Mouse => ("mouse".to_string(), if settings.mouse { "on".to_string() } else { "off".to_string() }),
             Row::Key(pad) => (format!("pad {pad} key"), keymap.get(*pad).cloned().unwrap_or_default()),
         })
         .collect();

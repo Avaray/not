@@ -13,7 +13,7 @@ pub mod undo;
 
 pub use app::{App, View};
 
-use crossterm::event::{self, Event, KeyEventKind};
+use crossterm::event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyEventKind, MouseButton, MouseEventKind};
 use std::path::Path;
 use std::time::Duration;
 
@@ -35,6 +35,7 @@ pub fn run(data_dir: &Path) -> i32 {
         }
     };
     let mut terminal = ratatui::init();
+    let mut mouse_on = false;
     loop {
         app.tick();
         if terminal.draw(|frame| app.render(frame)).is_err() {
@@ -43,15 +44,30 @@ pub fn run(data_dir: &Path) -> i32 {
         if app.should_quit {
             break;
         }
+        let want_mouse = app.mouse_wanted();
+        if want_mouse != mouse_on {
+            let mut target = std::io::stdout();
+            if want_mouse {
+                let _ = crossterm::execute!(target, EnableMouseCapture);
+            } else {
+                let _ = crossterm::execute!(target, DisableMouseCapture);
+            }
+            mouse_on = want_mouse;
+        }
         match event::poll(Duration::from_millis(100)) {
             Ok(true) => match event::read() {
                 Ok(Event::Key(key)) if key.kind == KeyEventKind::Press => app.handle_key(key),
+                Ok(Event::Key(key)) if key.kind == KeyEventKind::Release => app.handle_release(key),
+                Ok(Event::Mouse(mouse)) if mouse.kind == MouseEventKind::Down(MouseButton::Left) => app.handle_mouse(mouse.column, mouse.row),
                 Ok(_) => {}
                 Err(_) => break,
             },
             Ok(false) => {}
             Err(_) => break,
         }
+    }
+    if mouse_on {
+        let _ = crossterm::execute!(std::io::stdout(), DisableMouseCapture);
     }
     ratatui::restore();
     0

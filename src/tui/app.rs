@@ -41,13 +41,15 @@ pub struct App {
     pub status_msg: Option<(String, Instant)>,
     pub should_quit: bool,
     quit_armed: Option<Instant>,
+    last_area: std::cell::Cell<ratatui::layout::Rect>,
 }
 
 impl App {
     pub fn new(data_dir: &Path) -> Result<Self, AppStartError> {
         let (config, _) = load_config(data_dir).map_err(AppStartError::Data)?;
         let audio = TuiAudio::new(config.settings.master_volume).map_err(|e| AppStartError::Audio(e.to_string()))?;
-        let mut app = Self { data_dir: data_dir.to_path_buf(), config, factory: Factory::embedded(), view: View::Manager, manager: ManagerState::default(), create: CreateState::default(), library: LibraryState::default(), settings: SettingsState::default(), settings_open: false, help_open: false, audio, status_msg: None, should_quit: false, quit_armed: None };
+        let mut app =
+            Self { data_dir: data_dir.to_path_buf(), config, factory: Factory::embedded(), view: View::Manager, manager: ManagerState::default(), create: CreateState::default(), library: LibraryState::default(), settings: SettingsState::default(), settings_open: false, help_open: false, audio, status_msg: None, should_quit: false, quit_armed: None, last_area: std::cell::Cell::new(ratatui::layout::Rect::default()) };
         app.refresh_manager();
         Ok(app)
     }
@@ -118,6 +120,10 @@ impl App {
 
     pub fn tick(&mut self) {
         self.audio.poll();
+        crate::tui::create::tick_recording(self);
+        if self.view == View::Manager {
+            crate::tui::manager::ensure_waveform(self);
+        }
         if let Some((_, at)) = &self.status_msg
             && at.elapsed().as_secs() > 5
         {
@@ -135,6 +141,7 @@ impl App {
 
     pub fn render(&self, frame: &mut Frame) {
         let area = frame.area();
+        self.last_area.set(area);
         if area.width < 80 || area.height < 24 {
             let text = format!("terminal too small: {}×{} (min 80×24)", area.width, area.height);
             frame.render_widget(Paragraph::new(text).alignment(ratatui::layout::Alignment::Center), area);
@@ -166,7 +173,7 @@ impl App {
             View::Manager => "Tab tabs · Enter edit · Space play · / filter · m map · o over · a/d/Del · F2 settings · ? help · q quit",
             View::Create if compact => "Tab focus · Space play · ^S save · ? help · Q quit",
             View::Create => match self.create.focus {
-                crate::tui::create::CreateFocus::Pads => "letters play · Enter edit · t/T preset · Tab focus · Space play · ^S save · F2 · ? · Q quit",
+                crate::tui::create::CreateFocus::Pads => "letters play · Enter edit · t/T preset · M mood · R rec · Tab · Space · ^S · F2 · ? · Q",
                 crate::tui::create::CreateFocus::Tracker => "Ins add · Del ^D · [ ] move · + - len · , . pad · v multi · g snap · Tab · Space · F2 · ? · Q",
                 crate::tui::create::CreateFocus::Transport => "← → field · - + adjust · l loop · Space play · Tab · F2 · ? · Q",
             },
@@ -202,6 +209,7 @@ impl App {
             metas.insert(name, meta);
         }
         self.manager.meta_cache = metas;
+        self.manager.wave_cache.clear();
         self.manager.cmd_selected = self.manager.cmd_selected.min(self.manager.commands_cache.len().saturating_sub(1));
         self.manager.mel_selected = self.manager.mel_selected.min(self.manager.melodies_cache.len().saturating_sub(1));
     }
@@ -253,7 +261,34 @@ impl App {
         }
     }
 
+    pub fn handle_release(&mut self, key: KeyEvent) {
+        crate::tui::create::handle_release(self, key);
+    }
+
+    pub fn mouse_wanted(&self) -> bool {
+        self.config.settings.mouse
+    }
+
+    pub fn handle_mouse(&mut self, col: u16, row: u16) {
+        if !self.config.settings.mouse || self.modal_open() || self.settings_open || self.help_open {
+            return;
+        }
+        if self.view != View::Create || self.create.focus != crate::tui::create::CreateFocus::Pads {
+            return;
+        }
+        let Some(open) = &self.create.open else { return };
+        let rows = open.body.kit.grid[0].max(1);
+        let cols = open.body.kit.grid[1].max(1);
+        if let Some(index) = crate::tui::create::pad_at(self.last_area.get(), col, row, rows, cols) {
+            self.create.pad_selected = index;
+            if let Some(pad) = self.create.open.as_ref().and_then(|o| o.body.kit.pads.get(index)).cloned() {
+                self.audio.play_pad(&pad);
+            }
+        }
+    }
+
     pub fn open_melody(&mut self, name: String, body: MelodyBody) {
+        self.audio.prerender(&body.kit.pads);
         self.create.open = Some(OpenMelody { name, body, dirty: false });
         self.create.undo.clear();
         self.create.track_selected = 0;

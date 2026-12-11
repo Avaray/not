@@ -3,7 +3,7 @@ use crate::engine::{render_melody, render_pad};
 use crate::model::{MelodyBody, Pad};
 use crate::queue::SharedBuffer;
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 const PAD_PREVIEW_SEC: f32 = 1.2;
@@ -33,14 +33,18 @@ struct Preview {
 
 pub struct TuiAudio {
     output: AudioOutput,
-    pad_cache: HashMap<PadKey, SharedBuffer>,
+    pad_cache: Arc<Mutex<HashMap<PadKey, SharedBuffer>>>,
+    generation: u64,
     preview: Option<Preview>,
+    click: SharedBuffer,
     next_id: u64,
 }
 
 impl TuiAudio {
     pub fn new(master: f32) -> Result<Self, crate::audio::AudioError> {
-        Ok(Self { output: AudioOutput::start(master)?, pad_cache: HashMap::new(), preview: None, next_id: 1 })
+        let output = AudioOutput::start(master)?;
+        let click = Arc::new(metronome_click(output.sample_rate()));
+        Ok(Self { output, pad_cache: Arc::new(Mutex::new(HashMap::new())), generation: 0, preview: None, click, next_id: 1 })
     }
 
     pub fn sample_rate(&self) -> u32 {
@@ -51,11 +55,49 @@ impl TuiAudio {
         self.output.set_master(volume);
     }
 
-    pub fn play_pad(&mut self, pad: &Pad) {
+    fn buffer_for(&mut self, pad: &Pad) -> SharedBuffer {
         let key = PadKey::of(pad);
-        let buffer = self.pad_cache.entry(key).or_insert_with(|| Arc::new(render_pad(pad, PAD_PREVIEW_SEC, self.output.sample_rate()))).clone();
+        if let Some(hit) = self.pad_cache.lock().ok().and_then(|cache| cache.get(&key).cloned()) {
+            return hit;
+        }
+        let buffer: SharedBuffer = Arc::new(render_pad(pad, PAD_PREVIEW_SEC, self.output.sample_rate()));
+        if let Ok(mut cache) = self.pad_cache.lock() {
+            cache.insert(key, buffer.clone());
+        }
+        buffer
+    }
+
+    pub fn play_pad(&mut self, pad: &Pad) {
+        let buffer = self.buffer_for(pad);
         let id = self.alloc_id();
         let _ = self.output.play(id, buffer, 1.0);
+    }
+
+    pub fn play_click(&mut self) {
+        let id = self.alloc_id();
+        let _ = self.output.play(id, self.click.clone(), 0.8);
+    }
+
+    pub fn prerender(&mut self, pads: &[Pad]) {
+        self.generation += 1;
+        let generation = self.generation;
+        let cache = self.pad_cache.clone();
+        let rate = self.output.sample_rate();
+        let pads = pads.to_vec();
+        std::thread::spawn(move || {
+            for pad in pads {
+                let key = PadKey::of(&pad);
+                let already = cache.lock().map(|c| c.contains_key(&key)).unwrap_or(true);
+                if already {
+                    continue;
+                }
+                let buffer: SharedBuffer = Arc::new(render_pad(&pad, PAD_PREVIEW_SEC, rate));
+                if let Ok(mut locked) = cache.lock() {
+                    locked.insert(key, buffer);
+                }
+            }
+            let _ = generation;
+        });
     }
 
     pub fn play_melody(&mut self, body: &MelodyBody) {
@@ -95,7 +137,10 @@ impl TuiAudio {
     }
 
     pub fn clear_cache(&mut self) {
-        self.pad_cache.clear();
+        self.generation += 1;
+        if let Ok(mut cache) = self.pad_cache.lock() {
+            cache.clear();
+        }
     }
 
     fn alloc_id(&mut self) -> u64 {
@@ -103,4 +148,16 @@ impl TuiAudio {
         self.next_id += 1;
         id
     }
+}
+
+fn metronome_click(sample_rate: u32) -> Vec<[f32; 2]> {
+    let len = (sample_rate as f32 * 0.05) as usize;
+    (0..len)
+        .map(|i| {
+            let t = i as f32 / sample_rate as f32;
+            let env = (-t / 0.012).exp();
+            let sample = (t * 2000.0 * std::f32::consts::TAU).sin() * env * 0.6;
+            [sample, sample]
+        })
+        .collect()
 }

@@ -40,6 +40,8 @@ pub struct CreateState {
     pub transport_field: usize,
     pub loop_preview: bool,
     pub preview_on: bool,
+    pub quantize: bool,
+    pub rec: Option<RecState>,
     pub popup: Option<Popup>,
     pub popup_action: Option<CreatePopupAction>,
     pub editor: Option<PadEditor>,
@@ -54,9 +56,31 @@ impl Default for UndoStack<MelodyBody> {
 
 impl Default for CreateState {
     fn default() -> Self {
-        Self { open: None, focus: CreateFocus::Pads, pad_selected: 0, track_selected: 0, track_multi: Vec::new(), time_cursor: 0, snap_idx: 2, transport_field: 0, loop_preview: false, preview_on: false, popup: None, popup_action: None, editor: None, undo: UndoStack::new(100) }
+        Self { open: None, focus: CreateFocus::Pads, pad_selected: 0, track_selected: 0, track_multi: Vec::new(), time_cursor: 0, snap_idx: 2, transport_field: 0, loop_preview: false, preview_on: false, quantize: true, rec: None, popup: None, popup_action: None, editor: None, undo: UndoStack::new(100) }
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RecPhase {
+    CountIn,
+    Recording,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecState {
+    pub phase: RecPhase,
+    pub pending: std::collections::HashMap<usize, u32>,
+    pub finished: Vec<crate::model::Event>,
+    pub snapshot: MelodyBody,
+    pub tempo: u32,
+    pub quantize: bool,
+    pub snap_idx: usize,
+    pub next_click: std::time::Instant,
+    pub count_in_left: u32,
+    pub started_at: Option<std::time::Instant>,
+}
+
+pub const MOODS: [(&str, [i32; 12]); 4] = [("Cheerful", [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26]), ("Serious", [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27]), ("Alarm", [0, 1, 6, 7, 8, 12, 13, 18, 19, 20, 24, 25]), ("Mysterious", [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22])];
 
 #[derive(Debug, Clone)]
 pub enum CreatePopupAction {
@@ -69,6 +93,8 @@ pub enum CreatePopupAction {
     ExportWav,
     Import,
     NewMelody,
+    MoodPick,
+    MoodInstrument { mood: usize },
     LoadSound { editor: PadEditor, options: Vec<String>, factory: Vec<bool> },
     SaveSound { editor: PadEditor },
 }
@@ -131,6 +157,11 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
             app.create.loop_preview = !app.create.loop_preview;
             app.status(if app.create.loop_preview { "loop on" } else { "loop off" });
         }
+        KeyCode::Char('R') => toggle_recording(app),
+        KeyCode::Char('u') => {
+            app.create.quantize = !app.create.quantize;
+            app.status(if app.create.quantize { "quantize on" } else { "quantize off" });
+        }
         KeyCode::Char('s') if key.modifiers.contains(KeyModifiers::CONTROL) => save_open(app),
         KeyCode::Char('z') if key.modifiers.contains(KeyModifiers::CONTROL) => undo(app),
         KeyCode::Char('y') if key.modifiers.contains(KeyModifiers::CONTROL) => redo(app),
@@ -184,7 +215,9 @@ fn pads_key(app: &mut App, key: KeyEvent) {
         KeyCode::Up => app.create.pad_selected = app.create.pad_selected.saturating_sub(cols),
         KeyCode::Down => app.create.pad_selected = (app.create.pad_selected + cols).min(count - 1),
         KeyCode::Enter => {
-            if let Some(open) = &app.create.open
+            if app.create.rec.is_some() {
+                app.status("stop recording first (R)");
+            } else if let Some(open) = &app.create.open
                 && let Some(pad) = open.body.kit.pads.get(app.create.pad_selected).cloned()
             {
                 app.create.undo.push(open.body.clone());
@@ -192,6 +225,10 @@ fn pads_key(app: &mut App, key: KeyEvent) {
             }
         }
         KeyCode::Char('t') => {
+            if app.create.rec.is_some() {
+                app.status("stop recording first (R)");
+                return;
+            }
             let (options, factory) = app.all_preset_names();
             app.create.popup = Some(Popup::List(ListSelect::new("Apply preset", options.clone())));
             app.create.popup_action = Some(CreatePopupAction::ApplyPreset { options, factory });
@@ -200,6 +237,19 @@ fn pads_key(app: &mut App, key: KeyEvent) {
             app.create.popup = Some(Popup::Text(TextInput::new("Save preset as", "")));
             app.create.popup_action = Some(CreatePopupAction::SavePreset);
         }
+        KeyCode::Char('M') => {
+            if app.create.rec.is_some() {
+                app.status("stop recording first (R)");
+                return;
+            }
+            let moods = MOODS.iter().map(|(name, _)| name.to_string()).collect();
+            app.create.popup = Some(Popup::List(ListSelect::new("Mood", moods)));
+            app.create.popup_action = Some(CreatePopupAction::MoodPick);
+        }
+        KeyCode::Char('-') => transpose(app, -1),
+        KeyCode::Char('=') => transpose(app, 1),
+        KeyCode::Char('_') => transpose(app, -12),
+        KeyCode::Char('+') => transpose(app, 12),
         KeyCode::Char(c) if key.modifiers.is_empty() => {
             let keymap = app.keymap();
             if let Some(index) = keymap.iter().position(|k| k == &c.to_string()) {
@@ -208,6 +258,7 @@ fn pads_key(app: &mut App, key: KeyEvent) {
                     && let Some(pad) = open.body.kit.pads.get(index).cloned()
                 {
                     app.audio.play_pad(&pad);
+                    rec_press(app, index);
                 }
             }
         }
@@ -217,6 +268,20 @@ fn pads_key(app: &mut App, key: KeyEvent) {
 
 fn tracker_key(app: &mut App, key: KeyEvent) {
     let step = SNAPS[app.create.snap_idx.min(4)].1.max(1) as i32;
+    if app.create.rec.is_some() {
+        match key.code {
+            KeyCode::Up => app.create.track_selected = app.create.track_selected.saturating_sub(1),
+            KeyCode::Down => {
+                let len = app.create.open.as_ref().map(|o| o.body.events.len()).unwrap_or(0);
+                app.create.track_selected = (app.create.track_selected + 1).min(len.saturating_sub(1));
+            }
+            KeyCode::Left => app.create.time_cursor = app.create.time_cursor.saturating_sub(step as u32),
+            KeyCode::Right => app.create.time_cursor += step as u32,
+            KeyCode::Char('g') => app.create.snap_idx = (app.create.snap_idx + 1) % SNAPS.len(),
+            _ => app.status("stop recording first (R)"),
+        }
+        return;
+    }
     match key.code {
         KeyCode::Up => app.create.track_selected = app.create.track_selected.saturating_sub(1),
         KeyCode::Down => {
@@ -282,6 +347,18 @@ fn tracker_delete(app: &mut App) {
     app.create.track_selected = app.create.track_selected.min(len.saturating_sub(1));
 }
 
+pub fn handle_release(app: &mut App, key: KeyEvent) {
+    if app.view != crate::tui::app::View::Create || app.create.rec.is_none() {
+        return;
+    }
+    if let KeyCode::Char(c) = key.code {
+        let keymap = app.keymap();
+        if let Some(index) = keymap.iter().position(|k| k == &c.to_string()) {
+            rec_release(app, index);
+        }
+    }
+}
+
 fn transport_key(app: &mut App, key: KeyEvent) {
     match key.code {
         KeyCode::Left => app.create.transport_field = app.create.transport_field.saturating_sub(1),
@@ -334,6 +411,179 @@ fn mutate_always(app: &mut App, op: impl FnOnce(OpenMut)) {
     app.create.undo.push(snapshot);
     if let Some(open) = app.create.open.as_mut() {
         open.dirty = true;
+    }
+}
+
+fn toggle_recording(app: &mut App) {
+    if app.create.rec.is_some() {
+        stop_recording(app);
+        return;
+    }
+    let Some(open) = &app.create.open else { return };
+    app.create.focus = CreateFocus::Pads;
+    let snapshot = open.body.clone();
+    let tempo = open.body.tempo;
+    let now = std::time::Instant::now();
+    if app.config.settings.metronome {
+        app.create.rec = Some(RecState { phase: RecPhase::CountIn, pending: Default::default(), finished: Vec::new(), snapshot, tempo, quantize: app.create.quantize, snap_idx: app.create.snap_idx, next_click: now, count_in_left: 4, started_at: None });
+        app.status("count-in…");
+    } else {
+        app.create.rec = Some(RecState { phase: RecPhase::Recording, pending: Default::default(), finished: Vec::new(), snapshot, tempo, quantize: app.create.quantize, snap_idx: app.create.snap_idx, next_click: now + beat_duration(tempo), count_in_left: 0, started_at: Some(now) });
+        app.status("● recording — R stops");
+    }
+}
+
+fn beat_duration(tempo: u32) -> std::time::Duration {
+    std::time::Duration::from_secs_f32(60.0 / tempo.max(1) as f32)
+}
+
+fn rec_tick_now(rec: &RecState) -> u32 {
+    match rec.started_at {
+        Some(started) => (started.elapsed().as_secs_f32() * rec.tempo.max(1) as f32 / 60.0 * 96.0) as u32,
+        None => 0,
+    }
+}
+
+pub fn tick_recording(app: &mut App) {
+    let Some(rec) = app.create.rec.as_mut() else { return };
+    let now = std::time::Instant::now();
+    match rec.phase {
+        RecPhase::CountIn => {
+            while rec.next_click <= now && rec.count_in_left > 0 {
+                app.audio.play_click();
+                rec.count_in_left -= 1;
+                rec.next_click += beat_duration(rec.tempo);
+            }
+            if rec.count_in_left == 0 {
+                rec.phase = RecPhase::Recording;
+                rec.started_at = Some(now);
+                rec.next_click = now + beat_duration(rec.tempo);
+                app.status("● recording — R stops");
+            }
+        }
+        RecPhase::Recording => {
+            if app.config.settings.metronome {
+                while rec.next_click <= now {
+                    app.audio.play_click();
+                    rec.next_click += beat_duration(rec.tempo);
+                }
+            }
+        }
+    }
+}
+
+fn rec_press(app: &mut App, pad: usize) {
+    let Some(rec) = app.create.rec.as_mut() else { return };
+    if rec.phase != RecPhase::Recording {
+        return;
+    }
+    let tick = rec_tick_now(rec);
+    if let Some(start) = rec.pending.remove(&pad) {
+        rec.finished.push(crate::model::Event { start, len: tick.saturating_sub(start).max(1), pad });
+    }
+    rec.pending.insert(pad, tick);
+}
+
+fn rec_release(app: &mut App, pad: usize) {
+    let Some(rec) = app.create.rec.as_mut() else { return };
+    if rec.phase != RecPhase::Recording {
+        return;
+    }
+    let tick = rec_tick_now(rec);
+    if let Some(start) = rec.pending.remove(&pad) {
+        rec.finished.push(crate::model::Event { start, len: tick.saturating_sub(start).max(1), pad });
+    }
+}
+
+fn stop_recording(app: &mut App) {
+    let Some(mut rec) = app.create.rec.take() else { return };
+    let tick = rec_tick_now(&rec);
+    for (pad, start) in std::mem::take(&mut rec.pending) {
+        rec.finished.push(crate::model::Event { start, len: tick.saturating_sub(start).max(1), pad });
+    }
+    let step = SNAPS[rec.snap_idx.min(4)].1;
+    let tempo = rec.tempo;
+    let limit = tracker::max_tick(tempo);
+    let mut added = 0;
+    let mut dropped = 0;
+    let Some(open) = app.create.open.as_mut() else { return };
+    app.create.undo.push(rec.snapshot);
+    for mut event in rec.finished {
+        if rec.quantize && step > 1 {
+            event.start = tracker::quantize(event.start, step);
+            event.len = tracker::quantize(event.len, step).max(1);
+        }
+        if event.start + event.len > limit || open.body.events.len() >= crate::model::EVENTS_MAX {
+            dropped += 1;
+            continue;
+        }
+        let clash = open.body.events.iter().any(|e| e.pad == event.pad && event.start < e.start + e.len && e.start < event.start + event.len);
+        if clash {
+            dropped += 1;
+            continue;
+        }
+        open.body.events.push(event);
+        added += 1;
+    }
+    open.dirty = true;
+    if dropped > 0 {
+        app.status(format!("recorded {added} events ({dropped} dropped)"));
+    } else {
+        app.status(format!("recorded {added} events"));
+    }
+}
+
+fn transpose(app: &mut App, semitones: i32) {
+    if app.create.rec.is_some() {
+        app.status("stop recording first (R)");
+        return;
+    }
+    let Some(open) = app.create.open.as_mut() else { return };
+    let snapshot = open.body.clone();
+    let mut clamped = 0;
+    for pad in &mut open.body.kit.pads {
+        let (lo, hi) = pad.instrument.note_range();
+        let next = (pad.note as i32 + semitones).clamp(lo as i32, hi as i32) as u8;
+        if next as i32 != pad.note as i32 + semitones {
+            clamped += 1;
+        }
+        pad.note = next;
+    }
+    app.create.undo.push(snapshot);
+    if let Some(open) = app.create.open.as_mut() {
+        open.dirty = true;
+    }
+    app.audio.clear_cache();
+    if clamped > 0 {
+        app.status(format!("transposed ({clamped} pads hit range edge)"));
+    }
+}
+
+fn apply_mood(app: &mut App, mood: usize, instrument: Option<crate::model::InstrumentId>) {
+    let Some(open) = app.create.open.as_mut() else { return };
+    let snapshot = open.body.clone();
+    let offsets = MOODS[mood.min(3)].1;
+    let mut clamped = 0;
+    for (pad, offset) in open.body.kit.pads.iter_mut().zip(offsets) {
+        if let Some(id) = instrument {
+            pad.instrument = id;
+        }
+        let (lo, hi) = pad.instrument.note_range();
+        let next = (60 + offset).clamp(lo as i32, hi as i32) as u8;
+        if next as i32 != 60 + offset {
+            clamped += 1;
+        }
+        pad.note = next;
+    }
+    app.create.undo.push(snapshot);
+    if let Some(open) = app.create.open.as_mut() {
+        open.dirty = true;
+    }
+    app.audio.clear_cache();
+    if clamped > 0 {
+        app.status(format!("mood '{}' applied ({clamped} pads clamped)", MOODS[mood.min(3)].0));
+    } else {
+        app.status(format!("mood '{}' applied", MOODS[mood.min(3)].0));
     }
 }
 
@@ -417,6 +667,16 @@ fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
             app.refresh_manager();
         }
         (CreatePopupAction::NewMelody, PopupValue::Text(name)) => app.new_melody(&name),
+        (CreatePopupAction::MoodPick, PopupValue::Index(mood)) => {
+            let mut options = vec!["keep instruments".to_string()];
+            options.extend(crate::model::InstrumentId::ALL.iter().map(|id| id.as_str().to_string()));
+            app.create.popup = Some(Popup::List(ListSelect::new("Instrument", options)));
+            app.create.popup_action = Some(CreatePopupAction::MoodInstrument { mood });
+        }
+        (CreatePopupAction::MoodInstrument { mood }, PopupValue::Index(i)) => {
+            let instrument = if i == 0 { None } else { crate::model::InstrumentId::ALL.get(i - 1).cloned() };
+            apply_mood(app, mood, instrument);
+        }
         (CreatePopupAction::LoadSound { editor, options, factory }, PopupValue::Index(i)) => {
             let (Some(name), Some(is_factory)) = (options.get(i), factory.get(i)) else {
                 app.create.editor = Some(editor);
@@ -434,6 +694,33 @@ fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
         }
         _ => {}
     }
+}
+
+pub fn pad_at(area: Rect, col: u16, row: u16, rows: u32, cols: u32) -> Option<usize> {
+    if area.width < 80 || area.height < 24 {
+        return None;
+    }
+    let content = ratatui::layout::Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).split(area)[0];
+    let chunks = ratatui::layout::Layout::vertical([Constraint::Length(3), Constraint::Fill(2), Constraint::Fill(3)]).split(content);
+    let pads_area = chunks[1];
+    if col < pads_area.x || row < pads_area.y || col >= pads_area.x + pads_area.width || row >= pads_area.y + pads_area.height {
+        return None;
+    }
+    let rows = rows.max(1) as usize;
+    let cols = cols.max(1) as usize;
+    let row_layout = ratatui::layout::Layout::vertical(vec![Constraint::Fill(1); rows]).split(pads_area);
+    for (r, row_rect) in row_layout.iter().enumerate() {
+        if row < row_rect.y || row >= row_rect.y + row_rect.height {
+            continue;
+        }
+        let cells = ratatui::layout::Layout::horizontal(vec![Constraint::Fill(1); cols]).split(*row_rect);
+        for (c, cell) in cells.iter().enumerate() {
+            if col >= cell.x && col < cell.x + cell.width {
+                return Some(r * cols + c);
+            }
+        }
+    }
+    None
 }
 
 pub fn render(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
@@ -469,8 +756,13 @@ fn render_transport(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect)
         (Some(pos), Some(total)) => format!("▶ {:.1}s/{:.1}s", pos.as_secs_f32(), total.as_secs_f32()),
         _ => "■ stopped".to_string(),
     };
+    let rec = match app.create.rec.as_ref() {
+        Some(rec) if rec.phase == RecPhase::CountIn => " ●count-in".to_string(),
+        Some(_) => " ●REC".to_string(),
+        None => String::new(),
+    };
     let fields = [format!("{}BPM", open.body.tempo), format!("vol {}%", (open.body.volume * 100.0) as i32), format!("rpt {}×", open.body.repeat.count), format!("gap {}", open.body.repeat.gap_ms)];
-    let mut spans = vec![ratatui::text::Span::styled(format!("{state}  {}{dirty}  ", open.name), palette::accent())];
+    let mut spans = vec![ratatui::text::Span::styled(format!("{state}{rec}  {}{dirty}  ", open.name), palette::accent())];
     for (i, field) in fields.iter().enumerate() {
         let style = if app.create.focus == CreateFocus::Transport && app.create.transport_field == i { palette::selected() } else { Style::default() };
         spans.push(ratatui::text::Span::styled(format!(" {field} "), style));

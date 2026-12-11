@@ -35,6 +35,7 @@ pub struct ManagerState {
     pub commands_cache: Vec<(String, Command)>,
     pub melodies_cache: Vec<String>,
     pub meta_cache: std::collections::HashMap<String, Option<MelodyMeta>>,
+    pub wave_cache: std::collections::HashMap<String, Vec<u64>>,
     pub popup: Option<Popup>,
     pub popup_action: Option<ManagerPopupAction>,
 }
@@ -159,6 +160,25 @@ fn selected_melody(app: &App) -> Option<String> {
 fn open_selected(app: &mut App) {
     let Some(melody) = selected_melody(app) else { return };
     app.open_melody_by_name(&melody);
+}
+
+pub fn ensure_waveform(app: &mut App) {
+    let Some(melody) = selected_melody(app) else { return };
+    if app.manager.wave_cache.contains_key(&melody) {
+        return;
+    }
+    let Some(body) = app.load_melody_body(&melody) else { return };
+    let samples = crate::engine::render_melody(&body, app.audio.sample_rate());
+    const BUCKETS: usize = 160;
+    let mut peaks = vec![0u64; BUCKETS];
+    if !samples.is_empty() {
+        for (i, frame) in samples.iter().enumerate() {
+            let bucket = i * BUCKETS / samples.len();
+            let level = ((frame[0].abs() + frame[1].abs()) * 50.0) as u64;
+            peaks[bucket] = peaks[bucket].max(level);
+        }
+    }
+    app.manager.wave_cache.insert(melody, peaks);
 }
 
 fn preview_selected(app: &mut App) {
@@ -349,16 +369,33 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
         ManagerTab::Melodies => 1,
     };
     let tabs_widget = ratatui::widgets::Tabs::new(tabs).select(selected_tab).style(palette::dim()).highlight_style(palette::accent());
-    let chunks = ratatui::layout::Layout::vertical([ratatui::layout::Constraint::Length(1), ratatui::layout::Constraint::Fill(1), ratatui::layout::Constraint::Length(2)]).split(area);
+    let footer_len = if compact { 2 } else { 7 };
+    let chunks = ratatui::layout::Layout::vertical([ratatui::layout::Constraint::Length(1), ratatui::layout::Constraint::Fill(1), ratatui::layout::Constraint::Length(footer_len)]).split(area);
     frame.render_widget(tabs_widget, chunks[0]);
     match app.manager.tab {
         ManagerTab::Commands => render_commands(app, frame, chunks[1], compact),
         ManagerTab::Melodies => render_melodies(app, frame, chunks[1], compact),
     }
-    render_footer(app, frame, chunks[2]);
+    if compact {
+        render_footer(app, frame, chunks[2]);
+    } else {
+        let footer = ratatui::layout::Layout::vertical([ratatui::layout::Constraint::Length(5), ratatui::layout::Constraint::Length(2)]).split(chunks[2]);
+        render_waveform(app, frame, footer[0]);
+        render_footer(app, frame, footer[1]);
+    }
     if let Some(popup) = &app.manager.popup {
         popup.render(frame, area);
     }
+}
+
+fn render_waveform(app: &App, frame: &mut Frame, area: Rect) {
+    let name = selected_melody(app).unwrap_or_default();
+    let empty: &[u64] = &[];
+    let widget = match app.manager.wave_cache.get(&name) {
+        Some(data) => ratatui::widgets::Sparkline::default().data(data).style(palette::accent()).block(Block::default().borders(Borders::ALL).title(format!(" Wave: {name} "))),
+        None => ratatui::widgets::Sparkline::default().data(empty).block(Block::default().borders(Borders::ALL).title(format!(" Wave: {name} "))),
+    };
+    frame.render_widget(widget, area);
 }
 
 fn render_commands(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
