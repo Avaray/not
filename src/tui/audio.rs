@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 const PAD_PREVIEW_SEC: f32 = 1.2;
+const PAD_RELEASE_FADE_MS: u32 = 25;
 
 #[derive(Hash, PartialEq, Eq, Clone, Copy)]
 struct PadKey {
@@ -40,13 +41,14 @@ pub struct TuiAudio {
     preview: Option<Preview>,
     click: SharedBuffer,
     next_id: u64,
+    held: HashMap<usize, u64>,
 }
 
 impl TuiAudio {
     pub fn new(master: f32) -> Result<Self, crate::audio::AudioError> {
         let output = AudioOutput::start(master)?;
         let click = Arc::new(metronome_click(output.sample_rate()));
-        Ok(Self { output, pad_cache: Arc::new(Mutex::new(HashMap::new())), generation: 0, preview: None, click, next_id: 1 })
+        Ok(Self { output, pad_cache: Arc::new(Mutex::new(HashMap::new())), generation: 0, preview: None, click, next_id: 1, held: HashMap::new() })
     }
 
     pub fn sample_rate(&self) -> u32 {
@@ -73,6 +75,35 @@ impl TuiAudio {
         let buffer = self.buffer_for(pad);
         let id = self.alloc_id();
         let _ = self.output.play(id, buffer, 1.0);
+    }
+
+    /// Start a gated pad voice. Re-presses while held (terminal key repeat)
+    /// are ignored so a held key sounds once until [`Self::release_pad`].
+    pub fn press_pad(&mut self, index: usize, pad: &Pad) {
+        if self.held.contains_key(&index) {
+            return;
+        }
+        let buffer = self.buffer_for(pad);
+        let id = self.alloc_id();
+        if self.output.play(id, buffer, 1.0).is_ok() {
+            self.held.insert(index, id);
+        }
+    }
+
+    pub fn release_pad(&mut self, index: usize) {
+        if let Some(id) = self.held.remove(&index) {
+            self.output.stop(id, PAD_RELEASE_FADE_MS);
+        }
+    }
+
+    pub fn stop_pads(&mut self) {
+        for (_, id) in std::mem::take(&mut self.held) {
+            self.output.stop(id, PAD_RELEASE_FADE_MS);
+        }
+    }
+
+    pub fn pad_held(&self, index: usize) -> bool {
+        self.held.contains_key(&index)
     }
 
     pub fn play_click(&mut self) {
@@ -123,6 +154,7 @@ impl TuiAudio {
             if self.preview.as_ref().is_some_and(|preview| preview.id == id) {
                 self.preview = None;
             }
+            self.held.retain(|_, held_id| *held_id != id);
         }
     }
 
@@ -162,4 +194,42 @@ fn metronome_click(sample_rate: u32) -> Vec<[f32; 2]> {
             [sample, sample]
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::{InstrumentId, Tweaks};
+
+    fn audio() -> TuiAudio {
+        unsafe { std::env::set_var("NOT_TEST_NULL_AUDIO", "1") };
+        TuiAudio::new(1.0).unwrap()
+    }
+
+    fn pad() -> Pad {
+        Pad { instrument: InstrumentId::Blip, note: 80, tweaks: Tweaks::default() }
+    }
+
+    #[test]
+    fn press_holds_and_release_frees() {
+        let mut audio = audio();
+        audio.press_pad(0, &pad());
+        assert!(audio.pad_held(0));
+        audio.press_pad(0, &pad());
+        assert!(audio.pad_held(0));
+        assert_eq!(audio.held.len(), 1);
+        audio.release_pad(0);
+        assert!(!audio.pad_held(0));
+        audio.release_pad(0);
+    }
+
+    #[test]
+    fn stop_pads_releases_everything() {
+        let mut audio = audio();
+        audio.press_pad(0, &pad());
+        audio.press_pad(3, &pad());
+        audio.stop_pads();
+        assert!(!audio.pad_held(0));
+        assert!(!audio.pad_held(3));
+    }
 }

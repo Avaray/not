@@ -6,6 +6,7 @@ const MAX_VOICES: usize = 128;
 #[derive(Debug)]
 pub enum MixerCommand {
     Play { id: u64, buffer: SharedBuffer, volume: f32 },
+    Stop { id: u64, fade_ms: u32 },
     StopAll { fade_ms: u32 },
     SetMasterVolume(f32),
 }
@@ -44,6 +45,15 @@ impl CallbackState {
                         self.voices.push(Voice { id, buffer, pos: 0, volume, fade_pos: 0, fade_len: 0 });
                     } else {
                         let _ = self.events.push(MixerEvent::Finished { id });
+                    }
+                }
+                MixerCommand::Stop { id, fade_ms } => {
+                    let len = ((fade_ms as u64 * sample_rate as u64 / 1000) as usize).max(1);
+                    for voice in &mut self.voices {
+                        if voice.id == id {
+                            voice.fade_len = len;
+                            voice.fade_pos = 0;
+                        }
                     }
                 }
                 MixerCommand::StopAll { fade_ms } => {
@@ -142,6 +152,30 @@ mod tests {
             }
         }
         panic!("voice never finished after stop");
+    }
+
+    #[test]
+    fn stop_fades_only_matching_voice() {
+        let (mut state, cmd, events) = state();
+        let buffer: SharedBuffer = std::sync::Arc::new(vec![[0.5, 0.5]; 44_100]);
+        cmd.push(MixerCommand::Play { id: 1, buffer: buffer.clone(), volume: 1.0 }).unwrap();
+        cmd.push(MixerCommand::Play { id: 2, buffer, volume: 1.0 }).unwrap();
+        cmd.push(MixerCommand::Stop { id: 1, fade_ms: 10 }).unwrap();
+        let mut data = vec![0.0; 2048];
+        let mut finished = Vec::new();
+        for _ in 0..100 {
+            state.process(&mut data, 2, 44_100);
+            while let Some(event) = events.pop() {
+                finished.push(event);
+            }
+            if !finished.is_empty() {
+                break;
+            }
+        }
+        assert_eq!(finished, vec![MixerEvent::Finished { id: 1 }]);
+        state.process(&mut data, 2, 44_100);
+        assert!(data.iter().any(|s| s.abs() > 0.1));
+        assert!(events.pop().is_none());
     }
 
     #[test]

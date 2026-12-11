@@ -24,3 +24,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Factory library rebuilt from the review: 64 melodies in 6 agent categories (`start`, `step`, `done`, `question`, `warning`, `error`) with neutral names and descriptions; the 9 old starter commands are replaced by 6 seeded ones.
 - Multi sets 4-6: 90 review candidates (3 sets x 6 categories x 5 instrument variants) composed from the approved reference melodies, pruned to 20 survivors after review.
 - Factory library pruned to the 31 approved melodies with `<category>-<letter>` naming; each category's `-a` melody is the seeded command default.
+- Gated pad voices in the TUI: a pad sounds while its key is held and stops on release (25 ms fade); key auto-repeat no longer retriggers held pads; new per-voice mixer `Stop` command.

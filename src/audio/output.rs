@@ -83,6 +83,10 @@ impl AudioOutput {
         Err(AudioError::QueueFull)
     }
 
+    pub fn stop(&self, id: u64, fade_ms: u32) {
+        let _ = self.commands.push(MixerCommand::Stop { id, fade_ms });
+    }
+
     pub fn stop_all(&self, fade_ms: u32) {
         let _ = self.commands.push(MixerCommand::StopAll { fade_ms });
     }
@@ -112,9 +116,11 @@ impl Drop for NullSink {
 
 fn null_loop(commands: Receiver<MixerCommand>, events: Sender<MixerEvent>, running: Arc<AtomicBool>) {
     let mut generation: u64 = 0;
+    let mut current: Option<u64> = None;
     while running.load(Ordering::Acquire) {
         match commands.pop() {
             Some(MixerCommand::Play { id, buffer, .. }) => {
+                current = Some(id);
                 let my_generation = generation;
                 let ms = (buffer.len() as u64 * 1000 / NULL_SAMPLE_RATE as u64).max(1);
                 let slept = std::time::Instant::now();
@@ -125,10 +131,18 @@ fn null_loop(commands: Receiver<MixerCommand>, events: Sender<MixerEvent>, runni
                     std::thread::sleep(std::time::Duration::from_millis(2));
                 }
                 if my_generation == generation {
+                    current = None;
                     let _ = events.push(MixerEvent::Finished { id });
                 }
             }
+            Some(MixerCommand::Stop { id, .. }) => {
+                if current == Some(id) {
+                    current = None;
+                    generation += 1;
+                }
+            }
             Some(MixerCommand::StopAll { .. }) => {
+                current = None;
                 generation += 1;
             }
             Some(MixerCommand::SetMasterVolume(_)) => {}

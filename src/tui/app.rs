@@ -101,6 +101,7 @@ impl App {
     }
 
     fn switch_view(&mut self, view: View) {
+        self.audio.stop_pads();
         self.view = view;
         if view == View::Manager {
             self.refresh_manager();

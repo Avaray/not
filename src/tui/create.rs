@@ -263,7 +263,7 @@ fn pads_key(app: &mut App, key: KeyEvent) {
                 if let Some(open) = &app.create.open
                     && let Some(pad) = open.body.kit.pads.get(index).cloned()
                 {
-                    app.audio.play_pad(&pad);
+                    app.audio.press_pad(index, &pad);
                     rec_press(app, index);
                 }
             }
@@ -354,13 +354,16 @@ fn tracker_delete(app: &mut App) {
 }
 
 pub fn handle_release(app: &mut App, key: KeyEvent) {
-    if app.view != crate::tui::app::View::Create || app.create.rec.is_none() {
+    if app.view != crate::tui::app::View::Create {
         return;
     }
     if let KeyCode::Char(c) = key.code {
         let keymap = app.keymap();
         if let Some(index) = keymap.iter().position(|k| k == &c.to_string()) {
-            rec_release(app, index);
+            app.audio.release_pad(index);
+            if app.create.rec.is_some() {
+                rec_release(app, index);
+            }
         }
     }
 }

@@ -215,6 +215,27 @@ fn pad_editor_opens_and_edits() {
 }
 
 #[test]
+fn pad_press_gates_until_release() {
+    let (mut app, dir) = test_app("padgate");
+    seed_demo(&dir);
+    app.refresh_manager();
+    app.handle_key(key(KeyCode::Char('2')));
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Char('q')));
+    assert!(app.audio.pad_held(0));
+    app.handle_key(key(KeyCode::Char('q')));
+    assert!(app.audio.pad_held(0), "auto-repeat must not retrigger");
+    app.handle_release(key(KeyCode::Char('q')));
+    assert!(!app.audio.pad_held(0));
+    app.handle_key(key(KeyCode::Char('1')));
+    app.handle_key(key(KeyCode::Char('2')));
+    app.handle_key(key(KeyCode::Char('w')));
+    assert!(app.audio.pad_held(1));
+    app.handle_key(key(KeyCode::Char('1')));
+    assert!(!app.audio.pad_held(1), "leaving Create must stop pads");
+}
+
+#[test]
 fn recording_press_press_stop_adds_two_events() {
     let (mut app, dir) = test_app("rec");
     seed_demo(&dir);
