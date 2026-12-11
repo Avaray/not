@@ -1,13 +1,13 @@
 {
   "format": "not-sound",
   "version": 1,
-  "instrument": "glass",
-  "note": 96,
+  "instrument": "droid",
+  "note": 91,
   "tweaks": {
-    "level": 90,
+    "level": 95,
     "brightness": 70,
-    "decay": 70,
-    "detune": 80,
+    "decay": 35,
+    "detune": 50,
     "grit": 30
   }
 }

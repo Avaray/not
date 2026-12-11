@@ -2,12 +2,12 @@
   "format": "not-sound",
   "version": 1,
   "instrument": "buzz",
-  "note": 64,
+  "note": 52,
   "tweaks": {
     "level": 100,
-    "brightness": 70,
-    "decay": 50,
+    "brightness": 60,
+    "decay": 60,
     "detune": 60,
-    "grit": 75
+    "grit": 85
   }
 }

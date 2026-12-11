@@ -1,7 +1,7 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Chip handshake",
+  "description": "Chip link",
   "tempo": 150,
   "volume": 1.0,
   "repeat": {

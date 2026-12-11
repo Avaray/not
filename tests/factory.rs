@@ -10,7 +10,7 @@ fn factory_counts() {
     let factory = Factory::embedded();
     assert_eq!(factory.melodies.len(), 27);
     assert_eq!(factory.presets.len(), 5);
-    assert_eq!(factory.sounds.len(), 22);
+    assert_eq!(factory.sounds.len(), 20);
 }
 
 #[test]

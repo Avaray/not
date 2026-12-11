@@ -1,15 +1,15 @@
 [package]
 authors = ["Dawid Wasowski <contact@dav.one>"]
 categories = ["command-line-utilities", "multimedia"]
-description = "Short notification sounds for humans and AI agents: CLI playback, a sound daemon, and a TUI composer with pads, tracker and macro-knobs."
+description = "A sound board for AI agents: short notification sounds for progress updates, with CLI playback, a sound daemon, and a TUI composer."
 edition = "2024"
 keywords = ["cli", "tui", "audio", "notification", "synth"]
-license = "CC-BY-NC-4.0"
+license = "MIT"
 name = "not"
 readme = "README.md"
 repository = "https://github.com/Avaray/not"
 rust-version = "1.88"
-version = "0.1.0"
+version = "0.0.0"
 default-run = "not"
 
 [dependencies]

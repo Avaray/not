@@ -15,14 +15,14 @@
       { "instrument": "buzz", "note": 60, "tweaks": { "brightness": 70, "decay": 40 } },
       { "instrument": "scanner", "note": 84 },
       { "instrument": "chip", "note": 72 },
-      { "instrument": "glass", "note": 76 },
-      { "instrument": "pluck", "note": 64 },
+      { "instrument": "beep", "note": 76 },
+      { "instrument": "amiga", "note": 64 },
       { "instrument": "servo", "note": 55 },
-      { "instrument": "zap", "note": 88 },
+      { "instrument": "droid", "note": 88 },
       { "instrument": "thump", "note": 43 },
       { "instrument": "chip", "note": 67 },
-      { "instrument": "glass", "note": 79 },
-      { "instrument": "pluck", "note": 69 }
+      { "instrument": "beep", "note": 79 },
+      { "instrument": "amiga", "note": 69 }
     ]
   },
   "events": [

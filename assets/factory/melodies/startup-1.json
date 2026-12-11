@@ -1,7 +1,7 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Boot sweep",
+  "description": "Boot beeps",
   "tempo": 140,
   "volume": 1.0,
   "repeat": {
@@ -15,84 +15,7 @@
     ],
     "pads": [
       {
-        "instrument": "scanner",
-        "note": 72,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 74,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 76,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 77,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 79,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 81,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 83,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
+        "instrument": "beep",
         "note": 84,
         "tweaks": {
           "level": 100,
@@ -103,7 +26,7 @@
         }
       },
       {
-        "instrument": "scanner",
+        "instrument": "beep",
         "note": 86,
         "tweaks": {
           "level": 100,
@@ -114,7 +37,7 @@
         }
       },
       {
-        "instrument": "scanner",
+        "instrument": "beep",
         "note": 88,
         "tweaks": {
           "level": 100,
@@ -125,7 +48,7 @@
         }
       },
       {
-        "instrument": "scanner",
+        "instrument": "beep",
         "note": 89,
         "tweaks": {
           "level": 100,
@@ -136,8 +59,85 @@
         }
       },
       {
-        "instrument": "scanner",
+        "instrument": "beep",
         "note": 91,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "beep",
+        "note": 93,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "beep",
+        "note": 95,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "beep",
+        "note": 96,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "beep",
+        "note": 98,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "beep",
+        "note": 100,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "beep",
+        "note": 101,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "beep",
+        "note": 103,
         "tweaks": {
           "level": 100,
           "brightness": 50,

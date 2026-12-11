@@ -7,8 +7,8 @@
   ],
   "pads": [
     {
-      "instrument": "buzz",
-      "note": 45,
+      "instrument": "beep",
+      "note": 84,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -18,8 +18,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 46,
+      "instrument": "scanner",
+      "note": 84,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -29,8 +29,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 51,
+      "instrument": "beep",
+      "note": 88,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -40,8 +40,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 52,
+      "instrument": "scanner",
+      "note": 88,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -51,8 +51,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 53,
+      "instrument": "beep",
+      "note": 91,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -62,8 +62,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 57,
+      "instrument": "scanner",
+      "note": 91,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -73,8 +73,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 58,
+      "instrument": "beep",
+      "note": 93,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -84,8 +84,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 63,
+      "instrument": "scanner",
+      "note": 93,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -95,8 +95,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 64,
+      "instrument": "beep",
+      "note": 96,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -106,8 +106,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 65,
+      "instrument": "scanner",
+      "note": 96,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -117,8 +117,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 69,
+      "instrument": "beep",
+      "note": 100,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -128,8 +128,8 @@
       }
     },
     {
-      "instrument": "buzz",
-      "note": 70,
+      "instrument": "scanner",
+      "note": 100,
       "tweaks": {
         "level": 100,
         "brightness": 50,

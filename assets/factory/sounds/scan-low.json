@@ -1,13 +1,13 @@
 {
   "format": "not-sound",
   "version": 1,
-  "instrument": "buzz",
-  "note": 55,
+  "instrument": "scanner",
+  "note": 72,
   "tweaks": {
     "level": 100,
-    "brightness": 50,
-    "decay": 50,
+    "brightness": 45,
+    "decay": 60,
     "detune": 50,
-    "grit": 50
+    "grit": 35
   }
 }

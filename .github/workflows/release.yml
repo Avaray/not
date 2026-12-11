@@ -199,125 +199,135 @@ jobs:
             target/x86_64-pc-windows-msvc/release/not-windows-amd64.exe
             target/x86_64-pc-windows-msvc/release/notsound-windows-amd64.exe
 
-  create-release:
-    name: Create GitHub Release
-    runs-on: ubuntu-latest
-    needs: [check-version, build-linux, build-macos, build-windows]
-    if: needs.check-version.outputs.is_new_version == 'true' && !failure() && !cancelled()
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
-      - name: Download Linux binaries
-        uses: actions/download-artifact@v8
-        continue-on-error: true
-        with:
-          name: not-linux-amd64
-          path: dist/
+# ---------------------------------------------------------------------------
+# PUBLISHING DISABLED FOR NOW.
+# The create-release and publish-crate jobs below are commented out until the
+# owner confirms everything works and wants to start publishing.
+# Builds above still run (push to master/main, or manual dispatch).
+# To re-enable: delete this notice and remove one leading "# " from each line below.
+# ---------------------------------------------------------------------------
 
-      - name: Download macOS arm64 binaries
-        uses: actions/download-artifact@v8
-        continue-on-error: true
-        with:
-          name: not-macos-arm64
-          path: dist/
-
-      - name: Download macOS amd64 binaries
-        uses: actions/download-artifact@v8
-        continue-on-error: true
-        with:
-          name: not-macos-amd64
-          path: dist/
-
-      - name: Download Windows binaries
-        uses: actions/download-artifact@v8
-        continue-on-error: true
-        with:
-          name: not-windows-amd64.exe
-          path: dist/
-
-      - name: Calculate SHA-256 hashes
-        id: hashes
-        run: |
-          echo "hashes<<EOF" >> $GITHUB_OUTPUT
-          echo "| File | SHA-256 |" >> $GITHUB_OUTPUT
-          echo "| --- | --- |" >> $GITHUB_OUTPUT
-          for file in dist/*; do
-            if [ -f "$file" ]; then
-              sha256=$(sha256sum "$file" | awk '{print $1}')
-              basename=$(basename "$file")
-              echo "| \`$basename\` | **$sha256** |" >> $GITHUB_OUTPUT
-            fi
-          done
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Generate commit changelog
-        id: changelog
-        shell: bash
-        run: |
-          TARGET_TAG="${{ needs.check-version.outputs.version }}"
-
-          # Find previous tag matching strictly "vX.Y.Z" format (e.g. v1.0.0), ignoring suffixes like v1.0.0-test
-          PREV_TAG=$(git tag -l --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -v "^${TARGET_TAG}$" | head -n 1)
-
-          if [ -n "$PREV_TAG" ]; then
-            echo "Fetching commits between $PREV_TAG and HEAD"
-            COMMIT_RANGE="${PREV_TAG}..HEAD"
-          else
-            echo "No previous release tag found. Fetching full history."
-            COMMIT_RANGE="HEAD"
-          fi
-
-          # Filter Conventional Commits (feat, fix, perf, refactor, revert)
-          CHANGES=$(git log $COMMIT_RANGE --pretty=format:"- %s (%h)" | grep -iE "^- (feat|fix|perf|refactor|revert)(\([^\)]+\))?:" || echo "- No significant changes in this release.")
-
-          EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
-          echo "notes<<$EOF" >> $GITHUB_OUTPUT
-          echo "$CHANGES" >> $GITHUB_OUTPUT
-          echo "$EOF" >> $GITHUB_OUTPUT
-
-      - name: Create Release and Upload Assets
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ needs.check-version.outputs.version }}
-          files: dist/*
-          generate_release_notes: false
-          body: |
-            ## What's Changed
-
-            ${{ steps.changelog.outputs.notes }}
-
-            ---
-            **Full Changelog**: https://github.com/${{ github.repository }}/compare/${{ needs.check-version.outputs.version }}
-
-            ## SHA-256 Checksums
-
-            ${{ steps.hashes.outputs.hashes }}
-
-  publish-crate:
-    name: Publish to crates.io
-    runs-on: ubuntu-latest
-    needs: [check-version, build-linux, build-macos, build-windows]
-    if: needs.check-version.outputs.is_new_version == 'true' && !failure() && !cancelled() && (github.event_name != 'workflow_dispatch' || github.event.inputs.full_publish == 'true')
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache cargo registry and build artifacts
-        uses: Swatinem/rust-cache@v2
-        with:
-          key: publish-crate
-          save-if: false
-
-      - name: Install ALSA headers (for package verification build)
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
-
-      - name: Publish to crates.io
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: cargo publish
+#   create-release:
+#     name: Create GitHub Release
+#     runs-on: ubuntu-latest
+#     needs: [check-version, build-linux, build-macos, build-windows]
+#     if: needs.check-version.outputs.is_new_version == 'true' && !failure() && !cancelled()
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v7
+#         with:
+#           fetch-depth: 0
+#
+#       - name: Download Linux binaries
+#         uses: actions/download-artifact@v8
+#         continue-on-error: true
+#         with:
+#           name: not-linux-amd64
+#           path: dist/
+#
+#       - name: Download macOS arm64 binaries
+#         uses: actions/download-artifact@v8
+#         continue-on-error: true
+#         with:
+#           name: not-macos-arm64
+#           path: dist/
+#
+#       - name: Download macOS amd64 binaries
+#         uses: actions/download-artifact@v8
+#         continue-on-error: true
+#         with:
+#           name: not-macos-amd64
+#           path: dist/
+#
+#       - name: Download Windows binaries
+#         uses: actions/download-artifact@v8
+#         continue-on-error: true
+#         with:
+#           name: not-windows-amd64.exe
+#           path: dist/
+#
+#       - name: Calculate SHA-256 hashes
+#         id: hashes
+#         run: |
+#           echo "hashes<<EOF" >> $GITHUB_OUTPUT
+#           echo "| File | SHA-256 |" >> $GITHUB_OUTPUT
+#           echo "| --- | --- |" >> $GITHUB_OUTPUT
+#           for file in dist/*; do
+#             if [ -f "$file" ]; then
+#               sha256=$(sha256sum "$file" | awk '{print $1}')
+#               basename=$(basename "$file")
+#               echo "| \`$basename\` | **$sha256** |" >> $GITHUB_OUTPUT
+#             fi
+#           done
+#           echo "EOF" >> $GITHUB_OUTPUT
+#
+#       - name: Generate commit changelog
+#         id: changelog
+#         shell: bash
+#         run: |
+#           TARGET_TAG="${{ needs.check-version.outputs.version }}"
+#
+#           # Find previous tag matching strictly "vX.Y.Z" format (e.g. v1.0.0), ignoring suffixes like v1.0.0-test
+#           PREV_TAG=$(git tag -l --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -v "^${TARGET_TAG}$" | head -n 1)
+#
+#           if [ -n "$PREV_TAG" ]; then
+#             echo "Fetching commits between $PREV_TAG and HEAD"
+#             COMMIT_RANGE="${PREV_TAG}..HEAD"
+#           else
+#             echo "No previous release tag found. Fetching full history."
+#             COMMIT_RANGE="HEAD"
+#           fi
+#
+#           # Filter Conventional Commits (feat, fix, perf, refactor, revert)
+#           CHANGES=$(git log $COMMIT_RANGE --pretty=format:"- %s (%h)" | grep -iE "^- (feat|fix|perf|refactor|revert)(\([^\)]+\))?:" || echo "- No significant changes in this release.")
+#
+#           EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
+#           echo "notes<<$EOF" >> $GITHUB_OUTPUT
+#           echo "$CHANGES" >> $GITHUB_OUTPUT
+#           echo "$EOF" >> $GITHUB_OUTPUT
+#
+#       - name: Create Release and Upload Assets
+#         uses: softprops/action-gh-release@v3
+#         with:
+#           tag_name: ${{ needs.check-version.outputs.version }}
+#           files: dist/*
+#           generate_release_notes: false
+#           body: |
+#             ## What's Changed
+#
+#             ${{ steps.changelog.outputs.notes }}
+#
+#             ---
+#             **Full Changelog**: https://github.com/${{ github.repository }}/compare/${{ needs.check-version.outputs.version }}
+#
+#             ## SHA-256 Checksums
+#
+#             ${{ steps.hashes.outputs.hashes }}
+#
+#   publish-crate:
+#     name: Publish to crates.io
+#     runs-on: ubuntu-latest
+#     needs: [check-version, build-linux, build-macos, build-windows]
+#     if: needs.check-version.outputs.is_new_version == 'true' && !failure() && !cancelled() && (github.event_name != 'workflow_dispatch' || github.event.inputs.full_publish == 'true')
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v7
+#
+#       - name: Install Rust toolchain
+#         uses: dtolnay/rust-toolchain@stable
+#
+#       - name: Cache cargo registry and build artifacts
+#         uses: Swatinem/rust-cache@v2
+#         with:
+#           key: publish-crate
+#           save-if: false
+#
+#       - name: Install ALSA headers (for package verification build)
+#         run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
+#
+#       - name: Publish to crates.io
+#         env:
+#           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+#         run: cargo publish
+#

@@ -1,13 +1,13 @@
 {
   "format": "not-sound",
   "version": 1,
-  "instrument": "pluck",
-  "note": 43,
+  "instrument": "beep",
+  "note": 84,
   "tweaks": {
-    "level": 95,
+    "level": 85,
     "brightness": 40,
-    "decay": 75,
+    "decay": 70,
     "detune": 50,
-    "grit": 25
+    "grit": 20
   }
 }

@@ -7,8 +7,8 @@
   ],
   "pads": [
     {
-      "instrument": "chip",
-      "note": 60,
+      "instrument": "buzz",
+      "note": 36,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -18,8 +18,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 62,
+      "instrument": "buzz",
+      "note": 38,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -29,8 +29,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 64,
+      "instrument": "buzz",
+      "note": 40,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -40,8 +40,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 67,
+      "instrument": "buzz",
+      "note": 43,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -51,8 +51,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 69,
+      "instrument": "buzz",
+      "note": 45,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -62,8 +62,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 72,
+      "instrument": "buzz",
+      "note": 47,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -73,8 +73,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 74,
+      "instrument": "thump",
+      "note": 31,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -84,8 +84,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 76,
+      "instrument": "thump",
+      "note": 34,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -95,8 +95,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 79,
+      "instrument": "thump",
+      "note": 36,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -106,8 +106,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 81,
+      "instrument": "thump",
+      "note": 38,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -117,8 +117,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 84,
+      "instrument": "thump",
+      "note": 41,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -128,8 +128,8 @@
       }
     },
     {
-      "instrument": "chip",
-      "note": 86,
+      "instrument": "thump",
+      "note": 43,
       "tweaks": {
         "level": 100,
         "brightness": 50,

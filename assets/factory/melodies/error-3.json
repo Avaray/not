@@ -1,7 +1,7 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Deep thud",
+  "description": "Dead thud",
   "tempo": 90,
   "volume": 1.0,
   "repeat": {
@@ -81,7 +81,18 @@
         }
       },
       {
-        "instrument": "thump",
+        "instrument": "buzz",
+        "note": 45,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "buzz",
         "note": 47,
         "tweaks": {
           "level": 100,
@@ -92,7 +103,7 @@
         }
       },
       {
-        "instrument": "thump",
+        "instrument": "buzz",
         "note": 48,
         "tweaks": {
           "level": 100,
@@ -103,7 +114,7 @@
         }
       },
       {
-        "instrument": "thump",
+        "instrument": "buzz",
         "note": 50,
         "tweaks": {
           "level": 100,
@@ -114,7 +125,7 @@
         }
       },
       {
-        "instrument": "thump",
+        "instrument": "buzz",
         "note": 52,
         "tweaks": {
           "level": 100,
@@ -125,19 +136,8 @@
         }
       },
       {
-        "instrument": "thump",
+        "instrument": "buzz",
         "note": 53,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "thump",
-        "note": 55,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -152,12 +152,12 @@
     {
       "start": 0,
       "len": 48,
-      "pad": 2
+      "pad": 0
     },
     {
       "start": 48,
       "len": 48,
-      "pad": 1
+      "pad": 6
     },
     {
       "start": 96,

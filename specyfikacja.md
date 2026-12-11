@@ -163,7 +163,7 @@ Każde wywołanie tworzy **wpis** `{melody, repeats_left, gap_ms, volume, last_e
 
 **Preset** (`presets/<nazwa>.json`): `{ "format": "not-preset", "version": 1, "grid": [3, 4], "pads": [ …ten sam schemat co w melodyjce… ] }`.
 
-**Dźwięk** (`sounds/<nazwa>.json`): `{ "format": "not-sound", "version": 1, "instrument": "glass", "note": 72, "tweaks": { "decay": 80 } }`.
+**Dźwięk** (`sounds/<nazwa>.json`): `{ "format": "not-sound", "version": 1, "instrument": "beep", "note": 84, "tweaks": { "decay": 80 } }`.
 
 - **Nazwa obiektu to nazwa pliku** bez `.json`; ewentualne pole nazwy w pliku jest ignorowane. W paczce wymiany każdy wpis niesie nazwę.
 - **Kopiowanie, nie referencje:** melodyjka i preset przechowują własne kopie padów. Biblioteki to palety do kopiowania, więc współdzielenie nigdy nie psuje zapisanych utworów, a eksport melodyjki to jeden plik.
@@ -189,13 +189,13 @@ Użytkownik nie widzi parametrów syntezy, wybiera instrument, nutę i najwyżej
 
 | Id | Charakter | Pomysł syntezy |
 | --- | --- | --- |
-| `scanner` | bip skanera kasowego | prostokąt z regulowaną szerokością impulsu, jasny, szybka obwiednia, lekki bitcrush |
-| `glass` | szklany dzwonek | FM dwuoperatorowa o nieharmonicznym stosunku, długi zanik, krótki pogłos |
-| `pluck` | szarpnięcie | Karplus-Strong z lekkim filtrem |
-| `servo` | robot, serwomechanizm | piła z glissandem na ataku, filtr dolnoprzepustowy, impuls filtrowanego szumu, LFO |
-| `chip` | retro | pulsacja 12,5/25%, szybkie vibrato po krótkim opóźnieniu |
-| `buzz` | brzęczyk alarmu | dwie zdetonowane piły + tremolo AM ok. 30 Hz, miękkie przesterowanie |
-| `zap` | laser, sci-fi | szybki zjazd tonu z wysokiego, szum na ataku |
+| `beep` | czysty bip skanera | sinus, szybka obwiednia, bez dodatków |
+| `scanner` | jasny chirp skanera | prostokąt 50% z krótkim glissandem w górę |
+| `droid` | robot jak R2D2 | sinus + prostokąt, duży glissando w górę i szybkie vibrato (warble) |
+| `servo` | serwomechanizm | piła z glissandem, filtr dolnoprzepustowy, szum, wolne LFO |
+| `chip` | wczesne komputery | wąski prostokąt 25%, zwarta obwiednia, lekki rozstrój |
+| `amiga` | brzmienie 8-bitowe | piła + trójkąt, bitcrush 8-bit, krótki slap-delay |
+| `buzz` | niski brzęczyk | dwie zdetonowane piły, ciemny filtr, tremolo AM ok. 32 Hz, przester |
 | `thump` | niski stuk | sinus z opadającym tonem + krótki klik |
 
 Do każdego instrumentu dodaj delikatny element stereo (rozstrojenie lub ping-pong delay), bo to najtańszy sposób na efekt „wow”.

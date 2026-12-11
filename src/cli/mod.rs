@@ -5,7 +5,7 @@ use clap::Parser;
 use std::path::PathBuf;
 
 #[derive(Debug, Parser)]
-#[command(name = "not", version, about = "Short notification sounds for humans and agents")]
+#[command(name = "not", version, about = "A sound board for AI agents: short notification sounds for progress updates")]
 pub struct Cli {
     /// Command or melody names to play.
     #[arg(value_name = "NAME")]

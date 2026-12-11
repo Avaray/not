@@ -7,7 +7,7 @@
   ],
   "pads": [
     {
-      "instrument": "glass",
+      "instrument": "chip",
       "note": 60,
       "tweaks": {
         "level": 100,
@@ -18,18 +18,7 @@
       }
     },
     {
-      "instrument": "glass",
-      "note": 62,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "glass",
+      "instrument": "chip",
       "note": 64,
       "tweaks": {
         "level": 100,
@@ -40,8 +29,8 @@
       }
     },
     {
-      "instrument": "glass",
-      "note": 66,
+      "instrument": "chip",
+      "note": 67,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -51,29 +40,7 @@
       }
     },
     {
-      "instrument": "glass",
-      "note": 68,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "glass",
-      "note": 70,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "glass",
+      "instrument": "chip",
       "note": 72,
       "tweaks": {
         "level": 100,
@@ -84,18 +51,7 @@
       }
     },
     {
-      "instrument": "glass",
-      "note": 74,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "glass",
+      "instrument": "chip",
       "note": 76,
       "tweaks": {
         "level": 100,
@@ -106,8 +62,8 @@
       }
     },
     {
-      "instrument": "glass",
-      "note": 78,
+      "instrument": "chip",
+      "note": 79,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -117,8 +73,8 @@
       }
     },
     {
-      "instrument": "glass",
-      "note": 80,
+      "instrument": "amiga",
+      "note": 43,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -128,8 +84,52 @@
       }
     },
     {
-      "instrument": "glass",
-      "note": 82,
+      "instrument": "amiga",
+      "note": 48,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "amiga",
+      "note": 52,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "amiga",
+      "note": 55,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "amiga",
+      "note": 60,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "amiga",
+      "note": 64,
       "tweaks": {
         "level": 100,
         "brightness": 50,

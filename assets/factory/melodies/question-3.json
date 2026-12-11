@@ -15,7 +15,84 @@
     ],
     "pads": [
       {
-        "instrument": "scanner",
+        "instrument": "servo",
+        "note": 60,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "servo",
+        "note": 62,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "servo",
+        "note": 64,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "servo",
+        "note": 65,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "servo",
+        "note": 67,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "servo",
+        "note": 69,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "servo",
+        "note": 71,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "servo",
         "note": 72,
         "tweaks": {
           "level": 100,
@@ -26,7 +103,7 @@
         }
       },
       {
-        "instrument": "scanner",
+        "instrument": "servo",
         "note": 74,
         "tweaks": {
           "level": 100,
@@ -37,7 +114,7 @@
         }
       },
       {
-        "instrument": "scanner",
+        "instrument": "servo",
         "note": 76,
         "tweaks": {
           "level": 100,
@@ -48,7 +125,7 @@
         }
       },
       {
-        "instrument": "scanner",
+        "instrument": "servo",
         "note": 77,
         "tweaks": {
           "level": 100,
@@ -59,85 +136,8 @@
         }
       },
       {
-        "instrument": "scanner",
+        "instrument": "servo",
         "note": 79,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 81,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 83,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 84,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 86,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 88,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 89,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "scanner",
-        "note": 91,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -151,18 +151,18 @@
   "events": [
     {
       "start": 0,
-      "len": 29,
-      "pad": 0
+      "len": 38,
+      "pad": 2
     },
     {
-      "start": 38,
-      "len": 29,
-      "pad": 0
+      "start": 48,
+      "len": 38,
+      "pad": 2
     },
     {
-      "start": 77,
-      "len": 115,
-      "pad": 3
+      "start": 86,
+      "len": 106,
+      "pad": 5
     }
   ]
 }

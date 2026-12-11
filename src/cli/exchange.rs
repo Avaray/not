@@ -172,7 +172,9 @@ fn import_melody_inner(data_dir: &Path, base: &str, body: MelodyBody, overwrite:
     if save_melody(data_dir, &name, &body).is_err() {
         return false;
     }
-    if let Ok((mut config, _)) = load_config(data_dir) && ensure_free_command(&mut config, &name) {
+    if let Ok((mut config, _)) = load_config(data_dir)
+        && ensure_free_command(&mut config, &name)
+    {
         let _ = save_config(data_dir, &config);
     }
     true
@@ -185,7 +187,9 @@ fn import_melody(data_dir: &Path, base: &str, body: MelodyBody, overwrite: bool)
     };
     match save_melody(data_dir, &name, &body) {
         Ok(()) => {
-            if let Ok((mut config, _)) = load_config(data_dir) && ensure_free_command(&mut config, &name) {
+            if let Ok((mut config, _)) = load_config(data_dir)
+                && ensure_free_command(&mut config, &name)
+            {
                 let _ = save_config(data_dir, &config);
             }
             println!("imported melody '{name}'");

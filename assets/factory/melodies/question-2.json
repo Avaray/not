@@ -1,7 +1,7 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Curious blip",
+  "description": "Curious pair",
   "tempo": 130,
   "volume": 1.0,
   "repeat": {
@@ -15,106 +15,7 @@
     ],
     "pads": [
       {
-        "instrument": "chip",
-        "note": 72,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "chip",
-        "note": 74,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "chip",
-        "note": 76,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "chip",
-        "note": 77,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "chip",
-        "note": 79,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "chip",
-        "note": 81,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "chip",
-        "note": 83,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "chip",
-        "note": 84,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "chip",
-        "note": 86,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "chip",
+        "instrument": "scanner",
         "note": 88,
         "tweaks": {
           "level": 100,
@@ -125,7 +26,95 @@
         }
       },
       {
-        "instrument": "chip",
+        "instrument": "scanner",
+        "note": 90,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "scanner",
+        "note": 92,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "scanner",
+        "note": 93,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "scanner",
+        "note": 95,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "scanner",
+        "note": 97,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 86,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 88,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
         "note": 89,
         "tweaks": {
           "level": 100,
@@ -136,8 +125,19 @@
         }
       },
       {
-        "instrument": "chip",
+        "instrument": "droid",
         "note": 91,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 93,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -152,12 +152,12 @@
     {
       "start": 0,
       "len": 38,
-      "pad": 1
+      "pad": 0
     },
     {
       "start": 38,
       "len": 115,
-      "pad": 3
+      "pad": 6
     }
   ]
 }

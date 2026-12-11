@@ -15,8 +15,8 @@
     ],
     "pads": [
       {
-        "instrument": "servo",
-        "note": 47,
+        "instrument": "buzz",
+        "note": 39,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -26,8 +26,8 @@
         }
       },
       {
-        "instrument": "servo",
-        "note": 48,
+        "instrument": "buzz",
+        "note": 40,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -37,8 +37,8 @@
         }
       },
       {
-        "instrument": "servo",
-        "note": 53,
+        "instrument": "buzz",
+        "note": 45,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -48,8 +48,8 @@
         }
       },
       {
-        "instrument": "servo",
-        "note": 54,
+        "instrument": "buzz",
+        "note": 46,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -59,7 +59,51 @@
         }
       },
       {
-        "instrument": "servo",
+        "instrument": "buzz",
+        "note": 50,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "buzz",
+        "note": 51,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "buzz",
+        "note": 52,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "buzz",
+        "note": 57,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "buzz",
         "note": 58,
         "tweaks": {
           "level": 100,
@@ -70,8 +114,8 @@
         }
       },
       {
-        "instrument": "servo",
-        "note": 59,
+        "instrument": "buzz",
+        "note": 62,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -81,8 +125,8 @@
         }
       },
       {
-        "instrument": "servo",
-        "note": 60,
+        "instrument": "buzz",
+        "note": 63,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -92,52 +136,8 @@
         }
       },
       {
-        "instrument": "servo",
-        "note": 65,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "servo",
-        "note": 66,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "servo",
-        "note": 70,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "servo",
-        "note": 71,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "servo",
-        "note": 72,
+        "instrument": "buzz",
+        "note": 64,
         "tweaks": {
           "level": 100,
           "brightness": 50,

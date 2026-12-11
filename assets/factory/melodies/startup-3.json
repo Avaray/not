@@ -1,7 +1,7 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Zap online",
+  "description": "Droid online",
   "tempo": 130,
   "volume": 1.0,
   "repeat": {
@@ -15,7 +15,29 @@
     ],
     "pads": [
       {
-        "instrument": "zap",
+        "instrument": "droid",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 74,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
         "note": 76,
         "tweaks": {
           "level": 100,
@@ -26,8 +48,8 @@
         }
       },
       {
-        "instrument": "zap",
-        "note": 78,
+        "instrument": "droid",
+        "note": 77,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -37,8 +59,8 @@
         }
       },
       {
-        "instrument": "zap",
-        "note": 80,
+        "instrument": "droid",
+        "note": 79,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -48,7 +70,7 @@
         }
       },
       {
-        "instrument": "zap",
+        "instrument": "droid",
         "note": 81,
         "tweaks": {
           "level": 100,
@@ -59,7 +81,7 @@
         }
       },
       {
-        "instrument": "zap",
+        "instrument": "droid",
         "note": 83,
         "tweaks": {
           "level": 100,
@@ -70,8 +92,8 @@
         }
       },
       {
-        "instrument": "zap",
-        "note": 85,
+        "instrument": "droid",
+        "note": 84,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -81,8 +103,8 @@
         }
       },
       {
-        "instrument": "zap",
-        "note": 87,
+        "instrument": "droid",
+        "note": 86,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -92,7 +114,7 @@
         }
       },
       {
-        "instrument": "zap",
+        "instrument": "droid",
         "note": 88,
         "tweaks": {
           "level": 100,
@@ -103,8 +125,8 @@
         }
       },
       {
-        "instrument": "zap",
-        "note": 90,
+        "instrument": "droid",
+        "note": 89,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -114,30 +136,8 @@
         }
       },
       {
-        "instrument": "zap",
-        "note": 92,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "zap",
-        "note": 93,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "zap",
-        "note": 95,
+        "instrument": "droid",
+        "note": 91,
         "tweaks": {
           "level": 100,
           "brightness": 50,

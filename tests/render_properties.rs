@@ -70,7 +70,7 @@ fn melody_mixes_events_within_limits() {
 
 #[test]
 fn wav_output_is_valid_stereo() {
-    let pad = Pad { instrument: InstrumentId::Glass, note: 72, tweaks: Tweaks::default() };
+    let pad = Pad { instrument: InstrumentId::Beep, note: 72, tweaks: Tweaks::default() };
     let buf = render_pad(&pad, 0.2, 44_100);
     let bytes = encode_wav_16(&buf, 44_100);
     let mut reader = hound::WavReader::new(std::io::Cursor::new(bytes)).unwrap();

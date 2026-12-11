@@ -1,7 +1,7 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Sharp cluster",
+  "description": "Droid alert",
   "tempo": 150,
   "volume": 1.0,
   "repeat": {
@@ -15,73 +15,7 @@
     ],
     "pads": [
       {
-        "instrument": "zap",
-        "note": 72,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "zap",
-        "note": 73,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "zap",
-        "note": 74,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "zap",
-        "note": 77,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "zap",
-        "note": 79,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "zap",
-        "note": 80,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "zap",
+        "instrument": "droid",
         "note": 84,
         "tweaks": {
           "level": 100,
@@ -92,18 +26,7 @@
         }
       },
       {
-        "instrument": "zap",
-        "note": 85,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "zap",
+        "instrument": "droid",
         "note": 86,
         "tweaks": {
           "level": 100,
@@ -114,7 +37,18 @@
         }
       },
       {
-        "instrument": "zap",
+        "instrument": "droid",
+        "note": 88,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
         "note": 89,
         "tweaks": {
           "level": 100,
@@ -125,7 +59,7 @@
         }
       },
       {
-        "instrument": "zap",
+        "instrument": "droid",
         "note": 91,
         "tweaks": {
           "level": 100,
@@ -136,8 +70,74 @@
         }
       },
       {
-        "instrument": "zap",
-        "note": 92,
+        "instrument": "droid",
+        "note": 93,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 95,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 96,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 98,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 100,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 101,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 103,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -155,19 +155,14 @@
       "pad": 0
     },
     {
-      "start": 24,
-      "len": 24,
-      "pad": 1
-    },
-    {
-      "start": 48,
+      "start": 29,
       "len": 24,
       "pad": 0
     },
     {
-      "start": 72,
+      "start": 58,
       "len": 96,
-      "pad": 1
+      "pad": 2
     }
   ]
 }

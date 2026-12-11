@@ -188,41 +188,41 @@ pub struct Event {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum InstrumentId {
+    Beep,
     Scanner,
-    Glass,
-    Pluck,
+    Droid,
     Servo,
     Chip,
+    Amiga,
     Buzz,
-    Zap,
     Thump,
 }
 
 impl InstrumentId {
-    pub const ALL: [InstrumentId; 8] = [InstrumentId::Scanner, InstrumentId::Glass, InstrumentId::Pluck, InstrumentId::Servo, InstrumentId::Chip, InstrumentId::Buzz, InstrumentId::Zap, InstrumentId::Thump];
+    pub const ALL: [InstrumentId; 8] = [InstrumentId::Beep, InstrumentId::Scanner, InstrumentId::Droid, InstrumentId::Servo, InstrumentId::Chip, InstrumentId::Amiga, InstrumentId::Buzz, InstrumentId::Thump];
 
     pub fn as_str(self) -> &'static str {
         match self {
+            InstrumentId::Beep => "beep",
             InstrumentId::Scanner => "scanner",
-            InstrumentId::Glass => "glass",
-            InstrumentId::Pluck => "pluck",
+            InstrumentId::Droid => "droid",
             InstrumentId::Servo => "servo",
             InstrumentId::Chip => "chip",
+            InstrumentId::Amiga => "amiga",
             InstrumentId::Buzz => "buzz",
-            InstrumentId::Zap => "zap",
             InstrumentId::Thump => "thump",
         }
     }
 
     pub fn note_range(self) -> (u8, u8) {
         match self {
-            InstrumentId::Scanner => (60, 96),
-            InstrumentId::Glass => (48, 96),
-            InstrumentId::Pluck => (36, 84),
-            InstrumentId::Servo => (36, 72),
-            InstrumentId::Chip => (48, 96),
-            InstrumentId::Buzz => (36, 72),
-            InstrumentId::Zap => (48, 108),
+            InstrumentId::Beep => (64, 108),
+            InstrumentId::Scanner => (60, 108),
+            InstrumentId::Droid => (60, 108),
+            InstrumentId::Servo => (36, 84),
+            InstrumentId::Chip => (48, 108),
+            InstrumentId::Amiga => (36, 96),
+            InstrumentId::Buzz => (28, 64),
             InstrumentId::Thump => (24, 60),
         }
     }

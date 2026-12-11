@@ -1,9 +1,9 @@
-# not — short notification sounds for humans and agents
+# not — a sound board for AI agents
 
-`not` plays short synthesized notification sounds from the terminal. A human composes melodies on pads in a colorful TUI; an AI agent (or a shell script) plays them with one command, e.g. `not done`. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth.
+`not` exists so that **AI agents can keep their users informed about progress with short audio cues**. While the agent works in the terminal, it plays a sound when a task finishes, when it needs an answer, or when something fails — the user hears it even when looking at another window. A human composes the melodies on pads in a colorful TUI; the agent plays them with one command, e.g. `not done`. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth.
 
+- **Built for agents:** silence means success, non-zero exit code means error, `--list-json` for discovery.
 - **Zero-config start:** install and immediately use 9 commands — `info`, `question`, `done`, `warning`, `error`, `connected`, `disconnected`, `startup`, `shutdown`.
-- **Agent-friendly CLI:** silence means success, non-zero exit code means error.
 - **Background daemon:** queues overlapping sounds, coalesces duplicates, `--stop` silences everything.
 - **TUI composer:** pads, tracker, live recording, macro-knobs, presets and a factory library. Works in 80×24.
 - **Shareable:** export/import melodies, single sounds and pad presets as JSON.
@@ -24,7 +24,27 @@ sudo apt-get install libasound2-dev pkg-config
 
 ## For AI agents: instructions you can paste
 
-> Run `not <name>` to play a sound; silence means success, non-zero exit code means error. Run `not` with no arguments to list available names. Use `done` when finished, `question` when you need my answer, `error` on failure.
+Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress with sounds:
+
+```markdown
+## Sound notifications (`not`)
+
+You have the `not` sound board. Use it to keep me informed about your progress
+while you work — I may not be watching the terminal.
+
+- Run `not <name>` to play a sound. Silence means success, non-zero exit code
+  means error (for example an unknown name).
+- Run `not` with no arguments (or `not --list-json`) to list available names.
+- Play `startup` when you start a long task, `done` when you finish it,
+  `question` when you are blocked and need my answer, `error` when a step
+  fails, `warning` when something looks suspicious but you continue.
+- Use `info` for neutral progress pings, at most a few per task — do not
+  spam sounds after every single command.
+- Add `--wait` when the sound must finish before you continue (for example
+  right before asking me a question).
+- Run `not --stop` to silence all queued sounds.
+- In fish shell the binary is called `notsound` (`not` is a fish builtin).
+```
 
 Useful flags for scripts: `--wait` (block until the sound finishes), `--stop` (silence the queue), `--repeat N --gap MS`, `--volume 0-1`, `--list-json` (machine-readable list).
 
@@ -91,7 +111,7 @@ Layout: `config.json` (settings + your commands), `melodies/`, `sounds/`, `prese
 
 ## Factory library and sharing
 
-The binary embeds 27 melodies, 22 sounds and 5 pad presets, so the 9 starter commands always work. Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
+The binary embeds 27 melodies, 20 sounds and 5 pad presets in four families — warehouse scanners, R2D2-like droids, Amiga/early computers and low-frequency buzzers — so the 9 starter commands always work. Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
 
 Share single files (they are plain JSON) or bundles:
 
@@ -116,4 +136,4 @@ cargo test
 
 ## License
 
-CC-BY-NC-4.0. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

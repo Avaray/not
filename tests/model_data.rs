@@ -1,7 +1,13 @@
 use not::model::*;
 
 fn demo_kit() -> Kit {
-    let pads = (0..12).map(|i| Pad { instrument: InstrumentId::ALL[i % 8], note: 60, tweaks: Tweaks::default() }).collect();
+    let pads = (0..12)
+        .map(|i| {
+            let instrument = InstrumentId::ALL[i % 8];
+            let (lo, hi) = instrument.note_range();
+            Pad { instrument, note: 60.clamp(lo, hi), tweaks: Tweaks::default() }
+        })
+        .collect();
     Kit { grid: [3, 4], pads }
 }
 
@@ -38,7 +44,7 @@ fn bundle_write_and_parse_round_trip() {
 
 #[test]
 fn sound_and_preset_round_trip() {
-    let sound = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: InstrumentId::Glass, note: 72, tweaks: Tweaks::default() };
+    let sound = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: InstrumentId::Beep, note: 72, tweaks: Tweaks::default() };
     let json = serde_json::to_string(&sound).unwrap();
     assert_eq!(detect_format(json.as_bytes()).unwrap(), FileKind::Sound);
     let (pad, _) = parse_sound_bytes(json.as_bytes()).unwrap();

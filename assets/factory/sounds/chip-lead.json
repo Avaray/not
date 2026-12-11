@@ -2,12 +2,12 @@
   "format": "not-sound",
   "version": 1,
   "instrument": "chip",
-  "note": 88,
+  "note": 76,
   "tweaks": {
     "level": 95,
-    "brightness": 80,
+    "brightness": 65,
     "decay": 60,
-    "detune": 50,
-    "grit": 35
+    "detune": 60,
+    "grit": 40
   }
 }

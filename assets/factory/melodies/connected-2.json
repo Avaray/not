@@ -1,7 +1,7 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Glass join",
+  "description": "Droid hello",
   "tempo": 140,
   "volume": 1.0,
   "repeat": {
@@ -15,29 +15,7 @@
     ],
     "pads": [
       {
-        "instrument": "glass",
-        "note": 72,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "glass",
-        "note": 74,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "glass",
+        "instrument": "droid",
         "note": 76,
         "tweaks": {
           "level": 100,
@@ -48,8 +26,8 @@
         }
       },
       {
-        "instrument": "glass",
-        "note": 77,
+        "instrument": "droid",
+        "note": 78,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -59,8 +37,8 @@
         }
       },
       {
-        "instrument": "glass",
-        "note": 79,
+        "instrument": "droid",
+        "note": 80,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -70,7 +48,7 @@
         }
       },
       {
-        "instrument": "glass",
+        "instrument": "droid",
         "note": 81,
         "tweaks": {
           "level": 100,
@@ -81,7 +59,7 @@
         }
       },
       {
-        "instrument": "glass",
+        "instrument": "droid",
         "note": 83,
         "tweaks": {
           "level": 100,
@@ -92,8 +70,8 @@
         }
       },
       {
-        "instrument": "glass",
-        "note": 84,
+        "instrument": "droid",
+        "note": 85,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -103,8 +81,8 @@
         }
       },
       {
-        "instrument": "glass",
-        "note": 86,
+        "instrument": "droid",
+        "note": 87,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -114,7 +92,7 @@
         }
       },
       {
-        "instrument": "glass",
+        "instrument": "droid",
         "note": 88,
         "tweaks": {
           "level": 100,
@@ -125,8 +103,8 @@
         }
       },
       {
-        "instrument": "glass",
-        "note": 89,
+        "instrument": "droid",
+        "note": 90,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -136,8 +114,30 @@
         }
       },
       {
-        "instrument": "glass",
-        "note": 91,
+        "instrument": "droid",
+        "note": 92,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 93,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "droid",
+        "note": 95,
         "tweaks": {
           "level": 100,
           "brightness": 50,

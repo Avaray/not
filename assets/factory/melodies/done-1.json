@@ -1,8 +1,8 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Task resolved",
-  "tempo": 130,
+  "description": "Scan confirmed",
+  "tempo": 140,
   "volume": 1.0,
   "repeat": {
     "count": 1,
@@ -15,8 +15,8 @@
     ],
     "pads": [
       {
-        "instrument": "pluck",
-        "note": 60,
+        "instrument": "scanner",
+        "note": 84,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -26,8 +26,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 62,
+        "instrument": "scanner",
+        "note": 86,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -37,8 +37,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 64,
+        "instrument": "scanner",
+        "note": 88,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -48,8 +48,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 65,
+        "instrument": "scanner",
+        "note": 89,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -59,8 +59,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 67,
+        "instrument": "scanner",
+        "note": 91,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -70,8 +70,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 69,
+        "instrument": "scanner",
+        "note": 93,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -81,8 +81,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 71,
+        "instrument": "scanner",
+        "note": 95,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -92,8 +92,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 72,
+        "instrument": "scanner",
+        "note": 96,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -103,8 +103,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 74,
+        "instrument": "scanner",
+        "note": 98,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -114,8 +114,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 76,
+        "instrument": "scanner",
+        "note": 100,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -125,8 +125,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 77,
+        "instrument": "scanner",
+        "note": 101,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -136,8 +136,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 79,
+        "instrument": "scanner",
+        "note": 103,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -151,17 +151,17 @@
   "events": [
     {
       "start": 0,
-      "len": 24,
+      "len": 19,
       "pad": 0
     },
     {
-      "start": 24,
-      "len": 24,
+      "start": 19,
+      "len": 19,
       "pad": 2
     },
     {
-      "start": 48,
-      "len": 72,
+      "start": 38,
+      "len": 77,
       "pad": 4
     }
   ]

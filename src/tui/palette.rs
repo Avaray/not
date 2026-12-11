@@ -3,13 +3,13 @@ use ratatui::style::{Color, Modifier, Style};
 
 pub fn instrument_color(id: InstrumentId) -> Color {
     match id {
+        InstrumentId::Beep => Color::Rgb(0x9D, 0xF2, 0xFF),
         InstrumentId::Scanner => Color::Rgb(0x53, 0xE0, 0xFF),
-        InstrumentId::Glass => Color::Rgb(0x9D, 0xF2, 0xFF),
-        InstrumentId::Pluck => Color::Rgb(0x7D, 0xE8, 0x6B),
+        InstrumentId::Droid => Color::Rgb(0xC7, 0x7D, 0xFF),
         InstrumentId::Servo => Color::Rgb(0xFF, 0xB0, 0x2E),
         InstrumentId::Chip => Color::Rgb(0xFF, 0xE1, 0x4D),
+        InstrumentId::Amiga => Color::Rgb(0x7D, 0xE8, 0x6B),
         InstrumentId::Buzz => Color::Rgb(0xFF, 0x5A, 0x5A),
-        InstrumentId::Zap => Color::Rgb(0xC7, 0x7D, 0xFF),
         InstrumentId::Thump => Color::Rgb(0xFF, 0x7A, 0xD9),
     }
 }

@@ -7,73 +7,7 @@
   ],
   "pads": [
     {
-      "instrument": "pluck",
-      "note": 57,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "pluck",
-      "note": 60,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "pluck",
-      "note": 62,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "pluck",
-      "note": 64,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "pluck",
-      "note": 67,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "pluck",
-      "note": 69,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "pluck",
+      "instrument": "droid",
       "note": 72,
       "tweaks": {
         "level": 100,
@@ -84,18 +18,7 @@
       }
     },
     {
-      "instrument": "pluck",
-      "note": 74,
-      "tweaks": {
-        "level": 100,
-        "brightness": 50,
-        "decay": 50,
-        "detune": 50,
-        "grit": 50
-      }
-    },
-    {
-      "instrument": "pluck",
+      "instrument": "droid",
       "note": 76,
       "tweaks": {
         "level": 100,
@@ -106,7 +29,7 @@
       }
     },
     {
-      "instrument": "pluck",
+      "instrument": "droid",
       "note": 79,
       "tweaks": {
         "level": 100,
@@ -117,8 +40,8 @@
       }
     },
     {
-      "instrument": "pluck",
-      "note": 81,
+      "instrument": "droid",
+      "note": 84,
       "tweaks": {
         "level": 100,
         "brightness": 50,
@@ -128,8 +51,85 @@
       }
     },
     {
-      "instrument": "pluck",
-      "note": 84,
+      "instrument": "droid",
+      "note": 88,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "droid",
+      "note": 91,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "servo",
+      "note": 43,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "servo",
+      "note": 48,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "servo",
+      "note": 52,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "servo",
+      "note": 55,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "servo",
+      "note": 60,
+      "tweaks": {
+        "level": 100,
+        "brightness": 50,
+        "decay": 50,
+        "detune": 50,
+        "grit": 50
+      }
+    },
+    {
+      "instrument": "servo",
+      "note": 64,
       "tweaks": {
         "level": 100,
         "brightness": 50,

@@ -267,11 +267,11 @@ fn mood_and_transpose_change_notes() {
     app.handle_key(key(KeyCode::Char('=')));
     assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 61);
     app.handle_key(key(KeyCode::Char('+')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 72);
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 64);
     app.handle_key(key(KeyCode::Char('_')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 60);
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 52);
     app.handle_key(key(KeyCode::Char('-')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 59);
+    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 51);
 }
 
 #[test]

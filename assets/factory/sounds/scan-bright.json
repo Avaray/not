@@ -2,12 +2,12 @@
   "format": "not-sound",
   "version": 1,
   "instrument": "scanner",
-  "note": 84,
+  "note": 96,
   "tweaks": {
-    "level": 100,
-    "brightness": 50,
-    "decay": 50,
+    "level": 95,
+    "brightness": 85,
+    "decay": 45,
     "detune": 50,
-    "grit": 50
+    "grit": 45
   }
 }

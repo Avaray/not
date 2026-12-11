@@ -1,7 +1,7 @@
 {
   "format": "not-melody",
   "version": 1,
-  "description": "Falling link",
+  "description": "Link lost",
   "tempo": 120,
   "volume": 1.0,
   "repeat": {
@@ -15,29 +15,7 @@
     ],
     "pads": [
       {
-        "instrument": "pluck",
-        "note": 60,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "pluck",
-        "note": 62,
-        "tweaks": {
-          "level": 100,
-          "brightness": 50,
-          "decay": 50,
-          "detune": 50,
-          "grit": 50
-        }
-      },
-      {
-        "instrument": "pluck",
+        "instrument": "amiga",
         "note": 64,
         "tweaks": {
           "level": 100,
@@ -48,8 +26,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 65,
+        "instrument": "amiga",
+        "note": 66,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -59,8 +37,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 67,
+        "instrument": "amiga",
+        "note": 68,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -70,7 +48,7 @@
         }
       },
       {
-        "instrument": "pluck",
+        "instrument": "amiga",
         "note": 69,
         "tweaks": {
           "level": 100,
@@ -81,7 +59,7 @@
         }
       },
       {
-        "instrument": "pluck",
+        "instrument": "amiga",
         "note": 71,
         "tweaks": {
           "level": 100,
@@ -92,8 +70,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 72,
+        "instrument": "amiga",
+        "note": 73,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -103,8 +81,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 74,
+        "instrument": "amiga",
+        "note": 75,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -114,7 +92,7 @@
         }
       },
       {
-        "instrument": "pluck",
+        "instrument": "amiga",
         "note": 76,
         "tweaks": {
           "level": 100,
@@ -125,8 +103,8 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 77,
+        "instrument": "amiga",
+        "note": 78,
         "tweaks": {
           "level": 100,
           "brightness": 50,
@@ -136,8 +114,30 @@
         }
       },
       {
-        "instrument": "pluck",
-        "note": 79,
+        "instrument": "amiga",
+        "note": 80,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "amiga",
+        "note": 81,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "amiga",
+        "note": 83,
         "tweaks": {
           "level": 100,
           "brightness": 50,
