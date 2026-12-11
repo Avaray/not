@@ -1,4 +1,4 @@
-# not — a sound board for AI agents
+# 🤖 not - sound notifications for AI agents
 
 Operating systems already have notification sounds, but there is usually just one generic "ding" that says nothing about what kind of event happened. `not` gives every event type its own distinct sound.
 
@@ -45,26 +45,26 @@ Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress w
 ```markdown
 ## Sound notifications (`not`)
 
-You have the `not` sound board. Use it to keep me informed about your progress
-while you work — I may not be watching the terminal.
+`not` plays short notification sounds. I may be away from the screen (another room); sounds tell me what is going on.
 
-- Run `not <name>` to play a sound. Silence means success, non-zero exit code
-  means error (for example an unknown name).
-- Run `not` with no arguments (or `not --list-json`) to list available names.
-- Play `startup` when you start a long task, `done` when you finish it,
-  `question` when you are blocked and need my answer, `error` when a step
-  fails, `warning` when something looks suspicious but you continue.
-- Use `info` for neutral progress pings, at most a few per task — do not
-  spam sounds after every single command.
-- Add `--wait` when the sound must finish before you continue (for example
-  right before asking me a question).
-- Run `not --stop` to silence all queued sounds.
-- In fish shell the binary is called `notsound` (`not` is a fish builtin).
+Rules:
+1. Play a sound with `not <name>`. Silence means success; non-zero exit means error.
+2. List available names with `not` (or `not --list-json` for JSON).
+3. Play `startup` when starting a long task, `done` when finishing it, `question` when blocked on my answer, `error` when a step fails, `warning` when something looks suspicious but you continue.
+4. Use `info` for neutral progress pings, at most a few per task.
+5. Add `--wait` when the sound must finish before you continue (right before asking me a question).
+6. Run `not --stop` to silence all queued sounds.
+7. In fish shell the binary is `notsound` (`not` is a fish builtin).
+
+Never:
+- Play more than one sound per step; never spam after every command.
+- Ignore a non-zero exit: it means an unknown name — list names and retry.
+- Use sounds as the only status report; still write the text summary.
 ```
 
 Useful flags for scripts: `--wait` (block until the sound finishes), `--stop` (silence the queue), `--repeat N --gap MS`, `--volume 0-1`, `--list-json` (machine-readable list).
 
-> **Note:** the factory library is being rebuilt sound-by-sound. The starter commands above (`done`, `question`, …) are the design target and return with batch 2; batch 1 ships the Nothing palette — try `not notify-1` and `not notify-2`.
+> **Note:** the factory library is being rebuilt sound-by-sound. The starter commands above (`done`, `question`, …) are the design target and return with a later batch; until then try `not notify-1` and `not notify-2`.
 
 ## Quick start
 
