@@ -1,0 +1,168 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Task resolved",
+  "tempo": 130,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "pluck",
+        "note": 60,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 62,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 64,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 65,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 67,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 69,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 71,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 74,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 76,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 77,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "pluck",
+        "note": 79,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 24,
+      "pad": 0
+    },
+    {
+      "start": 24,
+      "len": 24,
+      "pad": 2
+    },
+    {
+      "start": 48,
+      "len": 72,
+      "pad": 4
+    }
+  ]
+}

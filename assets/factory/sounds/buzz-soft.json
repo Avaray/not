@@ -1,0 +1,13 @@
+{
+  "format": "not-sound",
+  "version": 1,
+  "instrument": "buzz",
+  "note": 48,
+  "tweaks": {
+    "level": 85,
+    "brightness": 30,
+    "decay": 60,
+    "detune": 50,
+    "grit": 20
+  }
+}

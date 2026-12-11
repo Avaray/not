@@ -1,4 +1,5 @@
 pub mod client;
+pub mod exchange;
 
 use clap::Parser;
 use std::path::PathBuf;
@@ -94,8 +95,7 @@ pub fn run(cli: &Cli) -> i32 {
     }
 
     if cli.export.is_some() || cli.import.is_some() {
-        eprintln!("import and export arrive in stage 5");
-        return 1;
+        return exchange::run(&data_dir, cli);
     }
 
     if cli.tui {

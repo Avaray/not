@@ -1,0 +1,13 @@
+{
+  "format": "not-sound",
+  "version": 1,
+  "instrument": "zap",
+  "note": 76,
+  "tweaks": {
+    "level": 90,
+    "brightness": 60,
+    "decay": 70,
+    "detune": 50,
+    "grit": 40
+  }
+}

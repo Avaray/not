@@ -237,6 +237,14 @@ pub fn load_user_or_factory(data_dir: &Path, factory: &Factory, name: &str) -> R
     }
 }
 
+pub fn ensure_free_command(config: &mut ConfigFile, melody: &str) -> bool {
+    if config.commands.contains_key(melody) {
+        return false;
+    }
+    config.commands.insert(melody.to_string(), Command { melody: melody.to_string(), repeat: None, volume: None });
+    true
+}
+
 pub fn resolve_melody(data_dir: &Path, name: &str, factory: &Factory) -> Result<(MelodyBody, Vec<String>), DataError> {
     match load_melody(data_dir, name) {
         Ok(found) => Ok(found),

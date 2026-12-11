@@ -1,0 +1,173 @@
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Sharp cluster",
+  "tempo": 150,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "zap",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 73,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 74,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 77,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 79,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 80,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 85,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 86,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 89,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 91,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      },
+      {
+        "instrument": "zap",
+        "note": 92,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 24,
+      "pad": 0
+    },
+    {
+      "start": 24,
+      "len": 24,
+      "pad": 1
+    },
+    {
+      "start": 48,
+      "len": 24,
+      "pad": 0
+    },
+    {
+      "start": 72,
+      "len": 96,
+      "pad": 1
+    }
+  ]
+}

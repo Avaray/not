@@ -1,0 +1,13 @@
+{
+  "format": "not-sound",
+  "version": 1,
+  "instrument": "chip",
+  "note": 88,
+  "tweaks": {
+    "level": 95,
+    "brightness": 80,
+    "decay": 60,
+    "detune": 50,
+    "grit": 35
+  }
+}

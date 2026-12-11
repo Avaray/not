@@ -1,0 +1,13 @@
+{
+  "format": "not-sound",
+  "version": 1,
+  "instrument": "thump",
+  "note": 55,
+  "tweaks": {
+    "level": 90,
+    "brightness": 70,
+    "decay": 25,
+    "detune": 50,
+    "grit": 45
+  }
+}

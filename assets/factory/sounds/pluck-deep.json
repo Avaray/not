@@ -1,0 +1,13 @@
+{
+  "format": "not-sound",
+  "version": 1,
+  "instrument": "pluck",
+  "note": 43,
+  "tweaks": {
+    "level": 95,
+    "brightness": 40,
+    "decay": 75,
+    "detune": 50,
+    "grit": 25
+  }
+}

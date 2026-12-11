@@ -1,0 +1,13 @@
+{
+  "format": "not-sound",
+  "version": 1,
+  "instrument": "glass",
+  "note": 96,
+  "tweaks": {
+    "level": 90,
+    "brightness": 70,
+    "decay": 70,
+    "detune": 80,
+    "grit": 30
+  }
+}

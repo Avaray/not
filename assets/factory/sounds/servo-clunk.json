@@ -1,0 +1,13 @@
+{
+  "format": "not-sound",
+  "version": 1,
+  "instrument": "servo",
+  "note": 43,
+  "tweaks": {
+    "level": 100,
+    "brightness": 45,
+    "decay": 30,
+    "detune": 50,
+    "grit": 60
+  }
+}

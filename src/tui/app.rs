@@ -427,7 +427,7 @@ impl App {
                     let name = self.unique_melody_name(&stem);
                     match save_melody(&self.data_dir, &name, &body) {
                         Ok(()) => {
-                            self.ensure_free_command(&name);
+                            self.add_free_command(&name);
                             self.status(format!("imported melody '{name}'"));
                         }
                         Err(error) => self.status(format!("cannot save: {error}")),
@@ -461,7 +461,7 @@ impl App {
                     for entry in entries {
                         let name = self.unique_melody_name(&entry.name);
                         if save_melody(&self.data_dir, &name, &entry.body).is_ok() {
-                            self.ensure_free_command(&name);
+                            self.add_free_command(&name);
                             count += 1;
                         }
                     }
@@ -491,9 +491,8 @@ impl App {
         self.unique_name(MELODIES_DIR, base)
     }
 
-    fn ensure_free_command(&mut self, melody: &str) {
-        if !self.config.commands.contains_key(melody) {
-            self.config.commands.insert(melody.to_string(), Command { melody: melody.to_string(), repeat: None, volume: None });
+    fn add_free_command(&mut self, melody: &str) {
+        if ensure_free_command(&mut self.config, melody) {
             self.save_config();
         }
     }
@@ -596,7 +595,7 @@ impl App {
         }
         match save_melody(&self.data_dir, name, &body) {
             Ok(()) => {
-                self.ensure_free_command(name);
+                self.add_free_command(name);
                 self.status(format!("melody '{name}' created"));
             }
             Err(error) => self.status(format!("cannot save: {error}")),

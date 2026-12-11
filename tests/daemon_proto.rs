@@ -53,11 +53,24 @@ fn unknown_name_fails_with_code_1() {
 #[test]
 fn command_without_melody_fails_with_code_1() {
     let dir = workdir("missing");
-    seed_melody(&dir);
-    let output = cmd(&dir).arg("info").output().unwrap();
+    let seed = cmd(&dir).output().unwrap();
+    assert!(seed.status.success());
+    let config_path = dir.join("config.json");
+    let text = std::fs::read_to_string(&config_path).unwrap();
+    let mut config: serde_json::Value = serde_json::from_str(&text).unwrap();
+    config["commands"]["ghost"] = serde_json::json!({"melody": "nope"});
+    std::fs::write(&config_path, serde_json::to_string_pretty(&config).unwrap()).unwrap();
+    let output = cmd(&dir).arg("ghost").output().unwrap();
     assert_eq!(output.status.code(), Some(1));
     let text = String::from_utf8(output.stderr).unwrap();
     assert!(text.contains("points to missing melody"), "got: {text}");
+}
+
+#[test]
+fn seeded_factory_command_plays() {
+    let dir = workdir("seedplay");
+    let output = cmd(&dir).args(["info", "--wait"]).output().unwrap();
+    assert!(output.status.success(), "stderr: {}", String::from_utf8_lossy(&output.stderr));
 }
 
 #[test]

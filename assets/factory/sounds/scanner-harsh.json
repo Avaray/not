@@ -1,0 +1,13 @@
+{
+  "format": "not-sound",
+  "version": 1,
+  "instrument": "scanner",
+  "note": 88,
+  "tweaks": {
+    "level": 100,
+    "brightness": 90,
+    "decay": 40,
+    "detune": 50,
+    "grit": 80
+  }
+}
