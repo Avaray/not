@@ -3,6 +3,7 @@ authors = ["Dawid Wasowski <contact@dav.one>"]
 categories = ["command-line-utilities", "multimedia"]
 description = "Sound notifications for AI agents: short notification sounds for progress updates, with CLI playback, a sound daemon, and a TUI composer."
 edition = "2024"
+homepage = "https://dav.one/not/"
 keywords = ["cli", "tui", "audio", "notification", "synth"]
 license = "MIT"
 name = "not"
