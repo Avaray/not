@@ -68,8 +68,6 @@ Never:
 
 Useful flags for scripts: `--wait` (block until the sound finishes), `--stop` (silence the queue), `--repeat N --gap MS`, `--volume 0-1`, `--list-json` (machine-readable list).
 
-> **Note:** the factory library is being rebuilt sound-by-sound; the 6 starter commands above work out of the box, and their default sounds are still being refined.
-
 ## Quick start
 
 ```sh
@@ -96,6 +94,7 @@ Options:
       --wait                Wait until the entry has fully played
       --stop                Clear the queue and silence the current sound
       --tui                 Run the terminal interface
+      --experimental-ui     Experimental DAW-style Create view (needs a 100x28 terminal)
       --render <NAME>       Render a melody to WAV without playing it
   -o, --output <FILE>       Output file for --render and --export
       --export [<NAME>...]  Export melodies to an exchange file (no names: all user melodies)
@@ -106,7 +105,7 @@ Options:
       --list-json           List commands as JSON and exit
 ```
 
-Names resolve in order: your command → your melody → factory melody. Exit code is 0 on success, 1 on unknown name, unreadable data or daemon failure.
+Names resolve in order: your command → your melody → factory melody. Exit code is 0 on success, 1 on unknown name or bad usage, 2 when audio is unavailable, 3 on corrupt `config.json`.
 
 ## The TUI
 
@@ -116,11 +115,13 @@ not --tui
 
 Three views, switched with `1`/`2`/`3`, plus popups for settings (`F2`) and help (`?`):
 
-1. **Manager** — your commands and melodies: preview, rename, duplicate, delete; factory sounds to copy (`Use as…`).
+1. **Manager** — your commands and melodies: preview, remap, rename, duplicate, delete, export/import.
 2. **Create** — a 6-track × 16-step sequencer with piano-key entry (`a`–`l`), ties, mutes, per-track octave and grid resolution (`g`); `Enter` opens the track voice editor (24 instruments, 7 macro-knobs, load/save sounds). Off-grid legacy melodies open in the tracker below instead, with transport (tempo, volume, repeat) on top.
 3. **Library** — the read-only factory library: preview and copy melodies and sounds into your library.
 
-Press `?` for the key cheat-sheet. The layout adapts to small terminals (compact mode below ~100×30, minimum usable 80×24).
+Press `?` for the key cheat-sheet. The layout adapts to small terminals (compact mode below 100 columns, minimum usable 80×24).
+
+`not --tui --experimental-ui` switches Create to a DAW-style studio skin over the same engine: a clickable transport bar, a clip grid with mouse painting, and Piano / Voice / Song / Tracker panels. Terminals below 100×28 fall back to the classic view.
 
 ## Data location
 
