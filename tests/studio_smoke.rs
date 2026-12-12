@@ -341,6 +341,88 @@ fn song_click_adjusts_tempo() {
 }
 
 #[test]
+fn name_click_opens_rename_dialog() {
+    let mut app = test_app("name-click");
+    open_step_a(&mut app);
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, false);
+    let open = app.create.open.clone().unwrap();
+    let bar = transport_bar(&app, &open, layout.transport);
+    let name_x = bar
+        .items
+        .iter()
+        .find_map(|item| match item {
+            BarItem::Label { x0, text, .. } if text.starts_with("step-a") => Some(*x0),
+            _ => None,
+        })
+        .unwrap();
+    assert!(matches!(transport_hit(&bar, name_x + 1, bar.y), Some(TransportAction::Rename)));
+    handle_mouse(&mut app, click(name_x + 1, bar.y));
+    assert!(app.create.popup.is_some());
+}
+
+#[test]
+fn undo_redo_buttons_work() {
+    let mut app = test_app("undo-buttons");
+    open_step_a(&mut app);
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, false);
+    let open = app.create.open.clone().unwrap();
+    let bar = transport_bar(&app, &open, layout.transport);
+    let find = |action| {
+        bar.items.iter().find_map(|item| match item {
+            BarItem::Button { x0, action: a, .. } if *a == action => Some(*x0),
+            _ => None,
+        })
+    };
+    let undo_x = find(TransportAction::Undo).unwrap();
+    handle_mouse(&mut app, click(undo_x + 1, bar.y));
+    assert!(app.status_msg.as_ref().is_some_and(|(m, _)| m.contains("nothing to undo")));
+    app.create.step_track = 0;
+    app.create.step_pos = 10;
+    handle_key(&mut app, key(KeyCode::Char('d')));
+    assert!(matches!(steps::steps_pattern(&app).unwrap().tracks[0].steps[10], Step::Note(_)));
+    // The save button appears once dirty, so recompute positions.
+    let open = app.create.open.clone().unwrap();
+    let bar = transport_bar(&app, &open, layout.transport);
+    let find = |action| {
+        bar.items.iter().find_map(|item| match item {
+            BarItem::Button { x0, action: a, .. } if *a == action => Some(*x0),
+            _ => None,
+        })
+    };
+    let (undo_x, redo_x) = (find(TransportAction::Undo).unwrap(), find(TransportAction::Redo).unwrap());
+    handle_mouse(&mut app, click(undo_x + 1, bar.y));
+    assert_eq!(steps::steps_pattern(&app).unwrap().tracks[0].steps[10], Step::Empty);
+    handle_mouse(&mut app, click(redo_x + 1, bar.y));
+    assert!(matches!(steps::steps_pattern(&app).unwrap().tracks[0].steps[10], Step::Note(_)));
+}
+
+#[test]
+fn clear_key_empties_and_undo_restores() {
+    let mut app = test_app("clear-key");
+    open_step_a(&mut app);
+    assert!(!app.create.open.clone().unwrap().body.events.is_empty());
+    handle_key(&mut app, key(KeyCode::Char('c')));
+    assert!(app.create.open.clone().unwrap().body.events.is_empty());
+    assert!(app.create.open.clone().unwrap().dirty);
+    handle_key(&mut app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL));
+    assert!(!app.create.open.clone().unwrap().body.events.is_empty());
+}
+
+#[test]
+fn duplicate_onto_existing_name_is_blocked() {
+    let mut app = test_app("dup-block");
+    open_step_a(&mut app);
+    app.duplicate_open("copycat");
+    assert_eq!(app.create.open.clone().unwrap().name, "copycat");
+    app.duplicate_open("copycat");
+    assert!(app.status_msg.as_ref().is_some_and(|(m, _)| m.contains("already exists")));
+    app.duplicate_melody("step-a", "copycat");
+    assert!(app.status_msg.as_ref().is_some_and(|(m, _)| m.contains("already exists")));
+}
+
+#[test]
 fn studio_renders_big_and_falls_back_small() {
     let mut app = test_app("studio-render");
     open_step_a(&mut app);

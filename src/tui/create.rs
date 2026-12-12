@@ -169,6 +169,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         KeyCode::Char('s') if key.modifiers.contains(KeyModifiers::CONTROL) => save_open(app),
         KeyCode::Char('z') if key.modifiers.contains(KeyModifiers::CONTROL) => undo(app),
         KeyCode::Char('y') if key.modifiers.contains(KeyModifiers::CONTROL) => redo(app),
+        KeyCode::Char('c') => clear_melody(app),
         KeyCode::Char('n') => {
             app.create.popup = Some(Popup::Text(TextInput::new("Rename melody", "")));
             app.create.popup_action = Some(CreatePopupAction::Rename);
@@ -391,6 +392,8 @@ fn undo(app: &mut App) {
         open.body = previous;
         open.dirty = true;
         app.audio.clear_cache();
+    } else {
+        app.status("nothing to undo");
     }
 }
 
@@ -400,7 +403,23 @@ fn redo(app: &mut App) {
         open.body = next;
         open.dirty = true;
         app.audio.clear_cache();
+    } else {
+        app.status("nothing to redo");
     }
+}
+
+pub(crate) fn clear_melody(app: &mut App) {
+    let Some(open) = app.create.open.as_mut() else { return };
+    if open.body.events.is_empty() {
+        app.status("melody is already empty");
+        return;
+    }
+    let dropped = open.body.events.len();
+    app.create.undo.push(open.body.clone());
+    open.body.events.clear();
+    open.dirty = true;
+    app.audio.clear_cache();
+    app.status(format!("cleared {dropped} notes (^Z to undo)"));
 }
 
 fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {

@@ -150,15 +150,18 @@ pub fn grid_hit(geom: &GridGeom, col: u16, row: u16) -> Option<GridHit> {
 pub enum TransportAction {
     PlayStop,
     Loop,
+    Rename,
     Tempo(i32),
     Grid,
     Vol(i32),
     Save,
+    Undo,
+    Redo,
 }
 
 pub enum BarItem {
     Button { x0: u16, x1: u16, action: TransportAction, label: String },
-    Label { x0: u16, text: String },
+    Label { x0: u16, x1: u16, text: String },
 }
 
 pub struct TransportBar {
@@ -180,7 +183,7 @@ pub fn transport_bar(app: &App, open: &OpenMelody, area: Rect) -> TransportBar {
     let label = |x: &mut u16, items: &mut Vec<BarItem>, text: String| {
         let x0 = *x;
         *x += Line::from(text.as_str()).width() as u16 + 1;
-        items.push(BarItem::Label { x0, text });
+        items.push(BarItem::Label { x0, x1: *x - 1, text });
     };
     let state = match (app.audio.position(), app.audio.preview_duration()) {
         (Some(pos), Some(total)) => format!("▶ {:.1}/{:.1}s", pos.as_secs_f32(), total.as_secs_f32()),
@@ -200,12 +203,21 @@ pub fn transport_bar(app: &App, open: &OpenMelody, area: Rect) -> TransportBar {
     if open.dirty {
         button(&mut x, &mut items, "save".to_string(), TransportAction::Save);
     }
+    button(&mut x, &mut items, "undo".to_string(), TransportAction::Undo);
+    button(&mut x, &mut items, "redo".to_string(), TransportAction::Redo);
     TransportBar { y, items }
 }
 
 pub fn transport_hit(bar: &TransportBar, col: u16, row: u16) -> Option<TransportAction> {
     if row != bar.y {
         return None;
+    }
+    // The melody-name label (the first label) opens the rename dialog.
+    if let Some(BarItem::Label { x0, x1, .. }) = bar.items.iter().find(|item| matches!(item, BarItem::Label { .. }))
+        && col >= *x0
+        && col < *x1
+    {
+        return Some(TransportAction::Rename);
     }
     bar.items.iter().find_map(|item| match item {
         BarItem::Button { x0, x1, action, .. } if col >= *x0 && col < *x1 => Some(*action),
@@ -406,6 +418,10 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
 
 fn render_transport(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
     let bar = transport_bar(app, open, area);
+    let name_x0 = bar.items.iter().find_map(|item| match item {
+        BarItem::Label { x0, .. } => Some(*x0),
+        _ => None,
+    });
     let mut spans = vec![Span::raw(" ")];
     for item in &bar.items {
         match item {
@@ -418,8 +434,10 @@ fn render_transport(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect)
                 };
                 spans.push(Span::styled(format!("{label} "), style));
             }
-            BarItem::Label { text, .. } => {
-                spans.push(Span::styled(format!("{text} "), Style::default().add_modifier(Modifier::BOLD)));
+            BarItem::Label { x0, text, .. } => {
+                // The melody name is clickable (rename); other labels are not.
+                let style = if Some(*x0) == name_x0 { Style::default().add_modifier(Modifier::BOLD | Modifier::UNDERLINED) } else { Style::default().add_modifier(Modifier::BOLD) };
+                spans.push(Span::styled(format!("{text} "), style));
             }
         }
     }
@@ -696,7 +714,7 @@ fn render_song(app: &App, open: &OpenMelody, lines: &mut Vec<Line<'static>>, con
     }
     lines.push(Line::from(spans));
     lines.push(Line::from(format!("  description: {}", open.body.description)));
-    lines.push(Line::from(Span::styled("  D edit description · Ctrl+S save · loop and play live in the Transport bar", palette::dim())));
+    lines.push(Line::from(Span::styled("  D edit description · Ctrl+S save · c clear all notes · loop and play live in the Transport bar", palette::dim())));
 }
 
 // --- Keyboard ---
@@ -818,6 +836,9 @@ fn transport_click(app: &mut App, action: TransportAction) {
             send_key(app, CreateFocus::Transport, if dir < 0 { KeyCode::Char('-') } else { KeyCode::Char('=') });
         }
         TransportAction::Save => crate::tui::create::handle_key(app, KeyEvent::new(KeyCode::Char('s'), KeyModifiers::CONTROL)),
+        TransportAction::Undo => crate::tui::create::handle_key(app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL)),
+        TransportAction::Redo => crate::tui::create::handle_key(app, KeyEvent::new(KeyCode::Char('y'), KeyModifiers::CONTROL)),
+        TransportAction::Rename => send_key(app, CreateFocus::Steps, KeyCode::Char('n')),
     }
 }
 

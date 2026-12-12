@@ -372,6 +372,10 @@ impl App {
             self.status("invalid name (a-z 0-9 _ -, max 32)");
             return;
         }
+        if self.data_dir.join(MELODIES_DIR).join(format!("{name}.json")).exists() {
+            self.status(format!("melody '{name}' already exists"));
+            return;
+        }
         let Some(open) = self.create.open.as_ref() else { return };
         let body = open.body.clone();
         if save_melody(&self.data_dir, name, &body).is_err() {
@@ -384,6 +388,10 @@ impl App {
     }
 
     pub fn duplicate_melody(&mut self, from: &str, to: &str) {
+        if self.data_dir.join(MELODIES_DIR).join(format!("{to}.json")).exists() {
+            self.status(format!("melody '{to}' already exists"));
+            return;
+        }
         match self.load_melody_body(from) {
             Some(body) => match save_melody(&self.data_dir, to, &body) {
                 Ok(()) => self.status(format!("duplicated as '{to}'")),
