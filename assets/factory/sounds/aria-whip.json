@@ -1,0 +1,48 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "snare",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "tone_mix": 0.0,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 60,
+      "noise_kind": "lfsr_long",
+      "attack_ms": 40,
+      "decay_ms": 60,
+      "sustain_level": 0.0,
+      "release_ms": 40,
+      "cutoff_hz": 15000.0,
+      "hp_cutoff_hz": 1546.6,
+      "mono": true
+    },
+    "sub": {
+      "params": {
+        "tone_mix": 0.0,
+        "noise_mix": 1.0,
+        "noise_decay_ms": 30,
+        "noise_kind": "lfsr_long",
+        "attack_ms": 1,
+        "decay_ms": 30,
+        "sustain_level": 0.0,
+        "release_ms": 30,
+        "cutoff_hz": 15000.0,
+        "hp_cutoff_hz": 2490.6,
+        "mono": true
+      },
+      "offset_ms": 90.0,
+      "level": 1.0
+    }
+  },
+  "notes": "Whip: noise HP 2k E 40/60/0/40 + 90ms later noise HP 4k E 1/30/0/30"
+}

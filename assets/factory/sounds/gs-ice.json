@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "bell",
+  "note": 88,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 3.5,
+      "fm_index": 6.37,
+      "attack_ms": 1,
+      "decay_ms": 500,
+      "sustain_level": 0.0,
+      "release_ms": 500,
+      "cutoff_hz": 15000.0,
+      "hp_cutoff_hz": 873.8,
+      "verb_mix": 0.3,
+      "mono": true
+    }
+  },
+  "notes": "Ice hit: sin FM r3.5 i4 HP 1k rev .3 E 1/500/0/500"
+}

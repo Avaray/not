@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "karplus": true,
+      "karplus_damping": 0.981,
+      "attack_ms": 2,
+      "decay_ms": 700,
+      "sustain_level": 1.0,
+      "release_ms": 700,
+      "cutoff_hz": 15000.0,
+      "hp_cutoff_hz": 287.7,
+      "gain": 0.8,
+      "mono": true
+    }
+  },
+  "notes": "Harpsichord: KS 700 HP 300; damping/release guessed"
+}

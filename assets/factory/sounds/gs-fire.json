@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "snare",
+  "note": 48,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "tone_mix": 0.0,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 450,
+      "noise_kind": "lfsr_long",
+      "attack_ms": 10,
+      "decay_ms": 450,
+      "sustain_level": 0.0,
+      "release_ms": 450,
+      "cutoff_hz": 399.9,
+      "cutoff_env_st": 39.86,
+      "cutoff_env_ms": 350,
+      "drive": 0.5,
+      "mono": true
+    }
+  },
+  "notes": "Fire hit: noise LP 4k>400 (350) drive .5 E 10/450/0/450"
+}

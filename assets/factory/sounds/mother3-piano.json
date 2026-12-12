@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "dub",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 1,
+      "fm_index": 2.86,
+      "detune_cents": 8,
+      "attack_ms": 2,
+      "decay_ms": 700,
+      "sustain_level": 0.0,
+      "release_ms": 100,
+      "cutoff_hz": 15000.0,
+      "chorus_mix": 0.3,
+      "mono": true
+    }
+  },
+  "notes": "Saloon piano: sin FM r1 i1.8 st cho E 2/700/0/100; detune/chorus guessed"
+}

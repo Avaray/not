@@ -1,0 +1,28 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "fmbass",
+  "note": 38,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "attack_ms": 2,
+      "decay_ms": 150,
+      "sustain_level": 0.7,
+      "release_ms": 30,
+      "cutoff_hz": 799.1,
+      "drive": 0.3,
+      "mono": true
+    }
+  },
+  "notes": "Rock bass: saw LP 800 drive .3 E 2/150/0.7/30"
+}

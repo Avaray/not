@@ -1,0 +1,32 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "kick",
+  "note": 24,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "noise_mix": 0.5,
+      "noise_decay_ms": 900,
+      "noise_kind": "lfsr_long",
+      "pitch_drop_st": 12,
+      "pitch_drop_ms": 150,
+      "attack_ms": 5,
+      "decay_ms": 900,
+      "sustain_level": 0.0,
+      "release_ms": 900,
+      "cutoff_hz": 349.9,
+      "mono": true
+    }
+  },
+  "notes": "Earth hit: sin C1+noise drop 12/150 LP 350 E 5/900/0/900; noise amount/decay guessed"
+}

@@ -1,0 +1,35 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "blip",
+  "note": 74,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "noise_mix": 0.03,
+      "noise_decay_ms": 50,
+      "noise_sustain": 1.0,
+      "glide_ms": 70,
+      "glide_from_st": -2,
+      "vibrato_rate_hz": 6,
+      "vibrato_cents": 30,
+      "vibrato_delay_ms": 150,
+      "attack_ms": 30,
+      "decay_ms": 50,
+      "sustain_level": 0.9,
+      "release_ms": 100,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Whistle: sin+noise .03 glide 70 vib 6/0.3/150 E 30/50/0.9/100; breath/glide from guessed"
+}

@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 74,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "square",
+      "pwm_rate_hz": 8,
+      "pwm_depth": 0.35,
+      "vibrato_rate_hz": 5.5,
+      "vibrato_cents": 20,
+      "vibrato_delay_ms": 300,
+      "attack_ms": 10,
+      "decay_ms": 200,
+      "sustain_level": 0.7,
+      "release_ms": 120,
+      "cutoff_hz": 15000.0,
+      "verb_mix": 0.25,
+      "mono": true
+    }
+  },
+  "notes": "PWM lead: sq PWM sweep vib 5.5/0.2/300 rev .25 E 10/200/0.7/120; PWM rate/depth guessed"
+}

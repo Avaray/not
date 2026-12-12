@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 57,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "karplus": true,
+      "karplus_damping": 0.935,
+      "attack_ms": 2,
+      "decay_ms": 250,
+      "sustain_level": 1.0,
+      "release_ms": 250,
+      "cutoff_hz": 15000.0,
+      "drive": 0.5,
+      "gain": 0.8,
+      "mono": true
+    }
+  },
+  "notes": "Combo 2: KS 250 drive .5, A3; damping/release guessed"
+}

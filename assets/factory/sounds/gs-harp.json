@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "karplus": true,
+      "karplus_damping": 0.988,
+      "attack_ms": 2,
+      "decay_ms": 1200,
+      "sustain_level": 1.0,
+      "release_ms": 1200,
+      "cutoff_hz": 15000.0,
+      "verb_mix": 0.3,
+      "gain": 0.8,
+      "mono": true
+    }
+  },
+  "notes": "Quest harp: KS 1200 rev .3; damping/release guessed"
+}

@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "static",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "tone_mix": 0.0,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 350,
+      "noise_kind": "lfsr_long",
+      "attack_ms": 200,
+      "decay_ms": 350,
+      "sustain_level": 0.0,
+      "release_ms": 250,
+      "cutoff_hz": 599.6,
+      "cutoff_env_st": 27.86,
+      "cutoff_env_ms": 400,
+      "resonance": 0.33,
+      "mono": true
+    }
+  },
+  "notes": "Wind hit: noise LP 3k>600 (400) Q3 E 200/350/0/250"
+}

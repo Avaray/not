@@ -1,0 +1,28 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "brass",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "detune_cents": 8,
+      "attack_ms": 5,
+      "decay_ms": 350,
+      "sustain_level": 0.0,
+      "release_ms": 200,
+      "cutoff_hz": 3895.9,
+      "mono": true
+    }
+  },
+  "notes": "Combo finish: saw st LP 4k E 5/350/0/200; detune guessed"
+}
