@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 69,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "square",
+      "pitch_drop_st": 24,
+      "pitch_drop_ms": 70,
+      "attack_ms": 1,
+      "decay_ms": 90,
+      "sustain_level": 0.0,
+      "release_ms": 90,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Arm cannon: sq50 drop 24/70 E 1/90/0/90, A4"
+}

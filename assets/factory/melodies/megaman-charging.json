@@ -1,0 +1,200 @@
+{
+  "format": "not-melody",
+  "version": 2,
+  "description": "Charging, C5 1500ms rise",
+  "tempo": 120,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "square",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.125,
+            "pwm_rate_hz": 8,
+            "pwm_depth": 0.35,
+            "pitch_drop_st": -24,
+            "pitch_drop_ms": 1500,
+            "tremolo_rate_hz": 20,
+            "tremolo_depth": 0.6,
+            "attack_ms": 1,
+            "decay_ms": 1500,
+            "sustain_level": 1.0,
+            "release_ms": 50,
+            "cutoff_hz": 15000.0,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 288,
+      "pad": 0
+    }
+  ]
+}

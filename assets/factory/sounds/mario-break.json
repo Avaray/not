@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "snare",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "tone_mix": 0.0,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 180,
+      "noise_kind": "lfsr_long",
+      "attack_ms": 1,
+      "decay_ms": 180,
+      "sustain_level": 0.0,
+      "release_ms": 180,
+      "cutoff_hz": 499.8,
+      "cutoff_env_st": 31.02,
+      "cutoff_env_ms": 150,
+      "crush_bits": 4,
+      "mono": true
+    }
+  },
+  "notes": "Block break: noise LP 3k>500 (150) E 1/180/0/180 crush 4"
+}

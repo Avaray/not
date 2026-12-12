@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "triangle",
+  "note": 40,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "tri",
+      "pitch_drop_st": 7,
+      "pitch_drop_ms": 60,
+      "attack_ms": 1,
+      "decay_ms": 80,
+      "sustain_level": 0.0,
+      "release_ms": 80,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Ceiling bump: tri drop 7/60 E 1/80/0/80, E2"
+}

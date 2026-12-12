@@ -1,0 +1,28 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "triangle",
+  "note": 38,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "tri",
+      "attack_ms": 1,
+      "decay_ms": 1,
+      "sustain_level": 1.0,
+      "release_ms": 5,
+      "cutoff_hz": 15000.0,
+      "crush_bits": 4,
+      "mono": true
+    }
+  },
+  "notes": "Triangle bass: tri E 1/1/1/5 crush 4"
+}

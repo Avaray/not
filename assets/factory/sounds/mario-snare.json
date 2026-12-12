@@ -1,0 +1,32 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "snare",
+  "note": 48,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "tone_mix": 0.0,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 110,
+      "noise_kind": "lfsr_long",
+      "attack_ms": 1,
+      "decay_ms": 110,
+      "sustain_level": 0.0,
+      "release_ms": 110,
+      "cutoff_hz": 7247.6,
+      "hp_cutoff_hz": 466.6,
+      "crush_bits": 4,
+      "mono": true
+    }
+  },
+  "notes": "Chip snare: noise HP 500 LP 8k E 1/110/0/110 crush 4"
+}

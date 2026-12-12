@@ -1,0 +1,417 @@
+{
+  "format": "not-melody",
+  "version": 2,
+  "description": "T1 driving lead at 120ms + 180ms echo",
+  "tempo": 125,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "square",
+        "note": 74,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 77,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 79,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 81,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 79,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 74,
+        "tweaks": {
+          "level": 24,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 77,
+        "tweaks": {
+          "level": 24,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 79,
+        "tweaks": {
+          "level": 24,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 84,
+        "tweaks": {
+          "level": 24,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 81,
+        "tweaks": {
+          "level": 24,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 79,
+        "tweaks": {
+          "level": 24,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.25,
+            "attack_ms": 1,
+            "decay_ms": 150,
+            "sustain_level": 0.7,
+            "release_ms": 20,
+            "cutoff_hz": 15000.0,
+            "vibrato_rate_hz": 7,
+            "vibrato_cents": 25,
+            "vibrato_delay_ms": 180,
+            "mono": true
+          }
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 24,
+      "pad": 0
+    },
+    {
+      "start": 24,
+      "len": 24,
+      "pad": 1
+    },
+    {
+      "start": 36,
+      "len": 24,
+      "pad": 6
+    },
+    {
+      "start": 48,
+      "len": 24,
+      "pad": 2
+    },
+    {
+      "start": 60,
+      "len": 24,
+      "pad": 7
+    },
+    {
+      "start": 72,
+      "len": 24,
+      "pad": 3
+    },
+    {
+      "start": 84,
+      "len": 24,
+      "pad": 8
+    },
+    {
+      "start": 96,
+      "len": 24,
+      "pad": 4
+    },
+    {
+      "start": 108,
+      "len": 24,
+      "pad": 9
+    },
+    {
+      "start": 120,
+      "len": 72,
+      "pad": 5
+    },
+    {
+      "start": 132,
+      "len": 24,
+      "pad": 10
+    },
+    {
+      "start": 156,
+      "len": 72,
+      "pad": 11
+    }
+  ]
+}

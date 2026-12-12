@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 69,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "square",
+      "pulse_width": 0.25,
+      "pitch_drop_st": -12,
+      "pitch_drop_ms": 150,
+      "attack_ms": 1,
+      "decay_ms": 200,
+      "sustain_level": 0.0,
+      "release_ms": 200,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Jump: sq25 rise 12/150 E 1/200/0/200, A4"
+}

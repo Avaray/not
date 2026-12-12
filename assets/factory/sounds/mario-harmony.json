@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "square",
+      "pulse_width": 0.25,
+      "attack_ms": 1,
+      "decay_ms": 80,
+      "sustain_level": 0.4,
+      "release_ms": 20,
+      "cutoff_hz": 15000.0,
+      "gain": 0.42,
+      "mono": true
+    }
+  },
+  "notes": "Harmony: sq25, level 0.6 of lead"
+}

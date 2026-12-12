@@ -1,0 +1,305 @@
+{
+  "format": "not-melody",
+  "version": 2,
+  "description": "T3 arpeggio, 33ms notes (tracker timing)",
+  "tempo": 170,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "square",
+        "note": 62,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.125,
+            "attack_ms": 1,
+            "decay_ms": 30,
+            "sustain_level": 0.6,
+            "release_ms": 5,
+            "cutoff_hz": 15000.0,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 65,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.125,
+            "attack_ms": 1,
+            "decay_ms": 30,
+            "sustain_level": 0.6,
+            "release_ms": 5,
+            "cutoff_hz": 15000.0,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 69,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.125,
+            "attack_ms": 1,
+            "decay_ms": 30,
+            "sustain_level": 0.6,
+            "release_ms": 5,
+            "cutoff_hz": 15000.0,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "square",
+        "note": 72,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "square",
+            "pulse_width": 0.125,
+            "attack_ms": 1,
+            "decay_ms": 30,
+            "sustain_level": 0.6,
+            "release_ms": 5,
+            "cutoff_hz": 15000.0,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 9,
+      "pad": 0
+    },
+    {
+      "start": 9,
+      "len": 9,
+      "pad": 1
+    },
+    {
+      "start": 18,
+      "len": 9,
+      "pad": 2
+    },
+    {
+      "start": 27,
+      "len": 9,
+      "pad": 3
+    },
+    {
+      "start": 36,
+      "len": 9,
+      "pad": 0
+    },
+    {
+      "start": 45,
+      "len": 9,
+      "pad": 1
+    },
+    {
+      "start": 54,
+      "len": 9,
+      "pad": 2
+    },
+    {
+      "start": 63,
+      "len": 9,
+      "pad": 3
+    },
+    {
+      "start": 72,
+      "len": 9,
+      "pad": 0
+    },
+    {
+      "start": 81,
+      "len": 9,
+      "pad": 1
+    },
+    {
+      "start": 90,
+      "len": 9,
+      "pad": 2
+    },
+    {
+      "start": 99,
+      "len": 9,
+      "pad": 3
+    },
+    {
+      "start": 108,
+      "len": 9,
+      "pad": 0
+    },
+    {
+      "start": 117,
+      "len": 9,
+      "pad": 1
+    },
+    {
+      "start": 126,
+      "len": 9,
+      "pad": 2
+    },
+    {
+      "start": 135,
+      "len": 9,
+      "pad": 3
+    }
+  ]
+}

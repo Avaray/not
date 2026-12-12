@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 72,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "square",
+      "pulse_width": 0.125,
+      "noise_mix": 0.5,
+      "noise_decay_ms": 70,
+      "noise_kind": "lfsr_short",
+      "pitch_drop_st": 12,
+      "pitch_drop_ms": 30,
+      "attack_ms": 1,
+      "decay_ms": 70,
+      "sustain_level": 0.0,
+      "release_ms": 70,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Metal hit: sq12 + noise .5 drop 12/30 E 1/70/0/70; noise decay guessed = tone D"
+}
