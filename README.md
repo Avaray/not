@@ -53,22 +53,17 @@ Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress w
 ```markdown
 ## Sound notifications (`not`)
 
-`not` is a command you can use to notify me with sound signals about individual stages of your work. I may be away from the screen (another room); sounds tell me what is going on.
+`not` is a command you can use to notify me with sound signals about individual stages of your work. I may be away; sounds tell me what is going on.
 
 To play a notification, pass the right sound name to the tool, e.g. `not done` when you finish a task. Silence means success.
 
 Rules:
-1. Play `start` when starting a long task, `done` when finishing it.
-2. Play `step` when finishing one stage of a longer task, at most a few per task.
-3. Play `question` when asking me something (add `--wait` so the sound finishes before you continue).
-4. Play `error` when you hit a real problem, `warning` when something looks suspicious but you continue.
-5. Run `not --stop` to silence all queued sounds.
-6. In fish shell run `command not <name>` instead of `not <name>` (`not` is a fish builtin).
-
-Never:
-- Play more than one sound per step; never spam after every command.
-- Ignore a non-zero exit: it means that sound does not exist — run `not` (or `not --list-json` for JSON) to list available sounds, then retry.
-- Use sounds as the only status report; still write the text summary.
+- Play `start` when starting a long task, `done` when finishing it.
+- Play `step` when finishing one stage of a longer task, at most a few per task.
+- Play `question` when asking me something.
+- Play `error` when you hit a real problem, `warning` when something looks suspicious but you continue.
+- Never ignore a non-zero exit: it means that sound does not exist. Run `not` (or `not --list-json`) to list available sounds, then retry.
+- Never use sounds as the only status report; still write the text summary.
 ```
 
 Useful flags for scripts: `--wait` (block until the sound finishes), `--stop` (silence the queue), `--repeat N --gap MS`, `--volume 0-1`, `--list-json` (machine-readable list).
