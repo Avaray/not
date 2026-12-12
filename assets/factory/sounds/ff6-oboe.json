@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "pulse",
+  "note": 74,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "square",
+      "pulse_width": 0.15,
+      "attack_ms": 40,
+      "decay_ms": 100,
+      "sustain_level": 0.8,
+      "release_ms": 150,
+      "cutoff_hz": 2955.3,
+      "resonance": 0.2,
+      "hp_cutoff_hz": 378.3,
+      "vibrato_rate_hz": 5.5,
+      "vibrato_cents": 20,
+      "vibrato_delay_ms": 300,
+      "mono": true
+    }
+  },
+  "notes": "Oboe: sq PW 15% LP 3k Q2 HP 400 E 40/100/0.8/150 vib 5.5/0.2/300"
+}

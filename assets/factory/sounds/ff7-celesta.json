@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "bell",
+  "note": 81,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 4,
+      "fm_index": 0.95,
+      "attack_ms": 1,
+      "decay_ms": 1500,
+      "sustain_level": 0.0,
+      "release_ms": 1500,
+      "cutoff_hz": 15000.0,
+      "verb_mix": 0.45,
+      "mono": true
+    }
+  },
+  "notes": "Celesta: sin FM r4 i0.6 E 1/1500/0/1500 rev .45"
+}

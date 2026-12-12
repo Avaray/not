@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "tick",
+  "note": 96,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "square",
+      "pulse_width": 0.125,
+      "noise_mix": 0.5,
+      "noise_decay_ms": 15,
+      "attack_ms": 1,
+      "decay_ms": 15,
+      "sustain_level": 0.0,
+      "release_ms": 15,
+      "cutoff_hz": 15000.0,
+      "hp_cutoff_hz": 2490.6,
+      "mono": true
+    }
+  },
+  "notes": "Clock tick: sq12+noise HP 4k E 1/15/0/15; noise amount guessed 0.5"
+}

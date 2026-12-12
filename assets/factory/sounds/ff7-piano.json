@@ -1,0 +1,46 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "brass",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 1,
+      "fm_index": 2.86,
+      "attack_ms": 2,
+      "decay_ms": 2000,
+      "sustain_level": 0.0,
+      "release_ms": 300,
+      "cutoff_hz": 15000.0,
+      "verb_mix": 0.3,
+      "mono": true
+    },
+    "sub": {
+      "params": {
+        "karplus": true,
+        "karplus_damping": 0.99,
+        "attack_ms": 2,
+        "decay_ms": 1500,
+        "sustain_level": 1.0,
+        "release_ms": 1500,
+        "cutoff_hz": 8622.8,
+        "verb_mix": 0.3,
+        "gain": 0.8,
+        "mono": true
+      },
+      "offset_ms": 0.0,
+      "level": 0.4
+    }
+  },
+  "notes": "Piano: FM r1 i1.8 E 2/2000/0/300 + KS 1500 layer 0.4 rev .3; KS damping guessed"
+}

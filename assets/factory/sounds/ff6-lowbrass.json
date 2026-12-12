@@ -1,0 +1,28 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "fmbass",
+  "note": 38,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "attack_ms": 60,
+      "decay_ms": 200,
+      "sustain_level": 0.8,
+      "release_ms": 200,
+      "cutoff_hz": 898.8,
+      "drive": 0.2,
+      "mono": true
+    }
+  },
+  "notes": "Low brass: saw LP 900 drive .2 E 60/200/0.8/200"
+}

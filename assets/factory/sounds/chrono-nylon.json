@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "karplus": true,
+      "karplus_damping": 0.985,
+      "attack_ms": 2,
+      "decay_ms": 900,
+      "sustain_level": 1.0,
+      "release_ms": 900,
+      "cutoff_hz": 3429.6,
+      "gain": 0.8,
+      "mono": true
+    }
+  },
+  "notes": "Nylon guitar: KS 900 LP 3.5k; damping/release guessed"
+}

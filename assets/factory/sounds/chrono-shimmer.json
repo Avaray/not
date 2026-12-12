@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "shimmer",
+  "note": 74,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 5,
+      "fm_index": 2.39,
+      "tremolo_rate_hz": 11,
+      "tremolo_depth": 0.5,
+      "attack_ms": 300,
+      "decay_ms": 1000,
+      "sustain_level": 0.0,
+      "release_ms": 500,
+      "cutoff_hz": 15000.0,
+      "delay_ms": 90,
+      "delay_mix": 0.25,
+      "mono": true
+    }
+  },
+  "notes": "Time shimmer: sin FM r5 i1.5 trem 11 dly 90 E 300/1000/0/500; trem depth/delay mix guessed"
+}

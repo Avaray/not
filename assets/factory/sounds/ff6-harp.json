@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "karplus": true,
+      "karplus_damping": 0.992,
+      "attack_ms": 2,
+      "decay_ms": 1800,
+      "sustain_level": 1.0,
+      "release_ms": 1800,
+      "cutoff_hz": 4800.8,
+      "verb_mix": 0.3,
+      "gain": 0.8,
+      "mono": true
+    }
+  },
+  "notes": "Harp: KS 1800 LP 5k rev .3; damping/release guessed"
+}

@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "brass",
+  "note": 74,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 1,
+      "fm_index": 4.46,
+      "pitch_drop_st": -0.5,
+      "pitch_drop_ms": 30,
+      "attack_ms": 20,
+      "decay_ms": 120,
+      "sustain_level": 0.8,
+      "release_ms": 80,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "March trumpet: sin FM r1 i2.8 rise 0.5/30 E 20/120/0.8/80"
+}

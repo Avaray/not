@@ -1,0 +1,32 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "brass",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "osc_b": "saw",
+      "osc_mix": 0.5,
+      "detune_cents": 8,
+      "attack_ms": 350,
+      "decay_ms": 500,
+      "sustain_level": 0.8,
+      "release_ms": 1200,
+      "cutoff_hz": 2955.3,
+      "hp_cutoff_hz": 146.9,
+      "chorus_mix": 0.3,
+      "verb_mix": 0.3
+    }
+  },
+  "notes": "Strings: saw+saw st cho LP 3k HP 150 E 350/500/0.8/1200 rev .3; detune/chorus guessed"
+}

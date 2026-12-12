@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 1.41,
+      "fm_index": 12.73,
+      "attack_ms": 1,
+      "decay_ms": 200,
+      "sustain_level": 0.0,
+      "release_ms": 200,
+      "cutoff_hz": 15000.0,
+      "crush_bits": 8,
+      "mono": true
+    }
+  },
+  "notes": "Metal clank: sin FM r1.41 i8 E 1/200/0/200 crush 8"
+}
