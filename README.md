@@ -18,7 +18,7 @@ Technically, `not` is a [command-line tool](https://en.wikipedia.org/wiki/Comman
 - **TUI composer:** step sequencer, tracker, track voice editor with macro-knobs and a factory library. Works in 80×24.
 - **Shareable:** export/import melodies and single sounds as JSON.
 
-## Install
+## 📦 Install
 
 Download a ready binary from [GitHub Releases](https://github.com/Avaray/not/releases) (`not-linux-amd64`, `not-macos-arm64`, `not-macos-amd64`, `not-windows-amd64.exe`, `not-windows-arm64.exe`), `chmod +x` on Linux/macOS, run — or install from source:
 
@@ -34,7 +34,7 @@ sudo apt-get install libasound2-dev pkg-config
 
 > **fish shell:** `not` is a fish builtin (it negates exit statuses), so a bare `not done` never reaches this tool. In fish, run `command not done` — or add `abbr --add not command not` to your `config.fish` to keep typing `not`.
 
-## Supported platforms
+## 🌍 Supported platforms
 
 Release binaries are single portable files: download, `chmod +x` (Linux/macOS), run. No extra assets needed — the factory sounds are embedded in the binary.
 
@@ -46,12 +46,12 @@ Release binaries are single portable files: download, `chmod +x` (Linux/macOS), 
 
 Data lives in `~/.config/not` (Linux), `%APPDATA%\not` (Windows) or `~/Library/Application Support/not` (macOS); override with `--data-dir` or `NOT_DATA_DIR`.
 
-## For AI agents: instructions you can paste
+## 🤖 For AI agents: instructions you can paste
 
 Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress with sounds:
 
 ```markdown
-## Sound notifications (`not`)
+## 🔔 Sound notifications (`not`)
 
 `not` is a command you can use to notify me with sound signals about individual stages of your work. I may be away; sounds tell me what is going on.
 
@@ -68,7 +68,7 @@ Rules:
 
 Useful flags for scripts: `--wait` (block until the sound finishes), `--stop` (silence the queue), `--repeat N --gap MS`, `--volume 0-1`, `--list-json` (machine-readable list).
 
-## Quick start
+## 🚀 Quick start
 
 ```sh
 not done            # play a starter command through the daemon
@@ -79,7 +79,7 @@ not --stop          # silence everything
 
 The first run creates `config.json`, seeding a command for every starter melody the factory ships, so everything works before you configure anything. Factory melodies are always playable by name (e.g. `not done-a`).
 
-## CLI reference
+## ⌨️ CLI reference
 
 ```text
 Usage: not [OPTIONS] [NAME]...
@@ -106,7 +106,7 @@ Options:
 
 Names resolve in order: your command → your melody → factory melody. Exit code is 0 on success, 1 on unknown name or bad usage, 2 when audio is unavailable, 3 on corrupt `config.json`.
 
-## The TUI
+## 🖥️ The TUI
 
 ```sh
 not --tui
@@ -120,7 +120,7 @@ Three views, switched with `1`/`2`/`3`, plus popups for settings (`F2`) and help
 
 Press `?` for the key cheat-sheet. The layout adapts to small terminals (compact mode below 100 columns, minimum usable 80×24). Terminals below 100×28 show the classic Create view with classic keys instead of the studio.
 
-## Data location
+## 📁 Data location
 
 All data lives in one directory:
 
@@ -129,7 +129,7 @@ All data lives in one directory:
 
 Layout: `config.json` (settings + your commands), `melodies/`, `sounds/`. File name (without extension) is the object name. Run `not --config-path` to see the resolved paths.
 
-## Factory library and sharing
+## 📚 Factory library and sharing
 
 The binary embeds a factory library of 31 reviewed melodies in 6 agent categories (`done` a–c, `error` a–d, `question` a–g, `start` a–e, `step` a–d, `warning` a–h); each category's `-a` melody is the seeded default for that starter command. 14 factory sounds cover the classic instruments for composing your own. Your files shadow factory entries of the same name; nothing is ever modified in place — TUI copies factory objects into your library first ("copy semantics").
 
@@ -141,12 +141,12 @@ not --import greetings.json                   # import (melody, sound or bundle)
 not --render done -o done.wav                 # render any melody to WAV
 ```
 
-## Audio notes (Linux)
+## 🔊 Audio notes (Linux)
 
 - With PipeWire or PulseAudio, the TUI and the daemon can play at the same time.
 - With bare ALSA (`hw:` device), only one process can open the device: if the daemon holds it, TUI playback fails with a device-busy error. Prefer PipeWire/PulseAudio, or stop the daemon while composing.
 
-## Building from source
+## 🔧 Building from source
 
 ```sh
 cargo build --release          # full build with TUI (default)
@@ -154,6 +154,6 @@ cargo build --release --no-default-features   # headless: daemon + CLI only
 cargo test
 ```
 
-## License
+## 📄 License
 
 This project is licensed under the [MIT](LICENSE) License.
