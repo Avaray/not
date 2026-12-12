@@ -315,7 +315,7 @@ jobs:
   publish-crate:
     name: Publish to crates.io
     runs-on: ubuntu-latest
-    needs: [check-version, build-linux, build-macos, build-windows]
+    needs: [check-version, build-linux, build-macos, build-windows, create-release]
     if: needs.check-version.outputs.is_new_version == 'true' && !failure() && !cancelled() && (github.event_name != 'workflow_dispatch' || github.event.inputs.full_publish == 'true')
     steps:
       - name: Checkout repository
