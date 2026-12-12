@@ -51,7 +51,7 @@ Data lives in `~/.config/not` (Linux), `%APPDATA%\not` (Windows) or `~/Library/A
 Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress with sounds:
 
 ```markdown
-## 🔔 Sound notifications (`not`)
+## Sound notifications (`not`)
 
 `not` is a command you can use to notify me with sound signals about individual stages of your work. I may be away; sounds tell me what is going on.
 
@@ -153,6 +153,10 @@ cargo build --release          # full build with TUI (default)
 cargo build --release --no-default-features   # headless: daemon + CLI only
 cargo test
 ```
+
+## 🧑‍💻 Developer notes
+
+- The sound and melody library is under active development: names and contents will keep changing between releases.
 
 ## 📄 License
 
