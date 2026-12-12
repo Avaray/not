@@ -42,19 +42,41 @@ never over ~10 s). Tempo 60-200. Max 128 events.
 }
 ```
 
-Rules: `grid` is always `[3, 4]` with exactly 12 voice slots. Each voice
-needs `instrument`, `note` (MIDI number, 60 = C4, inside the instrument
-range) and `tweaks`. Events point at voices by index. Events of the same
-voice must not overlap. Unused slots still need valid filler entries.
+Rules: `grid` is always `[3, 4]` with exactly 12 voice slots (other
+sizes are clamped and padded/truncated with a warning, so just use
+12). Each voice needs `instrument`, `note` (MIDI number, 60 = C4,
+inside the instrument range) and `tweaks`. Events point at voices by
+index. Events of the same voice must not overlap. Unused slots still
+need valid filler entries.
 Note: the JSON fields are still named `pads`/`pad` for format stability —
 in the app these are called voices, and the text below says voices.
 
-Step grid: the TUI composes on a 6-track x 16-step grid. A melody opens
-there (instead of the legacy tracker) when every event starts and ends on
-the 1/16 grid (multiples of 24 ticks), the music fits in 16 steps
-(384 ticks), uses at most 6 different voices and 12 different
-(voice, note) pairs, and no voice plays two notes at once. The example
-above meets all of this.
+Step grid: the TUI composes on a 6-track x 16-step grid at 1/8, 1/16
+or 1/32 (picked automatically, 1/16 first). A melody opens there
+(instead of the legacy tracker) when every event starts and ends on
+the 1/32 grid (multiples of 12 ticks), the music fits in 16 steps,
+uses at most 6 different voices and 12 different (voice, note) pairs,
+and no voice plays two notes at once. The example above meets all of
+this.
+
+Optional layout fields (omit them unless you need them):
+
+```json
+{
+  "tracks_shown": 4,
+  "track_meta": [
+    {"label": "lead"}, {"color": 7}, {}, {}, {}, {}
+  ]
+}
+```
+
+`tracks_shown` (1-6) fixes how many grid rows the melody opens with;
+omit it (or 0) to auto-fit the used tracks — factory files do this.
+`track_meta` holds 6 positional slots with an optional `label` (track
+name, max 16 chars) and an optional `color` (studio palette index);
+empty slots are `{}` and the whole field is omitted when empty. Both
+are display-only: slots follow track positions, so heavy edits that
+reorder voices can shift names with their slots.
 
 ## Instruments
 

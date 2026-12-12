@@ -18,18 +18,6 @@ Date: 2026-12-11 · Context: `directories` may return no config dir on odd syste
 
 Date: 2026-12-11 · Context: the spec says user data is clamped with a warning and never panics. Decision: values that parse but exceed limits are clamped with a warning; values that fail JSON parsing (wrong type, huge integers) make that file corrupt — config exits 3, library files are skipped with a warning. Consequences: simple structs, no raw/validated type split; imports stay strict either way.
 
-### DEC-006 — TUI key conflicts
-
-Date: 2026-12-11 · Context: pad keys (qwer/asdf/zxcv) collide with app shortcuts (q quit, e edit, d duplicate, s save-sound, v multi-select, Space play). Decision: letters play pads only in Pads focus; Enter edits the selected pad; q quits everywhere except Pads focus (where it plays pad 8); Q quits everywhere; Space plays/stops everywhere; v toggles multi-select in Tracker focus; F2 opens Settings. Consequences: spec shortcuts adjusted; Help documents the real bindings.
-
-### DEC-007 — TUI audio shortcuts for stage 3
-
-Date: 2026-12-11 · Context: pad preview must feel instant and playback needs a position cursor. Decision: pad buffers render on first hit and cache (background prerender deferred to stage 4); playback position comes from a wall clock started at play time, not from the mixer. Consequences: first pad hit may take ~100 ms; UI cursor may drift a few ms from real audio; both fine for stage 3.
-
-### DEC-008 — Recording without key-release events
-
-Date: 2026-12-11 · Context: most Linux terminals never report key release, so hold-for-length recording cannot rely on it. Decision: a press starts a note; release ends it when the terminal reports it, otherwise a second press of the same pad (re-trigger) or R stop ends it. Consequences: recording works everywhere; single undo step per take; count-in only with metronome on.
-
 ### DEC-005 — Config repaired on disk
 
 Date: 2026-12-11 · Context: the spec says user config "is repaired with a warning". Decision: `config.json` is rewritten (atomically) when repairs were needed; library files are repaired in memory only and normalized on next save. Consequences: config self-heals; user melody files are never rewritten behind their back.
@@ -40,7 +28,7 @@ Date: 2026-12-11 · Context: more timbres were needed (pan, highpass, osc-B shif
 
 ### DEC-010 — Step sequencer replaces pads
 
-Date: 2026-12-11 · Context: pad playing never felt right for composing (gated one-shots, no visual arrangement). Decision: 4 mono tracks x 16 steps as the primary editor; the grid decompiles kit+events at 1/16–1/32 and compiles back, so the tracker stays the editor for off-grid legacy (0/31 factory melodies fit the grid, all stay intact). Piano-key entry with gated audition and auto-advance; Shift only auditions. Consequences: visual composing with zero migration; same-voice tracks merge on re-decompile, so the cursor follows the note and the voice editor blocks clashes.
+Date: 2026-12-11 · Context: pad playing never felt right for composing (gated one-shots, no visual arrangement). Decision: 6 mono tracks x 16 steps as the primary editor (4 at first, raised to 6 in DEC-015); the grid decompiles kit+events at 1/16–1/32 and compiles back, so the tracker stays the editor for off-grid legacy (no factory melody fit at first; all 31 were later quantized onto the grid). Piano-key entry with gated audition and auto-advance; Shift only auditions. Consequences: visual composing with zero migration; same-voice tracks merge on re-decompile, so the cursor follows the note and the voice editor blocks clashes.
 
 ### DEC-011 — Presets, REC, keymap and mouse removed
 
@@ -52,11 +40,11 @@ Date: 2026-12-12 · Context: the dotted Steps grid looks poor and the always-vis
 
 ### DEC-013 — Positional per-track display metadata
 
-Date: 2026-12-12 · Context: tracks needed custom names and accent colors. Decision: `MelodyBody.track_meta` (4 slots, serde-defaulted, omitted when empty) stores label + palette index per track position — same positional semantics as step mutes/octaves, so heavy edits that reorder voices can shift labels with their slots. Consequences: old files load unchanged; empty tracks keep their names; voice edits never drop labels.
+Date: 2026-12-12 · Context: tracks needed custom names and accent colors. Decision: `MelodyBody.track_meta` (6 slots, serde-defaulted, omitted when empty) stores label + palette index per track position — same positional semantics as step mutes/octaves, so heavy edits that reorder voices can shift labels with their slots. Consequences: old files load unchanged; empty tracks keep their names; voice edits never drop labels.
 
 ### DEC-014 — Visible track count with pending empty-track voices
 
-Date: 2026-12-12 · Context: 4 rows always shown even for single-voice melodies, and writing a same-voice note onto another default-voice track stranded the grid on the off-grid screen (overlaps decompile to None). Decision: session-level `tracks_visible` auto-fits to used tracks on open, grows on write, shrinks only via explicit Remove (never the last or a non-empty track); `apply_pattern` refuses same-voice overlaps with guidance, and voices picked for empty tracks park in session `pending_voice` until the first note (the kit has no pads to hold them). Consequences: melodies open at their natural size; the off-grid screen is unreachable by normal grid edits; pending voices are session-only, like mutes.
+Date: 2026-12-12 · Context: all rows always shown even for single-voice melodies, and writing a same-voice note onto another default-voice track stranded the grid on the off-grid screen (overlaps decompile to None). Decision: `tracks_visible` auto-fits to used tracks on open, grows on write, shrinks only via explicit Remove (never the last track; a track with notes asks for confirmation and is undoable); `apply_pattern` refuses same-voice overlaps with guidance, and voices picked for empty tracks park in session `pending_voice` until the first note (the kit has no pads to hold them). Consequences: melodies open at their natural size; the off-grid screen is unreachable by normal grid edits; pending voices are session-only, like mutes.
 
 ### DEC-015 — Six tracks with a persisted visible count
 

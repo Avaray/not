@@ -1,7 +1,7 @@
 # AGENTS.md — not
 
 CLI + TUI tool for short notification sounds (Rust, edition 2024).
-Spec: `specyfikacja.md` (Polish) — **the spec wins**. Work follows its stages (§13) in order.
+Spec: `docs/SPECIFICATION.md` — **the spec wins**.
 
 ## Language
 - Chat with the owner in Polish.

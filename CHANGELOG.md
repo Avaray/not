@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-12
+
 ### Added
 - First public release: CLI + daemon + TUI for short notification sounds.
 - 8-instrument synth engine with 5 macro-knobs (`level`, `brightness`, `decay`, `detune`, `grit`).
