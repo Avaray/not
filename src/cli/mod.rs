@@ -28,9 +28,6 @@ pub struct Cli {
     /// Run the terminal interface.
     #[arg(long)]
     pub tui: bool,
-    /// Experimental DAW-style Create view (needs a 100x28 terminal).
-    #[arg(long)]
-    pub experimental_ui: bool,
     /// Render a melody to WAV without playing it.
     #[arg(long, value_name = "NAME")]
     pub render: Option<String>,
@@ -103,7 +100,7 @@ pub fn run(cli: &Cli) -> i32 {
 
     if cli.tui {
         #[cfg(feature = "tui")]
-        return crate::tui::run(&data_dir, cli.experimental_ui);
+        return crate::tui::run(&data_dir);
         #[cfg(not(feature = "tui"))]
         {
             eprintln!("this build has no TUI (reinstall with default features)");

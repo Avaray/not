@@ -62,8 +62,7 @@ melody.
 | `--repeat N`, `--gap MS`, `--volume 0..1` | Per-call overrides (chain: melody ← command ← flag). |
 | `--wait` | Waits until the entry has fully played (with repeats). |
 | `--stop` | Clears the queue and silences the current sound (~20 ms fade-out). |
-| `--tui` | Runs the TUI in the foreground in the current terminal (blocks until exit). |
-| `--experimental-ui` | DAW-style Create view inside the TUI (needs a 100×28 terminal). |
+| `--tui` | Runs the TUI in the foreground in the current terminal (blocks until exit). Create uses the studio view on terminals 100×28 and larger, the classic view below that. |
 | `--render NAME -o file.wav` | Renders a melody to WAV without playing. |
 | `--export [NAME...] -o file.json` | Exports melodies to a bundle (no names: all user melodies). |
 | `--import file.json [--overwrite]` | Imports a file (melody, sound or bundle, by its `format` field). Name collisions get `_2`, `_3` suffixes unless `--overwrite`. Importing melodies adds same-named commands when the name is free. |
@@ -402,8 +401,7 @@ all read-only. Melody: `u` "Use as…" copies to the user library and adds a
 free command. Sound: `u` copies to user sounds, Enter/Space plays a
 preview.
 
-**Experimental studio view (`--experimental-ui`):** an alternative Create
-skin over the same logic and keys: a transport bar (clickable
+**Studio view (the default Create skin):** a transport bar (clickable
 play/stop-with-time, loop toggle, melody name with rename, tempo −/+,
 grid switch, volume −/+, save-when-dirty, undo/redo buttons), a DAW clip
 grid (step-number header, track rows with names and mute flags, note
@@ -411,8 +409,8 @@ blocks with note names, connected ties, playhead, a clickable `[+] add
 track` row under the last track) and a bottom drawer with Piano / Voice /
 Song / Tracker tabs. Mouse: click paints a note, drag draws/erases, track
 headers mute or open the track menu, transport and panels are clickable.
-Keyboard stays complete. Terminals below 100×28 fall back to the classic
-view with classic keys.
+Keyboard stays complete and reuses the classic bindings. Terminals below
+100×28 fall back to the classic view with classic keys.
 
 **Colors (the "wow" factor):** each of the 24 instruments has its own
 color; truecolor with a 16-color ANSI fallback, `NO_COLOR` respected, the

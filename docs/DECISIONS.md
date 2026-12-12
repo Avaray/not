@@ -36,7 +36,11 @@ Date: 2026-12-11 · Context: kit presets, live recording, configurable keymap, m
 
 ### DEC-012 — Experimental DAW-style Create view
 
-Date: 2026-12-12 · Context: the dotted Steps grid looks poor and the always-visible tracker wastes space. Decision: an experimental Create view behind `--experimental-ui` (transport bar, DAW clip grid, bottom drawer with Piano/Voice/Song/Tracker tabs, mouse support); it reuses all classic key handling and music logic, only redraws and adds mouse. Terminals below 100x28 fall back to the classic view with classic keys. Consequences: one music core, two skins; mouse is an add-on, keyboard stays complete; the experiment can be dropped or promoted without touching the model.
+Date: 2026-12-12 · Context: the dotted Steps grid looks poor and the always-visible tracker wastes space. Decision: an experimental Create view behind `--experimental-ui` (transport bar, DAW clip grid, bottom drawer with Piano/Voice/Song/Tracker tabs, mouse support); it reuses all classic key handling and music logic, only redraws and adds mouse. Terminals below 100x28 fall back to the classic view with classic keys. Consequences: one music core, two skins; mouse is an add-on, keyboard stays complete; the experiment can be dropped or promoted without touching the model. (Promoted to the default in DEC-016.)
+
+### DEC-016 — Studio promoted to the default Create view
+
+Date: 2026-12-12 · Context: the studio experiment proved itself and the flag split the UI in two. Decision: drop `--experimental-ui`; Create renders the studio view whenever the pane fits 100x25 (i.e. a 100x28 terminal), the classic view below that, with keys, hints and help following the same rule; mouse capture is always on. Consequences: one official Create UI plus a small-terminal fallback; no CLI flag to discover.
 
 ### DEC-013 — Positional per-track display metadata
 

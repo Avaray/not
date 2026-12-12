@@ -26,7 +26,7 @@ pub fn inner_pad(area: Rect) -> Rect {
     Rect { x: area.x + 2, y: area.y + 1, width: area.width.saturating_sub(4), height: area.height.saturating_sub(2) }
 }
 
-pub fn run(data_dir: &Path, experimental_ui: bool) -> i32 {
+pub fn run(data_dir: &Path) -> i32 {
     use crate::model::DataError;
     let mut app = match App::new(data_dir) {
         Ok(app) => app,
@@ -43,10 +43,7 @@ pub fn run(data_dir: &Path, experimental_ui: bool) -> i32 {
             return code;
         }
     };
-    app.experimental_ui = experimental_ui;
-    if experimental_ui {
-        let _ = crossterm::execute!(std::io::stdout(), EnableMouseCapture);
-    }
+    let _ = crossterm::execute!(std::io::stdout(), EnableMouseCapture);
     let mut terminal = ratatui::init();
     loop {
         app.tick();
@@ -68,9 +65,7 @@ pub fn run(data_dir: &Path, experimental_ui: bool) -> i32 {
             Err(_) => break,
         }
     }
-    if experimental_ui {
-        let _ = crossterm::execute!(std::io::stdout(), DisableMouseCapture);
-    }
+    let _ = crossterm::execute!(std::io::stdout(), DisableMouseCapture);
     ratatui::restore();
     0
 }

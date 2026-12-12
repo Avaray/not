@@ -70,7 +70,11 @@ fn render_all_views_at_all_sizes() {
         app.handle_key(key(KeyCode::Char('2')));
         let text = draw(&app, width, height);
         assert!(text.contains("demo"), "open melody missing at {width}x{height}");
-        assert!(text.contains("Tracker"), "tracker missing at {width}x{height}");
+        if width >= 100 && height >= 28 {
+            assert!(text.contains("Transport"), "studio missing at {width}x{height}");
+        } else {
+            assert!(text.contains("Tracker"), "tracker missing at {width}x{height}");
+        }
         app.handle_key(key(KeyCode::Char('3')));
         let text = draw(&app, width, height);
         assert!(text.contains("Library"), "library missing at {width}x{height}");

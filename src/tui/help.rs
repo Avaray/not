@@ -7,9 +7,9 @@ use crate::tui::app::View;
 use crate::tui::palette;
 use crate::tui::popup::centered;
 
-pub fn help_lines(view: View, experimental_ui: bool) -> Vec<(&'static str, &'static str)> {
+pub fn help_lines(view: View, studio: bool) -> Vec<(&'static str, &'static str)> {
     let mut lines = vec![("1 / 2 / 3", "Manager / Create / Library"), ("?", "this help"), ("q (Q in Create)", "quit")];
-    let studio = experimental_ui && view == View::Create;
+    let studio = studio && view == View::Create;
     match view {
         View::Manager => lines.extend([("Tab", "Commands / Melodies"), ("↑↓ / /", "move / filter"), ("Enter", "edit melody"), ("Space / p", "preview"), ("m / o", "remap melody / overrides"), ("a / d / Del", "add / duplicate / delete"), ("e / r / i", "export JSON / WAV / import")]),
         View::Create => lines.extend([
@@ -44,8 +44,8 @@ pub fn help_lines(view: View, experimental_ui: bool) -> Vec<(&'static str, &'sta
     lines
 }
 
-pub fn render(frame: &mut Frame, area: Rect, view: View, experimental_ui: bool) {
-    let lines = help_lines(view, experimental_ui);
+pub fn render(frame: &mut Frame, area: Rect, view: View, studio: bool) {
+    let lines = help_lines(view, studio);
     let height = (lines.len() + 4) as u16;
     let popup = centered(area, 68, height);
     frame.render_widget(Clear, popup);

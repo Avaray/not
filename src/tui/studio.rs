@@ -1,4 +1,4 @@
-//! Experimental DAW-style Create view, behind `--experimental-ui`.
+//! DAW-style Create view (the default on terminals 100x28 and larger).
 //!
 //! Same music model and key bindings as the classic view: this module only
 //! redraws Create as transport bar + clip grid + bottom drawer, and adds
@@ -20,7 +20,9 @@ use crate::tui::tracker;
 use crate::tui::voice::{self, ms_per_tick, note_name};
 
 pub const STUDIO_MIN_W: u16 = 100;
-pub const STUDIO_MIN_H: u16 = 28;
+/// Minimum height of the Create pane (full terminal minus the footer bar),
+/// so a 100x28 terminal just qualifies for the studio view.
+pub const STUDIO_MIN_H: u16 = 25;
 const TRANSPORT_H: u16 = 3;
 const DRAWER_H: u16 = 11;
 const HEADER_W: u16 = 17;

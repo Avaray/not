@@ -23,14 +23,12 @@ fn test_app(test: &str) -> App {
 fn open_step_a(app: &mut App) {
     let body = app.factory.melodies.get("step-a").unwrap().clone();
     app.view = View::Create;
-    app.experimental_ui = true;
     app.open_melody("step-a".to_string(), body);
     app.term_area.set(Rect { x: 0, y: 0, width: 110, height: 33 });
 }
 
 fn open_new(app: &mut App, name: &str) {
     app.view = View::Create;
-    app.experimental_ui = true;
     app.new_melody(name);
     app.term_area.set(Rect { x: 0, y: 0, width: 110, height: 33 });
 }
@@ -53,9 +51,10 @@ fn click(col: u16, row: u16) -> MouseEvent {
 
 #[test]
 fn studio_needs_room() {
-    assert!(studio_active(Rect { x: 0, y: 0, width: 100, height: 28 }));
-    assert!(!studio_active(Rect { x: 0, y: 0, width: 99, height: 28 }));
-    assert!(!studio_active(Rect { x: 0, y: 0, width: 100, height: 27 }));
+    // Sizes are the Create pane (full terminal minus the footer bar).
+    assert!(studio_active(Rect { x: 0, y: 0, width: 100, height: 25 }));
+    assert!(!studio_active(Rect { x: 0, y: 0, width: 99, height: 25 }));
+    assert!(!studio_active(Rect { x: 0, y: 0, width: 100, height: 24 }));
 }
 
 #[test]
@@ -188,7 +187,6 @@ fn esc_closes_drawer_then_leaves_to_manager() {
 fn classic_esc_leaves_to_manager() {
     let mut app = test_app("classic-esc");
     open_step_a(&mut app);
-    app.experimental_ui = false;
     app.handle_key(key(KeyCode::Esc));
     assert_eq!(app.view, View::Manager);
 }

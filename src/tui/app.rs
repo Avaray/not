@@ -33,7 +33,6 @@ pub struct App {
     pub config: ConfigFile,
     pub factory: Factory,
     pub view: View,
-    pub experimental_ui: bool,
     pub term_area: std::cell::Cell<ratatui::layout::Rect>,
     pub manager: ManagerState,
     pub create: CreateState,
@@ -51,24 +50,8 @@ impl App {
     pub fn new(data_dir: &Path) -> Result<Self, AppStartError> {
         let (config, _) = load_config(data_dir).map_err(AppStartError::Data)?;
         let audio = TuiAudio::new(config.settings.master_volume).map_err(|e| AppStartError::Audio(e.to_string()))?;
-        let mut app = Self {
-            data_dir: data_dir.to_path_buf(),
-            config,
-            factory: Factory::embedded(),
-            view: View::Manager,
-            experimental_ui: false,
-            term_area: std::cell::Cell::new(ratatui::layout::Rect::default()),
-            manager: ManagerState::default(),
-            create: CreateState::default(),
-            library: LibraryState::default(),
-            settings: SettingsState::default(),
-            settings_open: false,
-            help_open: false,
-            audio,
-            status_msg: None,
-            should_quit: false,
-            quit_armed: None,
-        };
+        let mut app =
+            Self { data_dir: data_dir.to_path_buf(), config, factory: Factory::embedded(), view: View::Manager, term_area: std::cell::Cell::new(ratatui::layout::Rect::default()), manager: ManagerState::default(), create: CreateState::default(), library: LibraryState::default(), settings: SettingsState::default(), settings_open: false, help_open: false, audio, status_msg: None, should_quit: false, quit_armed: None };
         app.refresh_manager();
         Ok(app)
     }
@@ -114,14 +97,14 @@ impl App {
     fn route_to_view(&mut self, key: KeyEvent) {
         match self.view {
             View::Manager => crate::tui::manager::handle_key(self, key),
-            View::Create if self.experimental_ui && crate::tui::studio::studio_active(self.term_area.get()) => crate::tui::studio::handle_key(self, key),
+            View::Create if crate::tui::studio::studio_active(self.view_area()) => crate::tui::studio::handle_key(self, key),
             View::Create => crate::tui::create::handle_key(self, key),
             View::Library => crate::tui::library::handle_key(self, key),
         }
     }
 
     pub fn handle_mouse(&mut self, mouse: crossterm::event::MouseEvent) {
-        if !self.experimental_ui || self.help_open {
+        if self.help_open {
             return;
         }
         if self.settings_open {
@@ -210,8 +193,7 @@ impl App {
         let chunks = ratatui::layout::Layout::vertical([Constraint::Fill(1), Constraint::Length(FOOTER_H)]).split(area);
         match self.view {
             View::Manager => crate::tui::manager::render(self, frame, chunks[0], compact),
-            View::Create if self.experimental_ui => crate::tui::studio::render(self, frame, chunks[0]),
-            View::Create => crate::tui::create::render(self, frame, chunks[0], compact),
+            View::Create => crate::tui::studio::render(self, frame, chunks[0]),
             View::Library => crate::tui::library::render(self, frame, chunks[0]),
         }
         self.render_status(frame, chunks[1], compact);
@@ -219,7 +201,7 @@ impl App {
             crate::tui::settings::render(self, frame, area);
         }
         if self.help_open {
-            crate::tui::help::render(frame, area, self.view, self.experimental_ui);
+            crate::tui::help::render(frame, area, self.view, self.view == View::Create && crate::tui::studio::studio_active(chunks[0]));
         }
     }
 
@@ -235,7 +217,7 @@ impl App {
             View::Manager if compact => "1/2/3 views · Enter edit · Space play · ? help · q quit",
             View::Manager => "1/2/3 views · Tab tabs · Enter edit · Space play · / filter · m map · o over · a/d/Del · F2 · ? · q",
             View::Create if self.create.open.is_none() => "N new melody · 1 back to manager · ? help · Q quit",
-            View::Create if self.experimental_ui => crate::tui::studio::status_hints(self),
+            View::Create if crate::tui::studio::studio_active(self.view_area()) => crate::tui::studio::status_hints(self),
             View::Create if compact => "Tab focus · Space play · ^S save · ? help · Q quit",
             View::Create => match self.create.focus {
                 crate::tui::create::CreateFocus::Steps => "a-l write · t tie · m mute · z/x oct · g grid · Enter voice · Tab · Space ^S ^Z ^Y · Esc back · F2 · ? · Q",

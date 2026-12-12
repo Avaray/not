@@ -94,7 +94,6 @@ Options:
       --wait                Wait until the entry has fully played
       --stop                Clear the queue and silence the current sound
       --tui                 Run the terminal interface
-      --experimental-ui     Experimental DAW-style Create view (needs a 100x28 terminal)
       --render <NAME>       Render a melody to WAV without playing it
   -o, --output <FILE>       Output file for --render and --export
       --export [<NAME>...]  Export melodies to an exchange file (no names: all user melodies)
@@ -116,12 +115,10 @@ not --tui
 Three views, switched with `1`/`2`/`3`, plus popups for settings (`F2`) and help (`?`):
 
 1. **Manager** — your commands and melodies: preview, remap, rename, duplicate, delete, export/import.
-2. **Create** — a 6-track × 16-step sequencer with piano-key entry (`a`–`l`), ties, mutes, per-track octave and grid resolution (`g`); `Enter` opens the track voice editor (24 instruments, 7 macro-knobs, load/save sounds). Off-grid legacy melodies open in the tracker below instead, with transport (tempo, volume, repeat) on top.
+2. **Create** — a DAW-style studio: a clickable transport bar, a 6-track × 16-step clip grid with piano-key entry (`a`–`l`), ties, mutes, per-track octave and grid resolution (`g`), and Piano / Voice / Song / Tracker panels. `Enter` opens the track voice editor (24 instruments, 7 macro-knobs, load/save sounds). Off-grid legacy melodies open in the Tracker panel instead. Click to paint notes, drag to draw/erase; the keyboard stays complete.
 3. **Library** — the read-only factory library: preview and copy melodies and sounds into your library.
 
-Press `?` for the key cheat-sheet. The layout adapts to small terminals (compact mode below 100 columns, minimum usable 80×24).
-
-`not --tui --experimental-ui` switches Create to a DAW-style studio skin over the same engine: a clickable transport bar, a clip grid with mouse painting, and Piano / Voice / Song / Tracker panels. Terminals below 100×28 fall back to the classic view.
+Press `?` for the key cheat-sheet. The layout adapts to small terminals (compact mode below 100 columns, minimum usable 80×24). Terminals below 100×28 show the classic Create view with classic keys instead of the studio.
 
 ## Data location
 
