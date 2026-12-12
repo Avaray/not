@@ -52,6 +52,7 @@ pub struct CreateState {
     pub steps_mute: [bool; TRACK_COUNT],
     pub steps_octave: [i8; TRACK_COUNT],
     pub studio: super::studio::StudioState,
+    pub last_piano: Option<(char, std::time::Instant)>,
 }
 
 impl Default for UndoStack<MelodyBody> {
@@ -83,6 +84,7 @@ impl Default for CreateState {
             steps_mute: [false; TRACK_COUNT],
             steps_octave: [4; TRACK_COUNT],
             studio: super::studio::StudioState::default(),
+            last_piano: None,
         }
     }
 }

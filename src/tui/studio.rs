@@ -744,6 +744,11 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
             }
         }
         KeyCode::Char('v') if drawer != Some(DrawerTab::Tracker) => open_tab(app, DrawerTab::Tracker),
+        // In the Piano tab the 'g'/'t' piano keys play notes instead of
+        // switching the grid / tying; Esc returns to grid commands.
+        KeyCode::Char(c) if drawer == Some(DrawerTab::Piano) && (c == 'g' || c == 't') => {
+            steps::piano_press(app, c);
+        }
         KeyCode::Char('[') if drawer.is_some_and(|t| t != DrawerTab::Tracker) => open_tab(app, drawer.unwrap().prev()),
         KeyCode::Char(']') if drawer.is_some_and(|t| t != DrawerTab::Tracker) => open_tab(app, drawer.unwrap().next()),
         KeyCode::Char('[') | KeyCode::Char(']') if drawer.is_none() => open_tab(app, app.create.studio.last_tab),
@@ -924,7 +929,7 @@ fn mouse_drawer(app: &mut App, drawer: Rect, col: u16, row: u16) {
                 send_key(app, CreateFocus::Steps, if dir < 0 { KeyCode::Char('z') } else { KeyCode::Char('x') });
             } else if let Some(key) = piano_key_hit(&geom, col, row) {
                 app.create.focus = CreateFocus::Steps;
-                steps::steps_key(app, KeyEvent::new(KeyCode::Char(key), KeyModifiers::empty()));
+                steps::piano_press(app, key);
             }
         }
         Some(DrawerTab::Voice) => {

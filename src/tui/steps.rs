@@ -122,16 +122,25 @@ pub fn steps_key(app: &mut App, key: KeyEvent) {
     }
 }
 
-fn piano_press(app: &mut App, key: char) {
+pub fn piano_press(app: &mut App, key: char) {
     let Some(semitone) = piano_semitone(key) else { return };
     if app.create.open.is_none() {
         return;
     }
-    let track_idx = app.create.step_track;
-    // Terminal key repeat: a held key must not rewrite or re-advance.
-    if app.audio.pad_held(track_idx) {
+    // Terminal key repeat: a held key must not rewrite or re-advance, but
+    // different keys on the same track always retrigger (mono cut below).
+    // Repeats refresh the window, so holding stays silent; terminals that
+    // report releases clear it in release_audition for instant re-press.
+    let now = std::time::Instant::now();
+    if let Some((last, at)) = app.create.last_piano
+        && last == key
+        && now.duration_since(at) < std::time::Duration::from_millis(400)
+    {
+        app.create.last_piano = Some((key, now));
         return;
     }
+    app.create.last_piano = Some((key, now));
+    let track_idx = app.create.step_track;
     let Some(pattern) = steps_pattern(app) else {
         app.status("off-grid content — Tracker only (g tries another grid)");
         return;
@@ -146,6 +155,7 @@ fn piano_press(app: &mut App, key: char) {
     let pitch = pitch as u8;
     // Audition exactly one step so the preview matches the placed note.
     let gate_ms = app.create.open.as_ref().map(|open| (pattern::step_ticks(app.create.steps_res) as f32 * ms_per_tick(open.body.tempo)) as u32).unwrap_or(120);
+    app.audio.release_pad(track_idx);
     app.audio.tap_pad(track_idx, &Pad { instrument: track.instrument, note: pitch, tweaks: track.tweaks }, gate_ms);
     if audition_only(key) {
         return;
@@ -172,6 +182,7 @@ pub fn release_audition(app: &mut App) {
     for slot in 0..TRACK_COUNT {
         app.audio.release_pad(slot);
     }
+    app.create.last_piano = None;
 }
 
 pub fn clear_step(app: &mut App) {

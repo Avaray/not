@@ -217,6 +217,43 @@ fn piano_tab_writes_notes_like_grid() {
 }
 
 #[test]
+fn piano_tab_plays_g_and_t_as_notes() {
+    let mut app = test_app("piano-gt");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Tab));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Piano));
+    let res = app.create.steps_res;
+    app.create.step_track = 0;
+    app.create.step_pos = 10;
+    handle_key(&mut app, key(KeyCode::Char('g')));
+    let pattern = steps::steps_pattern(&app).unwrap();
+    assert!(matches!(pattern.tracks[0].steps[10], Step::Note(_)));
+    assert_eq!(app.create.steps_res, res, "grid must not cycle in piano tab");
+    assert_eq!(pattern.tracks[0].steps[11], Step::Empty, "t must not tie in piano tab");
+    handle_key(&mut app, key(KeyCode::Char('t')));
+    assert!(matches!(steps::steps_pattern(&app).unwrap().tracks[0].steps[11], Step::Note(_)));
+}
+
+#[test]
+fn mouse_piano_plays_g_as_note() {
+    let mut app = test_app("mouse-piano-g");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Tab));
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, true);
+    let drawer = layout.drawer.unwrap();
+    let content = Rect { x: drawer.x + 1, y: drawer.y + 2, width: drawer.width - 2, height: drawer.height - 3 };
+    let geom = piano_geom(content);
+    // White key 'g' is index 4; empty step 10 on track 0.
+    app.create.step_track = 0;
+    app.create.step_pos = 10;
+    let res = app.create.steps_res;
+    handle_mouse(&mut app, click(geom.start_x + 4 * 5 + 1, geom.white_y));
+    assert!(matches!(steps::steps_pattern(&app).unwrap().tracks[0].steps[10], Step::Note(_)));
+    assert_eq!(app.create.steps_res, res);
+}
+
+#[test]
 fn voice_tab_blocks_grid_edits() {
     let mut app = test_app("voice-guard");
     open_step_a(&mut app);
