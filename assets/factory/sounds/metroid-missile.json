@@ -1,0 +1,35 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 48,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "tone_mix": 0.4,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 350,
+      "noise_kind": "lfsr_long",
+      "pitch_drop_st": 12,
+      "pitch_drop_ms": 200,
+      "attack_ms": 1,
+      "decay_ms": 350,
+      "sustain_level": 0.0,
+      "release_ms": 350,
+      "cutoff_hz": 499.8,
+      "cutoff_env_st": 36.0,
+      "cutoff_env_ms": 300,
+      "mono": true
+    }
+  },
+  "notes": "Missile: noise+saw .4 drop 12/200 LP 4k>500 (300) E 1/350/0/350; noise decay guessed = tone D"
+}

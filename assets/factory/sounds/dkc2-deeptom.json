@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "kick",
+  "note": 38,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "pitch_drop_st": 7,
+      "pitch_drop_ms": 80,
+      "attack_ms": 1,
+      "decay_ms": 400,
+      "sustain_level": 0.0,
+      "release_ms": 400,
+      "cutoff_hz": 15000.0,
+      "verb_mix": 0.3,
+      "mono": true
+    }
+  },
+  "notes": "Deep tom: sin drop 7/80 E 1/400/0/400 rev .3"
+}

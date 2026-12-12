@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "growl",
+  "note": 36,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "sub_mix": 0.4,
+      "attack_ms": 800,
+      "decay_ms": 500,
+      "sustain_level": 0.8,
+      "release_ms": 1200,
+      "cutoff_hz": 300.0,
+      "resonance": 0.33,
+      "chorus_mix": 0.3,
+      "mono": true
+    }
+  },
+  "notes": "Cavern drone: saw+sub LP 300 Q3 cho E 800/500/0.8/1200; sub 0.4 + chorus guessed"
+}

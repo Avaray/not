@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "zap",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "pitch_drop_st": 30,
+      "pitch_drop_ms": 110,
+      "attack_ms": 1,
+      "decay_ms": 140,
+      "sustain_level": 0.0,
+      "release_ms": 140,
+      "cutoff_hz": 799.1,
+      "cutoff_env_st": 31.73,
+      "cutoff_env_ms": 100,
+      "mono": true
+    }
+  },
+  "notes": "Beam shot: saw drop 30/110 LP 5k>800 (100) E 1/140/0/140"
+}

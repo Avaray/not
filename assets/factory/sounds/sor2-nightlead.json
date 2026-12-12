@@ -1,0 +1,37 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "lead",
+  "note": 74,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "osc_b": "square",
+      "osc_mix": 0.5,
+      "attack_ms": 2,
+      "decay_ms": 200,
+      "sustain_level": 0.6,
+      "release_ms": 100,
+      "cutoff_hz": 2955.3,
+      "resonance": 0.2,
+      "glide_ms": 50,
+      "glide_from_st": -2,
+      "vibrato_rate_hz": 5.5,
+      "vibrato_cents": 20,
+      "vibrato_delay_ms": 250,
+      "delay_ms": 230,
+      "delay_mix": 0.25,
+      "mono": true
+    }
+  },
+  "notes": "Night lead: saw+sq50 LP 3k Q2 glide 50 vib 5.5/0.2/250 dly 230; osc mix/glide from/delay mix guessed"
+}

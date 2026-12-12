@@ -1,0 +1,32 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "dub",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 1,
+      "fm_index": 5.57,
+      "attack_ms": 25,
+      "decay_ms": 200,
+      "sustain_level": 0.7,
+      "release_ms": 80,
+      "cutoff_hz": 15000.0,
+      "pitch_drop_st": -1,
+      "pitch_drop_ms": 30,
+      "detune_cents": 8,
+      "mono": true
+    }
+  },
+  "notes": "FM brass: sin FM r1 i3.5 E 25/200/0.7/80 rise 1/30 st; detune 8 guessed"
+}

@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 69,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "square",
+      "pitch_drop_st": -5,
+      "pitch_drop_ms": 250,
+      "attack_ms": 5,
+      "decay_ms": 300,
+      "sustain_level": 0.0,
+      "release_ms": 50,
+      "cutoff_hz": 2474.0,
+      "mono": true
+    }
+  },
+  "notes": "Alarm: sq50 LP 2.5k rise 5/250 E 5/300/0/50"
+}

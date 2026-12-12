@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "static",
+  "note": 57,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 2.01,
+      "fm_index": 1.59,
+      "tremolo_rate_hz": 8,
+      "tremolo_depth": 0.4,
+      "attack_ms": 200,
+      "decay_ms": 200,
+      "sustain_level": 1.0,
+      "release_ms": 300,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Station hum: sin FM r2.01 i1 trem 8 E 200/200/1/300; trem depth guessed 0.4"
+}

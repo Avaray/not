@@ -1,0 +1,375 @@
+{
+  "format": "not-melody",
+  "version": 2,
+  "description": "Club organ stabs x3 (timing guessed, tracker)",
+  "tempo": 125,
+  "volume": 1.0,
+  "repeat": {
+    "count": 1,
+    "gap_ms": 0
+  },
+  "kit": {
+    "grid": [
+      3,
+      4
+    ],
+    "pads": [
+      {
+        "instrument": "brass",
+        "note": 62,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "sine",
+            "osc_b": "sine",
+            "osc_b_shift_st": 12,
+            "osc_mix": 0.5,
+            "fm_ratio": 2,
+            "fm_index": 1.59,
+            "attack_ms": 2,
+            "decay_ms": 200,
+            "sustain_level": 0.5,
+            "release_ms": 60,
+            "cutoff_hz": 15000.0,
+            "chorus_mix": 0.3,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 65,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "sine",
+            "osc_b": "sine",
+            "osc_b_shift_st": 12,
+            "osc_mix": 0.5,
+            "fm_ratio": 2,
+            "fm_index": 1.59,
+            "attack_ms": 2,
+            "decay_ms": 200,
+            "sustain_level": 0.5,
+            "release_ms": 60,
+            "cutoff_hz": 15000.0,
+            "chorus_mix": 0.3,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 69,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "sine",
+            "osc_b": "sine",
+            "osc_b_shift_st": 12,
+            "osc_mix": 0.5,
+            "fm_ratio": 2,
+            "fm_index": 1.59,
+            "attack_ms": 2,
+            "decay_ms": 200,
+            "sustain_level": 0.5,
+            "release_ms": 60,
+            "cutoff_hz": 15000.0,
+            "chorus_mix": 0.3,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 62,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "sine",
+            "osc_b": "sine",
+            "osc_b_shift_st": 12,
+            "osc_mix": 0.5,
+            "fm_ratio": 2,
+            "fm_index": 1.59,
+            "attack_ms": 2,
+            "decay_ms": 200,
+            "sustain_level": 0.5,
+            "release_ms": 60,
+            "cutoff_hz": 15000.0,
+            "chorus_mix": 0.3,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 65,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "sine",
+            "osc_b": "sine",
+            "osc_b_shift_st": 12,
+            "osc_mix": 0.5,
+            "fm_ratio": 2,
+            "fm_index": 1.59,
+            "attack_ms": 2,
+            "decay_ms": 200,
+            "sustain_level": 0.5,
+            "release_ms": 60,
+            "cutoff_hz": 15000.0,
+            "chorus_mix": 0.3,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 69,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "sine",
+            "osc_b": "sine",
+            "osc_b_shift_st": 12,
+            "osc_mix": 0.5,
+            "fm_ratio": 2,
+            "fm_index": 1.59,
+            "attack_ms": 2,
+            "decay_ms": 200,
+            "sustain_level": 0.5,
+            "release_ms": 60,
+            "cutoff_hz": 15000.0,
+            "chorus_mix": 0.3,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 62,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "sine",
+            "osc_b": "sine",
+            "osc_b_shift_st": 12,
+            "osc_mix": 0.5,
+            "fm_ratio": 2,
+            "fm_index": 1.59,
+            "attack_ms": 2,
+            "decay_ms": 200,
+            "sustain_level": 0.5,
+            "release_ms": 60,
+            "cutoff_hz": 15000.0,
+            "chorus_mix": 0.3,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 65,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "sine",
+            "osc_b": "sine",
+            "osc_b_shift_st": 12,
+            "osc_mix": 0.5,
+            "fm_ratio": 2,
+            "fm_index": 1.59,
+            "attack_ms": 2,
+            "decay_ms": 200,
+            "sustain_level": 0.5,
+            "release_ms": 60,
+            "cutoff_hz": 15000.0,
+            "chorus_mix": 0.3,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "brass",
+        "note": 69,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        },
+        "voice": {
+          "main": {
+            "osc_a": "sine",
+            "osc_b": "sine",
+            "osc_b_shift_st": 12,
+            "osc_mix": 0.5,
+            "fm_ratio": 2,
+            "fm_index": 1.59,
+            "attack_ms": 2,
+            "decay_ms": 200,
+            "sustain_level": 0.5,
+            "release_ms": 60,
+            "cutoff_hz": 15000.0,
+            "chorus_mix": 0.3,
+            "mono": true
+          }
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      },
+      {
+        "instrument": "blip",
+        "note": 84,
+        "tweaks": {
+          "level": 100,
+          "brightness": 50,
+          "decay": 50,
+          "detune": 50,
+          "grit": 50,
+          "pan": 50,
+          "reso": 0
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "start": 0,
+      "len": 24,
+      "pad": 0
+    },
+    {
+      "start": 0,
+      "len": 24,
+      "pad": 1
+    },
+    {
+      "start": 0,
+      "len": 24,
+      "pad": 2
+    },
+    {
+      "start": 50,
+      "len": 24,
+      "pad": 3
+    },
+    {
+      "start": 50,
+      "len": 24,
+      "pad": 4
+    },
+    {
+      "start": 50,
+      "len": 24,
+      "pad": 5
+    },
+    {
+      "start": 100,
+      "len": 24,
+      "pad": 6
+    },
+    {
+      "start": 100,
+      "len": 24,
+      "pad": 7
+    },
+    {
+      "start": 100,
+      "len": 24,
+      "pad": 8
+    }
+  ]
+}

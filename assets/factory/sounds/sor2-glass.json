@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 72,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 3.5,
+      "fm_index": 3.18,
+      "attack_ms": 1,
+      "decay_ms": 300,
+      "sustain_level": 0.0,
+      "release_ms": 150,
+      "cutoff_hz": 15000.0,
+      "delay_ms": 230,
+      "delay_mix": 0.25,
+      "mono": true
+    }
+  },
+  "notes": "Glass pluck: sin FM r3.5 i2 E 1/300/0/150 dly 230; delay mix guessed 0.25"
+}

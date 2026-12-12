@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "hat",
+  "note": 96,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "tone_mix": 0.0,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 60,
+      "noise_kind": "lfsr_long",
+      "attack_ms": 15,
+      "decay_ms": 60,
+      "sustain_level": 0.0,
+      "release_ms": 30,
+      "cutoff_hz": 15000.0,
+      "hp_cutoff_hz": 3093.2,
+      "mono": true
+    }
+  },
+  "notes": "Shaker: noise HP 6k E 15/60/0/30"
+}

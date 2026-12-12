@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "blip",
+  "note": 74,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "tri",
+      "noise_mix": 0.04,
+      "noise_decay_ms": 50,
+      "noise_sustain": 1.0,
+      "attack_ms": 70,
+      "decay_ms": 100,
+      "sustain_level": 0.85,
+      "release_ms": 200,
+      "cutoff_hz": 15000.0,
+      "vibrato_rate_hz": 5,
+      "vibrato_cents": 20,
+      "vibrato_delay_ms": 300,
+      "mono": true
+    }
+  },
+  "notes": "Soft flute: tri+noise .04 E 70/100/0.85/200 vib 5/0.2/300; breath follows tone (decay 50/sus 1 guessed)"
+}
