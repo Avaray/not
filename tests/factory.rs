@@ -8,8 +8,8 @@ fn end_sec(body: &MelodyBody) -> f32 {
 #[test]
 fn factory_counts() {
     let factory = Factory::embedded();
-    assert_eq!(factory.melodies.len(), 178);
-    assert_eq!(factory.sounds.len(), 162);
+    assert_eq!(factory.melodies.len(), 220);
+    assert_eq!(factory.sounds.len(), 203);
 }
 
 #[test]

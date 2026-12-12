@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "fmbass",
+  "note": 38,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 1,
+      "fm_index": 2.39,
+      "attack_ms": 25,
+      "decay_ms": 150,
+      "sustain_level": 0.7,
+      "release_ms": 70,
+      "cutoff_hz": 699.4,
+      "mono": true
+    }
+  },
+  "notes": "Tuba bass: sin FM r1 i1.5 LP 700 E 25/150/0.7/70"
+}

@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "snare",
+  "note": 48,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "tone_mix": 0.0,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 250,
+      "noise_kind": "lfsr_long",
+      "attack_ms": 1,
+      "decay_ms": 250,
+      "sustain_level": 0.0,
+      "release_ms": 250,
+      "cutoff_hz": 699.4,
+      "verb_mix": 0.3,
+      "mono": true
+    }
+  },
+  "notes": "Heavy step noise layer: noise LP 700 rev .3 E 1/250/0/250; thump + metal layers in the melody"
+}

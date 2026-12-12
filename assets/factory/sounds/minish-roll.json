@@ -1,0 +1,32 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "static",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "tone_mix": 0.0,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 250,
+      "noise_kind": "lfsr_long",
+      "tremolo_rate_hz": 16,
+      "tremolo_depth": 0.6,
+      "attack_ms": 10,
+      "decay_ms": 250,
+      "sustain_level": 0.0,
+      "release_ms": 100,
+      "cutoff_hz": 1197.1,
+      "mono": true
+    }
+  },
+  "notes": "Roll: noise LP 1.2k trem 16 E 10/250/0/100; trem depth guessed"
+}

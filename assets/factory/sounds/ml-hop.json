@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "triangle",
+  "note": 64,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "tri",
+      "pitch_drop_st": -9,
+      "pitch_drop_ms": 120,
+      "attack_ms": 1,
+      "decay_ms": 140,
+      "sustain_level": 0.0,
+      "release_ms": 140,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Hop: tri rise 9/120 E 1/140/0/140, E4"
+}

@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "brass",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 1,
+      "fm_index": 2.39,
+      "attack_ms": 70,
+      "decay_ms": 250,
+      "sustain_level": 0.7,
+      "release_ms": 250,
+      "cutoff_hz": 1790.2,
+      "mono": true
+    }
+  },
+  "notes": "Warm horn: sin FM r1 i1.5 LP 1.8k E 70/250/0.7/250"
+}

@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "snare",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "tone_mix": 0.0,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 90,
+      "noise_kind": "lfsr_long",
+      "attack_ms": 30,
+      "decay_ms": 90,
+      "sustain_level": 0.0,
+      "release_ms": 60,
+      "cutoff_hz": 6480.8,
+      "hp_cutoff_hz": 1825.6,
+      "crush_bits": 8,
+      "verb_mix": 0.12,
+      "mono": true
+    }
+  },
+  "notes": "Tall grass: noise HP 2.5k E 30/90/0/60 + GBA global"
+}

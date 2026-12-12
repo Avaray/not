@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "growl",
+  "note": 50,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "sub_mix": 0.4,
+      "attack_ms": 700,
+      "decay_ms": 500,
+      "sustain_level": 0.8,
+      "release_ms": 1200,
+      "cutoff_hz": 250.0,
+      "resonance": 0.47,
+      "mono": true
+    }
+  },
+  "notes": "Low drone: saw+sub LP 250 Q4 E 700/500/0.8/1200; sub 0.4 guessed"
+}

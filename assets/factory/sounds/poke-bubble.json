@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "blip",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "pitch_drop_st": -12,
+      "pitch_drop_ms": 60,
+      "attack_ms": 2,
+      "decay_ms": 80,
+      "sustain_level": 0.0,
+      "release_ms": 30,
+      "cutoff_hz": 6480.8,
+      "crush_bits": 8,
+      "verb_mix": 0.12,
+      "mono": true
+    }
+  },
+  "notes": "Bubble creature: sin rise 12/60 E 2/80/0/30 + GBA global"
+}

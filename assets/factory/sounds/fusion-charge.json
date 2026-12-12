@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "pitch_drop_st": -12,
+      "pitch_drop_ms": 1200,
+      "tremolo_rate_hz": 18,
+      "tremolo_depth": 0.5,
+      "attack_ms": 50,
+      "decay_ms": 100,
+      "sustain_level": 1.0,
+      "release_ms": 50,
+      "cutoff_hz": 2955.3,
+      "mono": true
+    }
+  },
+  "notes": "Charge: saw rise 12/1200 trem 18 LP 3k E 50/100/1/50; trem depth guessed"
+}

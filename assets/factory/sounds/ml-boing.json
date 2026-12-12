@@ -1,0 +1,32 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "triangle",
+  "note": 48,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "tri",
+      "pitch_drop_st": 7,
+      "pitch_drop_ms": 200,
+      "vibrato_rate_hz": 18,
+      "vibrato_cents": 300,
+      "vibrato_delay_ms": 0,
+      "attack_ms": 1,
+      "decay_ms": 400,
+      "sustain_level": 0.0,
+      "release_ms": 200,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Cartoon boing: tri vib 18/3/0 drop 7/200 E 1/400/0/200, C3"
+}

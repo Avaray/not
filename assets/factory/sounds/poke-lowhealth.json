@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 81,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "square",
+      "attack_ms": 2,
+      "decay_ms": 120,
+      "sustain_level": 0.0,
+      "release_ms": 30,
+      "cutoff_hz": 6480.8,
+      "crush_bits": 8,
+      "verb_mix": 0.12,
+      "mono": true
+    }
+  },
+  "notes": "Low health: sq50 E 2/120/0/30 A5 + GBA global"
+}

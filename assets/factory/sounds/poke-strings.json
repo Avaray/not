@@ -1,0 +1,31 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "brass",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "osc_b": "saw",
+      "osc_mix": 0.5,
+      "detune_cents": 8,
+      "attack_ms": 70,
+      "decay_ms": 200,
+      "sustain_level": 0.8,
+      "release_ms": 200,
+      "cutoff_hz": 6480.8,
+      "crush_bits": 8,
+      "verb_mix": 0.12
+    }
+  },
+  "notes": "Strings: saw+saw st E 70/200/0.8/200 + GBA global; detune guessed"
+}

@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "blip",
+  "note": 74,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "tri",
+      "noise_mix": 0.05,
+      "noise_decay_ms": 50,
+      "noise_sustain": 1.0,
+      "vibrato_rate_hz": 5,
+      "vibrato_cents": 20,
+      "vibrato_delay_ms": 300,
+      "attack_ms": 50,
+      "decay_ms": 100,
+      "sustain_level": 0.85,
+      "release_ms": 150,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Story flute: tri+noise .05 vib 5/0.2/300 E 50/100/0.85/150; breath env guessed"
+}

@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "bell",
+  "note": 83,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 4,
+      "fm_index": 0.95,
+      "attack_ms": 1,
+      "decay_ms": 90,
+      "sustain_level": 0.0,
+      "release_ms": 90,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Gem: sin FM r4 i0.6 E 1/90/0/90"
+}

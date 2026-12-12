@@ -1,0 +1,32 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "triangle",
+  "note": 45,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "sub_mix": 0.4,
+      "fm_ratio": 0.5,
+      "fm_index": 3.18,
+      "tremolo_rate_hz": 10,
+      "tremolo_depth": 0.4,
+      "attack_ms": 200,
+      "decay_ms": 100,
+      "sustain_level": 1.0,
+      "release_ms": 300,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Elevator: sin+sub FM r0.5 i2 trem 10 E 200/100/1/300; sub/trem depth guessed"
+}
