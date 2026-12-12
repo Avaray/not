@@ -8,6 +8,8 @@ This is useful when the agent runs tasks while you do other things near the comp
 
 If the built-in sounds are not enough, `not` includes a full editor where you create your own: a step sequencer, a tracker, and a track voice editor with macro-knobs in the terminal UI.
 
+![](/docs/images/screenshot.png)
+
 Technically, `not` is a command-line tool with a terminal UI, written in Rust. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth, and a background daemon queues overlapping sounds.
 
 - **Built for agents:** silence means success, non-zero exit code means error, `--list-json` for discovery.
