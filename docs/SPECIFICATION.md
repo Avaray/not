@@ -412,7 +412,9 @@ Settings: master volume, `max_queue`, `max_queue_seconds`, `idle_timeout_s`,
 **Library (view 3):** two sections (Tab): Melodies (220) and Sounds (203),
 all read-only. Melody: `u` "Use as…" copies to the user library and adds a
 free command. Sound: `u` copies to user sounds, Enter/Space plays a
-preview. The mouse wheel scrolls the list.
+preview. `t` sends the sound to a track of the open melody (one
+visible track loads at once, more tracks open a picker showing each
+track's voice and note count). The mouse wheel scrolls the list.
 
 **Studio view (the default Create skin):** a transport bar (clickable
 play/stop-with-time, loop toggle, melody name with rename, tempo −/+,

@@ -6,7 +6,7 @@ use ratatui::widgets::{Block, Borders, List, ListItem, ListState};
 use crate::model::{Event, MelodyBody, Pad, Repeat};
 use crate::tui::app::App;
 use crate::tui::palette;
-use crate::tui::popup::{Popup, PopupOutcome, PopupValue, TextInput};
+use crate::tui::popup::{ListSelect, Popup, PopupOutcome, PopupValue, TextInput};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LibrarySection {
@@ -30,6 +30,7 @@ pub struct LibraryState {
 pub enum LibraryPopupAction {
     UseMelodyAs { factory: String },
     CopySound { factory: String },
+    SendToTrack { tracks: Vec<usize>, name: String },
 }
 
 fn section_index(section: LibrarySection) -> usize {
@@ -83,6 +84,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         KeyCode::Char('u') => use_as(app),
         KeyCode::Char(' ') | KeyCode::Char('p') => preview_selected(app),
         KeyCode::Enter => open_selected(app),
+        KeyCode::Char('t') => send_to_track(app),
         _ => {}
     }
 }
@@ -139,16 +141,84 @@ fn sound_body(pad: &Pad) -> MelodyBody {
 }
 
 fn apply_popup(app: &mut App, action: LibraryPopupAction, value: PopupValue) {
-    let PopupValue::Text(name) = value else { return };
-    if !crate::model::is_valid_name(&name) {
-        app.status("invalid name (a-z 0-9 _ -, max 32)");
+    match (action, value) {
+        (LibraryPopupAction::SendToTrack { tracks, name }, PopupValue::Index(i)) => {
+            let track = tracks.get(i).copied().unwrap_or(0);
+            send_sound_to_track(app, track, &name);
+        }
+        (action, PopupValue::Text(name)) => {
+            if !crate::model::is_valid_name(&name) {
+                app.status("invalid name (a-z 0-9 _ -, max 32)");
+                return;
+            }
+            match action {
+                LibraryPopupAction::UseMelodyAs { factory } => app.copy_factory_melody(&factory, &name),
+                LibraryPopupAction::CopySound { factory } => app.copy_factory_sound(&factory, &name),
+                LibraryPopupAction::SendToTrack { .. } => {}
+            }
+            app.refresh_manager();
+        }
+        _ => {}
+    }
+}
+
+/// Send the selected factory sound to a track of the open melody.
+/// One visible track loads at once; more tracks ask which one (the
+/// dialog shows each track's voice and note count).
+fn send_to_track(app: &mut App) {
+    if app.library.section != LibrarySection::Sounds {
+        app.status("switch to the Sounds tab first");
         return;
     }
-    match action {
-        LibraryPopupAction::UseMelodyAs { factory } => app.copy_factory_melody(&factory, &name),
-        LibraryPopupAction::CopySound { factory } => app.copy_factory_sound(&factory, &name),
+    let Some(name) = selected_name(app) else { return };
+    let Some(open) = app.create.open.as_ref() else {
+        app.status("open a melody in Create first (2 to switch)");
+        return;
+    };
+    let Some(pattern) = crate::tui::steps::steps_pattern(app) else {
+        app.status("off-grid content — Tracker only");
+        return;
+    };
+    let visible = app.create.tracks_visible.max(1);
+    if visible == 1 {
+        send_sound_to_track(app, app.create.step_track.min(visible - 1), &name);
+        return;
     }
-    app.refresh_manager();
+    let mut tracks = Vec::new();
+    let mut items = Vec::new();
+    for track in 0..visible {
+        let t = &pattern.tracks[track];
+        let notes = t.steps.iter().filter(|s| matches!(s, crate::model::Step::Note(_))).count();
+        let content = match notes {
+            0 => "empty".to_string(),
+            1 => "1 note".to_string(),
+            n => format!("{n} notes"),
+        };
+        let voice = match (&t.sound, t.voice.is_some()) {
+            (Some(sound), _) => sound.clone(),
+            (None, true) => format!("{}*", t.instrument.as_str()),
+            (None, false) => t.instrument.as_str().to_string(),
+        };
+        let label = open.body.track_meta[track].label.clone().map(|l| format!(" {l}")).unwrap_or_default();
+        let muted = if app.create.steps_mute[track] { " [M]" } else { "" };
+        tracks.push(track);
+        items.push(format!("TR{}{label} · {voice} · {content}{muted}", track + 1));
+    }
+    app.library.popup = Some(Popup::List(ListSelect::new("Send sound to track", items)));
+    app.library.popup_action = Some(LibraryPopupAction::SendToTrack { tracks, name });
+}
+
+fn send_sound_to_track(app: &mut App, track: usize, name: &str) {
+    let track = track.min(crate::model::pattern::TRACK_COUNT - 1);
+    let Some(pad) = app.load_pad(name, true) else {
+        app.status(format!("cannot load sound '{name}'"));
+        return;
+    };
+    app.audio.clear_cache();
+    app.audio.play_pad(&pad);
+    if crate::tui::steps::apply_track_pad(app, track, &pad) {
+        app.status(format!("TR{} ← sound '{name}'", track + 1));
+    }
 }
 
 pub const LIBRARY_SECTIONS: [LibrarySection; 2] = [LibrarySection::Melodies, LibrarySection::Sounds];

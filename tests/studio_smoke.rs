@@ -986,6 +986,82 @@ fn voice_tab_shows_loaded_sound_name() {
     assert!(text.contains("zelda-bomb"), "voice column must show the sound name:\n{text}");
 }
 
+fn goto_library_sounds(app: &mut App) {
+    app.view = View::Library;
+    app.handle_key(key(KeyCode::Tab));
+}
+
+fn select_library_sound(app: &mut App, name: &str) {
+    let names: Vec<String> = app.factory.sounds.keys().cloned().collect();
+    let idx = names.iter().position(|n| n == name).unwrap_or_else(|| panic!("factory sound '{name}' must exist"));
+    for _ in 0..idx {
+        app.handle_key(key(KeyCode::Down));
+    }
+}
+
+#[test]
+fn library_t_sends_directly_with_one_track() {
+    let mut app = test_app("lib-send-direct");
+    open_new(&mut app, "libsenddirect");
+    // Shrink to a single visible track: empty tracks remove at once.
+    for _ in 0..3 {
+        handle_key(&mut app, key(KeyCode::Char('p')));
+        for _ in 0..9 {
+            handle_key(&mut app, key(KeyCode::Down));
+        }
+        handle_key(&mut app, key(KeyCode::Enter));
+    }
+    assert_eq!(app.create.tracks_visible, 1);
+    write_note(&mut app);
+    goto_library_sounds(&mut app);
+    select_library_sound(&mut app, "zelda-bomb");
+    app.handle_key(key(KeyCode::Char('t')));
+    assert!(app.library.popup.is_none(), "one track loads at once");
+    let track = &steps::steps_pattern(&app).unwrap().tracks[0];
+    assert_eq!(track.sound.as_deref(), Some("zelda-bomb"));
+    assert!(status(&app).contains("TR1"), "unexpected status: {}", status(&app));
+}
+
+#[test]
+fn library_t_asks_which_track() {
+    let mut app = test_app("lib-send-pick");
+    open_new(&mut app, "libsendpick");
+    write_note(&mut app);
+    goto_library_sounds(&mut app);
+    select_library_sound(&mut app, "zelda-bomb");
+    app.handle_key(key(KeyCode::Char('t')));
+    match &app.library.popup {
+        Some(Popup::List(list)) => {
+            assert_eq!(list.items.len(), 4);
+            assert!(list.items[0].contains("TR1") && list.items[0].contains("1 note"), "got: {:?}", list.items[0]);
+            assert!(list.items[1].contains("TR2") && list.items[1].contains("empty"), "got: {:?}", list.items[1]);
+        }
+        other => panic!("expected track picker, got {other:?}"),
+    }
+    app.handle_key(key(KeyCode::Down));
+    app.handle_key(key(KeyCode::Enter));
+    assert!(app.library.popup.is_none());
+    let pending = app.create.pending_voice[1].clone().expect("empty track must park the pick");
+    assert_eq!(pending.sound.as_deref(), Some("zelda-bomb"));
+    assert!(status(&app).contains("TR2"), "unexpected status: {}", status(&app));
+}
+
+#[test]
+fn library_t_needs_sounds_tab_and_open_melody() {
+    let mut app = test_app("lib-send-guards");
+    open_new(&mut app, "libsendguards");
+    app.view = View::Library;
+    app.handle_key(key(KeyCode::Char('t')));
+    assert!(app.library.popup.is_none());
+    assert!(status(&app).contains("Sounds tab"), "unexpected status: {}", status(&app));
+    let mut bare = test_app("lib-send-bare");
+    bare.view = View::Library;
+    bare.handle_key(key(KeyCode::Tab));
+    bare.handle_key(key(KeyCode::Char('t')));
+    assert!(bare.library.popup.is_none());
+    assert!(status(&bare).contains("open a melody"), "unexpected status: {}", status(&bare));
+}
+
 fn wheel(up: bool) -> MouseEvent {
     MouseEvent { kind: if up { MouseEventKind::ScrollUp } else { MouseEventKind::ScrollDown }, column: 10, row: 10, modifiers: KeyModifiers::empty() }
 }

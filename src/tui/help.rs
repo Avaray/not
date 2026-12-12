@@ -30,7 +30,7 @@ pub fn help_lines(view: View, studio: bool) -> Vec<(&'static str, &'static str)>
             ("n / N / D", "rename / new melody / edit description"),
             ("wheel", "scroll popups"),
         ]),
-        View::Library => lines.extend([("Tab", "melodies / sounds"), ("Enter", "open melody / preview sound"), ("Space / p", "preview"), ("u", "copy to my library"), ("wheel", "scroll list")]),
+        View::Library => lines.extend([("Tab", "melodies / sounds"), ("Enter", "open melody / preview sound"), ("Space / p", "preview"), ("u", "copy to my library"), ("t", "send sound to track"), ("wheel", "scroll list")]),
     }
     if studio {
         for (keys, action) in lines.iter_mut().skip(3) {
