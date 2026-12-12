@@ -1,5 +1,5 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
-use not::model::pattern::Step;
+use not::model::pattern::{Step, TRACK_COUNT};
 use not::tui::popup::Popup;
 use not::tui::steps;
 use not::tui::studio::*;
@@ -26,6 +26,21 @@ fn open_step_a(app: &mut App) {
     app.experimental_ui = true;
     app.open_melody("step-a".to_string(), body);
     app.term_area.set(Rect { x: 0, y: 0, width: 110, height: 33 });
+}
+
+fn open_new(app: &mut App, name: &str) {
+    app.view = View::Create;
+    app.experimental_ui = true;
+    app.new_melody(name);
+    app.term_area.set(Rect { x: 0, y: 0, width: 110, height: 33 });
+}
+
+fn status(app: &App) -> String {
+    app.status_msg.as_ref().map(|(m, _)| m.clone()).unwrap_or_default()
+}
+
+fn has_note(app: &App, track: usize) -> bool {
+    steps::steps_pattern(app).unwrap().tracks[track].steps.iter().any(|s| matches!(s, Step::Note(_)))
 }
 
 fn key(code: KeyCode) -> KeyEvent {
@@ -270,6 +285,7 @@ fn voice_tab_blocks_grid_edits() {
 fn cell_click_paints_and_header_mutes() {
     let mut app = test_app("mouse-cells");
     open_step_a(&mut app);
+    app.create.tracks_visible = TRACK_COUNT;
     let area = Rect { x: 0, y: 0, width: 110, height: 30 };
     let layout = studio_layout(area, false);
     let geom = grid_geom(layout.grid).unwrap();
@@ -487,6 +503,7 @@ fn palette_click_picks_color() {
 fn header_click_opens_track_menu() {
     let mut app = test_app("header-menu");
     open_step_a(&mut app);
+    app.create.tracks_visible = TRACK_COUNT;
     let area = Rect { x: 0, y: 0, width: 110, height: 30 };
     let layout = studio_layout(area, false);
     let geom = grid_geom(layout.grid).unwrap();
@@ -533,8 +550,8 @@ fn list_popup_click_picks_item() {
     let mut app = test_app("list-click");
     open_step_a(&mut app);
     handle_key(&mut app, key(KeyCode::Char('p')));
-    // Track menu: 7 items, height 9, centered in 110x30 -> x=29, y=10.
-    app.handle_mouse(click(35, 12));
+    // Track menu: 9 items, height 11, centered in 110x30 -> x=29, y=9.
+    app.handle_mouse(click(35, 11));
     assert!(matches!(app.create.popup, Some(Popup::Text(_))));
 }
 
@@ -632,4 +649,153 @@ fn studio_renders_big_and_falls_back_small() {
         small.push('\n');
     }
     assert!(!small.contains("Transport"), "small terminal must use classic view");
+}
+
+#[test]
+fn open_fits_visible_tracks_to_used() {
+    let mut app = test_app("fit-open");
+    open_step_a(&mut app);
+    let pattern = steps::steps_pattern(&app).unwrap();
+    let used = pattern.tracks.iter().filter(|t| t.steps.iter().any(|s| matches!(s, Step::Note(_)))).count().max(1);
+    assert_eq!(app.create.tracks_visible, used);
+    assert!(app.create.step_track < app.create.tracks_visible);
+}
+
+#[test]
+fn new_melody_starts_with_one_track() {
+    let mut app = test_app("fit-new");
+    open_new(&mut app, "one");
+    assert_eq!(app.create.tracks_visible, 1);
+}
+
+#[test]
+fn add_and_remove_track_via_menu() {
+    let mut app = test_app("add-remove");
+    open_new(&mut app, "tracks");
+    for _ in 0..3 {
+        handle_key(&mut app, key(KeyCode::Char('p')));
+        for _ in 0..7 {
+            handle_key(&mut app, key(KeyCode::Down));
+        }
+        handle_key(&mut app, key(KeyCode::Enter));
+    }
+    assert_eq!(app.create.tracks_visible, 4);
+    // Adding past the max is refused.
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    for _ in 0..7 {
+        handle_key(&mut app, key(KeyCode::Down));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert_eq!(app.create.tracks_visible, 4);
+    assert!(status(&app).contains("max"), "unexpected status: {}", status(&app));
+    // Removing an empty last track works.
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    for _ in 0..8 {
+        handle_key(&mut app, key(KeyCode::Down));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert_eq!(app.create.tracks_visible, 3);
+}
+
+#[test]
+fn remove_refuses_last_track_and_note_tracks() {
+    let mut app = test_app("remove-guard");
+    open_new(&mut app, "guards");
+    // Last track cannot go.
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    for _ in 0..8 {
+        handle_key(&mut app, key(KeyCode::Down));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert_eq!(app.create.tracks_visible, 1);
+    assert!(status(&app).contains("at least 1"), "unexpected status: {}", status(&app));
+    // Track with notes cannot go: a note on TR1 (decompile packs from TR1),
+    // then a new voice plus a note on TR2.
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    for _ in 0..7 {
+        handle_key(&mut app, key(KeyCode::Down));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Esc));
+    handle_key(&mut app, key(KeyCode::Esc));
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    assert!(has_note(&app, 1));
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    for _ in 0..8 {
+        handle_key(&mut app, key(KeyCode::Down));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert_eq!(app.create.tracks_visible, 2);
+    assert!(status(&app).contains("notes"), "unexpected status: {}", status(&app));
+}
+
+#[test]
+fn same_voice_overlap_refused_with_guidance() {
+    let mut app = test_app("clash");
+    open_new(&mut app, "clash");
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    assert!(has_note(&app, 0));
+    assert!(steps::steps_pattern(&app).is_some(), "one note must never strand the grid");
+    // Second track with the same default voice: the write is refused.
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    for _ in 0..7 {
+        handle_key(&mut app, key(KeyCode::Down));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Down));
+    assert_eq!(app.create.step_track, 1);
+    handle_key(&mut app, key(KeyCode::Left));
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    assert!(!has_note(&app, 1), "clashing write must be refused");
+    assert!(status(&app).contains("share one voice"), "unexpected status: {}", status(&app));
+    assert!(steps::steps_pattern(&app).is_some(), "refused write must not strand the grid");
+    // Picking a distinct voice unblocks the track.
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Esc));
+    handle_key(&mut app, key(KeyCode::Esc));
+    assert!(app.create.pending_voice[1].is_some(), "empty-track voice must park as pending");
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    assert!(has_note(&app, 1));
+    let pattern = steps::steps_pattern(&app).unwrap();
+    assert_ne!(pattern.tracks[0].instrument, pattern.tracks[1].instrument);
+}
+
+#[test]
+fn pending_voice_sticks_to_empty_track() {
+    let mut app = test_app("pending");
+    open_new(&mut app, "pending");
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Esc));
+    handle_key(&mut app, key(KeyCode::Esc));
+    assert!(app.create.open.as_ref().unwrap().body.events.is_empty());
+    let (instrument, _) = app.create.pending_voice[0].expect("voice must park as pending");
+    assert_eq!(instrument.as_str(), "bell");
+    // Reopening the editor shows the parked voice.
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert_eq!(app.create.editor.as_ref().unwrap().instrument.as_str(), "bell");
+    handle_key(&mut app, key(KeyCode::Esc));
+    handle_key(&mut app, key(KeyCode::Esc));
+    // The first note takes the parked voice.
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    let pattern = steps::steps_pattern(&app).unwrap();
+    assert_eq!(pattern.tracks[0].instrument.as_str(), "bell");
+    assert!(app.create.pending_voice[0].is_none());
 }

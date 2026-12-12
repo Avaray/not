@@ -525,7 +525,8 @@ fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
         header.push(Span::styled(center_text(&num, cell), style));
     }
     lines.push(Line::from(header));
-    for t in 0..TRACK_COUNT {
+    let visible = app.create.tracks_visible.min(TRACK_COUNT);
+    for t in 0..visible {
         let track = &pattern.tracks[t];
         let muted = app.create.steps_mute[t];
         let selected = app.create.step_track == t;
@@ -685,7 +686,8 @@ fn render_piano(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
 fn render_voice(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
     lines.push(Line::from(Span::styled("  track  name          instrument  mute  range    knobs (Up/Down select, Enter edits, p options)", palette::dim())));
     let pattern = steps::steps_pattern(app);
-    for t in 0..TRACK_COUNT {
+    let visible = app.create.tracks_visible.min(TRACK_COUNT);
+    for t in 0..visible {
         let (inst, name, color, range, knobs) = match &pattern {
             Some(p) => {
                 let track = &p.tracks[t];
@@ -775,7 +777,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         }
         KeyCode::Char('v') if drawer != Some(DrawerTab::Tracker) => open_tab(app, DrawerTab::Tracker),
         KeyCode::Char('p') if drawer == Some(DrawerTab::Voice) => {
-            crate::tui::create::open_track_menu(app, app.create.studio.voice_row.min(TRACK_COUNT - 1));
+            crate::tui::create::open_track_menu(app, app.create.studio.voice_row.min(app.create.tracks_visible.saturating_sub(1)));
         }
         // In the Piano tab the 'g'/'t' piano keys play notes instead of
         // switching the grid / tying; Esc returns to grid commands.
@@ -787,14 +789,15 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         KeyCode::Char('[') | KeyCode::Char(']') if drawer.is_none() => open_tab(app, app.create.studio.last_tab),
         KeyCode::Enter if drawer.is_none() => open_tab(app, DrawerTab::Voice),
         KeyCode::Enter if drawer == Some(DrawerTab::Voice) => {
-            app.create.step_track = app.create.studio.voice_row.min(TRACK_COUNT - 1);
+            app.create.step_track = app.create.studio.voice_row.min(app.create.tracks_visible.saturating_sub(1));
             steps::open_track_editor(app);
         }
         KeyCode::Up if drawer == Some(DrawerTab::Voice) => {
             app.create.studio.voice_row = app.create.studio.voice_row.saturating_sub(1);
         }
         KeyCode::Down if drawer == Some(DrawerTab::Voice) => {
-            app.create.studio.voice_row = (app.create.studio.voice_row + 1).min(TRACK_COUNT - 1);
+            let max = app.create.tracks_visible.saturating_sub(1);
+            app.create.studio.voice_row = (app.create.studio.voice_row + 1).min(max);
         }
         KeyCode::Char(c) if drawer == Some(DrawerTab::Voice) && steps::is_piano_key(c) && c.is_lowercase() => {
             app.status("notes are written on the grid (Esc) — Shift+key only auditions");
@@ -880,6 +883,9 @@ pub fn handle_mouse(app: &mut App, mouse: MouseEvent) {
             let layout = studio_layout(area, app.create.studio.drawer.is_some());
             let Some(geom) = grid_geom(layout.grid) else { return };
             if let Some(GridHit::Cell { track, step }) = grid_hit(&geom, col, row) {
+                if track >= app.create.tracks_visible.min(TRACK_COUNT) {
+                    return;
+                }
                 app.create.step_track = track;
                 app.create.step_pos = step;
                 if let Some((at, asal)) = app.create.studio.paint_anchor.take()
@@ -923,7 +929,9 @@ fn mouse_down(app: &mut App, area: Rect, col: u16, row: u16) {
         return;
     }
     let Some(geom) = grid_geom(layout.grid) else { return };
+    let visible = app.create.tracks_visible.min(TRACK_COUNT);
     match grid_hit(&geom, col, row) {
+        Some(GridHit::Header { track, .. }) | Some(GridHit::Cell { track, .. }) if track >= visible => {}
         Some(GridHit::Header { track, mute }) => {
             if mute {
                 toggle_mute(app, track);
@@ -972,6 +980,9 @@ fn mouse_drawer(app: &mut App, drawer: Rect, col: u16, row: u16) {
         Some(DrawerTab::Voice) => {
             let geom = voice_geom(content);
             if let Some(hit) = voice_hit(&geom, col, row) {
+                if hit.row >= app.create.tracks_visible.min(TRACK_COUNT) {
+                    return;
+                }
                 app.create.studio.voice_row = hit.row;
                 app.create.step_track = hit.row;
                 if hit.mute {

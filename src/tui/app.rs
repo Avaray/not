@@ -333,15 +333,20 @@ impl App {
                 self.create.steps_octave = octaves;
                 self.create.focus = crate::tui::create::CreateFocus::Steps;
                 self.create.studio.drawer = None;
+                let used = self.create.open.as_ref().and_then(|open| crate::model::pattern::decompile_with_spb(&open.body.kit, &open.body.events, res)).map(|pattern| pattern.tracks.iter().filter(|t| t.steps.iter().any(|s| matches!(s, crate::model::pattern::Step::Note(_)))).count()).unwrap_or(0);
+                self.create.tracks_visible = used.max(1);
             }
             None => {
                 self.create.steps_res = 4;
                 self.create.steps_octave = [4; crate::model::pattern::TRACK_COUNT];
                 self.create.focus = crate::tui::create::CreateFocus::Tracker;
                 self.create.studio.drawer = Some(crate::tui::studio::DrawerTab::Tracker);
+                self.create.tracks_visible = crate::model::pattern::TRACK_COUNT;
                 self.status("off-grid timing — Tracker view");
             }
         }
+        self.create.pending_voice = [None; crate::model::pattern::TRACK_COUNT];
+        self.create.studio.voice_row = 0;
         self.audio.clear_cache();
         self.view = View::Create;
     }
@@ -365,6 +370,9 @@ impl App {
         self.create.steps_res = 4;
         self.create.steps_mute = [false; crate::model::pattern::TRACK_COUNT];
         self.create.steps_octave = [4; crate::model::pattern::TRACK_COUNT];
+        self.create.tracks_visible = 1;
+        self.create.pending_voice = [None; crate::model::pattern::TRACK_COUNT];
+        self.create.studio.voice_row = 0;
         self.status(format!("new melody '{name}' (Ctrl+S to save)"));
     }
 

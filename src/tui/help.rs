@@ -25,7 +25,7 @@ pub fn help_lines(view: View, experimental_ui: bool) -> Vec<(&'static str, &'sta
             ("Space / l", "play-stop / loop"),
             ("^S ^Z ^Y", "save / undo / redo"),
             ("c", "clear all notes (undoable)"),
-            ("p", "track options (name, color, octave, mute, clear)"),
+            ("p", "track options (voice, name, color, mute, clear, add/remove)"),
             ("Esc", "back to Manager"),
             ("n / N / D", "rename / new melody / edit description"),
         ]),

@@ -53,6 +53,9 @@ pub struct CreateState {
     pub steps_octave: [i8; TRACK_COUNT],
     pub studio: super::studio::StudioState,
     pub last_piano: Option<(char, std::time::Instant)>,
+    pub tracks_visible: usize,
+    /// Voice picked for an empty track, until its first note lands in the kit.
+    pub pending_voice: [Option<(crate::model::InstrumentId, crate::model::Tweaks)>; TRACK_COUNT],
 }
 
 impl Default for UndoStack<MelodyBody> {
@@ -85,6 +88,8 @@ impl Default for CreateState {
             steps_octave: [4; TRACK_COUNT],
             studio: super::studio::StudioState::default(),
             last_piano: None,
+            tracks_visible: TRACK_COUNT,
+            pending_voice: [None; TRACK_COUNT],
         }
     }
 }
@@ -361,6 +366,7 @@ fn mutate(app: &mut App, op: impl FnOnce(OpenMut) -> bool) {
         if let Some(open) = app.create.open.as_mut() {
             open.dirty = true;
         }
+        steps::fit_tracks_visible(app);
     } else {
         app.status("cannot do that here (overlap or limit)");
     }
@@ -374,6 +380,7 @@ fn mutate_always(app: &mut App, op: impl FnOnce(OpenMut)) {
     if let Some(open) = app.create.open.as_mut() {
         open.dirty = true;
     }
+    steps::fit_tracks_visible(app);
 }
 
 fn toggle_preview(app: &mut App) {
@@ -417,6 +424,7 @@ fn undo(app: &mut App) {
         open.body = previous;
         open.dirty = true;
         app.audio.clear_cache();
+        steps::fit_tracks_visible(app);
     } else {
         app.status("nothing to undo");
     }
@@ -428,6 +436,7 @@ fn redo(app: &mut App) {
         open.body = next;
         open.dirty = true;
         app.audio.clear_cache();
+        steps::fit_tracks_visible(app);
     } else {
         app.status("nothing to redo");
     }
@@ -441,7 +450,18 @@ pub(crate) fn open_track_menu(app: &mut App, track: usize) {
     let meta = &open.body.track_meta[track];
     let name = meta.label.clone().unwrap_or_else(|| "auto".to_string());
     let color = if meta.color.is_some() { "custom" } else { "auto" };
-    let items = vec![format!("Instrument: {instrument}"), format!("Name: {name}"), format!("Color: {color}"), format!("Octave down (now {})", app.create.steps_octave[track]), format!("Octave up (now {})", app.create.steps_octave[track]), if app.create.steps_mute[track] { "Unmute track".to_string() } else { "Mute track".to_string() }, "Clear track notes".to_string()];
+    let visible = app.create.tracks_visible;
+    let items = vec![
+        format!("Instrument: {instrument}"),
+        format!("Name: {name}"),
+        format!("Color: {color}"),
+        format!("Octave down (now {})", app.create.steps_octave[track]),
+        format!("Octave up (now {})", app.create.steps_octave[track]),
+        if app.create.steps_mute[track] { "Unmute track".to_string() } else { "Mute track".to_string() },
+        "Clear track notes".to_string(),
+        if visible >= TRACK_COUNT { "Add track (max 4)".to_string() } else { "Add track".to_string() },
+        format!("Remove TR{visible}"),
+    ];
     app.create.popup = Some(Popup::List(ListSelect::new(&format!("TR{} options", track + 1), items)));
     app.create.popup_action = Some(CreatePopupAction::TrackMenu { track });
 }
@@ -485,6 +505,36 @@ fn clear_track_notes(app: &mut App, track: usize) {
     if steps::apply_pattern(app, &pattern) {
         app.status(format!("TR{} cleared (^Z to undo)", track + 1));
     }
+}
+
+fn add_track(app: &mut App) {
+    if app.create.tracks_visible >= TRACK_COUNT {
+        app.status("already 4 tracks (max)");
+    } else {
+        app.create.tracks_visible += 1;
+        app.status(format!("TR{} added — pick a voice (p), then write", app.create.tracks_visible));
+    }
+}
+
+fn remove_track(app: &mut App) {
+    let visible = app.create.tracks_visible;
+    if visible <= 1 {
+        app.status("a melody needs at least 1 track");
+        return;
+    }
+    let Some(pattern) = steps::steps_pattern(app) else {
+        app.status("off-grid content — Tracker only");
+        return;
+    };
+    if pattern.tracks[visible - 1].steps.iter().any(|s| matches!(s, crate::model::pattern::Step::Note(_))) {
+        app.status(format!("TR{visible} has notes — clear it first (menu)"));
+        return;
+    }
+    app.create.tracks_visible = visible - 1;
+    app.create.pending_voice[visible - 1] = None;
+    app.create.step_track = app.create.step_track.min(visible - 2);
+    app.create.studio.voice_row = app.create.studio.voice_row.min(visible - 2);
+    app.status(format!("TR{visible} removed"));
 }
 
 pub(crate) fn clear_melody(app: &mut App) {
@@ -560,7 +610,10 @@ fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
                     app.create.steps_mute[track] = !app.create.steps_mute[track];
                     app.status(if app.create.steps_mute[track] { format!("TR{} muted (preview only)", track + 1) } else { format!("TR{} unmuted", track + 1) });
                 }
-                _ => clear_track_notes(app, track),
+                6 => clear_track_notes(app, track),
+                7 => add_track(app),
+                8 => remove_track(app),
+                _ => {}
             }
         }
         (CreatePopupAction::TrackName { track }, PopupValue::Text(name)) => set_track_label(app, track.min(TRACK_COUNT - 1), Some(name)),

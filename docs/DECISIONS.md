@@ -53,3 +53,7 @@ Date: 2026-12-12 · Context: the dotted Steps grid looks poor and the always-vis
 ### DEC-013 — Positional per-track display metadata
 
 Date: 2026-12-12 · Context: tracks needed custom names and accent colors. Decision: `MelodyBody.track_meta` (4 slots, serde-defaulted, omitted when empty) stores label + palette index per track position — same positional semantics as step mutes/octaves, so heavy edits that reorder voices can shift labels with their slots. Consequences: old files load unchanged; empty tracks keep their names; voice edits never drop labels.
+
+### DEC-014 — Visible track count with pending empty-track voices
+
+Date: 2026-12-12 · Context: 4 rows always shown even for single-voice melodies, and writing a same-voice note onto another default-voice track stranded the grid on the off-grid screen (overlaps decompile to None). Decision: session-level `tracks_visible` auto-fits to used tracks on open, grows on write, shrinks only via explicit Remove (never the last or a non-empty track); `apply_pattern` refuses same-voice overlaps with guidance, and voices picked for empty tracks park in session `pending_voice` until the first note (the kit has no pads to hold them). Consequences: melodies open at their natural size; the off-grid screen is unreachable by normal grid edits; pending voices are session-only, like mutes.

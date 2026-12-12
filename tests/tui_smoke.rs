@@ -291,9 +291,11 @@ fn create_with_open_melody_shows_steps() {
     assert!(!text.contains("No melody open"), "steps view must not show empty hint:\n{text}");
     assert!(text.contains("Steps 1/16"), "grid title missing:\n{text}");
     assert!(text.contains("3/12 voices"), "voice budget missing:\n{text}");
-    for row in ["TR1", "TR2", "TR3", "TR4"] {
+    assert_eq!(app.create.tracks_visible, 3, "demo uses 3 tracks");
+    for row in ["TR1", "TR2", "TR3"] {
         assert!(text.contains(row), "track row {row} missing:\n{text}");
     }
+    assert!(!text.contains("TR4"), "unused TR4 must stay hidden:\n{text}");
     assert!(text.contains("bell"), "demo track voices missing:\n{text}");
 }
 

@@ -84,6 +84,13 @@ pub fn steps_pattern(app: &App) -> Option<Pattern> {
     for (track, muted) in pattern.tracks.iter_mut().zip(app.create.steps_mute.iter()) {
         track.muted = *muted;
     }
+    for (t, track) in pattern.tracks.iter_mut().enumerate() {
+        let empty = !track.steps.iter().any(|s| matches!(s, Step::Note(_)));
+        if empty && let Some((instrument, tweaks)) = app.create.pending_voice[t] {
+            track.instrument = instrument;
+            track.tweaks = tweaks;
+        }
+    }
     Some(pattern)
 }
 
@@ -97,18 +104,78 @@ pub fn apply_pattern(app: &mut App, pattern: &Pattern) -> bool {
             return false;
         }
     };
+    // Roundtrip guard: same-voice overlaps decompile to None and would strand
+    // the grid on the off-grid screen — refuse with guidance instead.
+    if pattern::decompile_with_spb(&kit, &events, pattern.steps_per_beat).is_none() {
+        if let Some((a, b)) = find_voice_clash(pattern) {
+            app.status(format!("TR{} and TR{} share one voice and overlap — change a voice (p) or move the notes", a + 1, b + 1));
+        } else {
+            app.status("that edit breaks the grid — use Tracker");
+        }
+        return false;
+    }
     let Some(open) = app.create.open.as_mut() else { return false };
     app.create.undo.push(open.body.clone());
     open.body.kit = kit;
     open.body.events = events;
     open.dirty = true;
+    for (t, track) in pattern.tracks.iter().enumerate() {
+        if track.steps.iter().any(|s| matches!(s, Step::Note(_))) {
+            app.create.pending_voice[t] = None;
+            app.create.tracks_visible = app.create.tracks_visible.max(t + 1);
+        }
+    }
     true
+}
+
+/// Sounding runs (start, end-exclusive) of one step row, ties included.
+fn track_runs_steps(steps: &[Step; STEP_COUNT]) -> Vec<(usize, usize)> {
+    let mut runs = Vec::new();
+    let mut s = 0;
+    while s < STEP_COUNT {
+        if matches!(steps[s], Step::Note(_)) {
+            let mut end = s + 1;
+            while end < STEP_COUNT && steps[end] == Step::Tie {
+                end += 1;
+            }
+            runs.push((s, end));
+            s = end;
+        } else {
+            s += 1;
+        }
+    }
+    runs
+}
+
+/// First track pair sharing one voice with overlapping notes, if any.
+fn find_voice_clash(pattern: &Pattern) -> Option<(usize, usize)> {
+    for a in 0..TRACK_COUNT {
+        for b in (a + 1)..TRACK_COUNT {
+            let (ta, tb) = (&pattern.tracks[a], &pattern.tracks[b]);
+            if ta.instrument != tb.instrument || ta.tweaks != tb.tweaks {
+                continue;
+            }
+            let (ra, rb) = (track_runs_steps(&ta.steps), track_runs_steps(&tb.steps));
+            if ra.iter().any(|&(s1, e1)| rb.iter().any(|&(s2, e2)| s1 < e2 && s2 < e1)) {
+                return Some((a, b));
+            }
+        }
+    }
+    None
+}
+
+/// Raise the visible track count to fit the music (never hides).
+pub fn fit_tracks_visible(app: &mut App) {
+    if let Some(pattern) = steps_pattern(app) {
+        let used = pattern.tracks.iter().filter(|t| t.steps.iter().any(|s| matches!(s, Step::Note(_)))).count();
+        app.create.tracks_visible = app.create.tracks_visible.max(used.max(1));
+    }
 }
 
 pub fn steps_key(app: &mut App, key: KeyEvent) {
     match key.code {
         KeyCode::Up => app.create.step_track = app.create.step_track.saturating_sub(1),
-        KeyCode::Down => app.create.step_track = (app.create.step_track + 1).min(TRACK_COUNT - 1),
+        KeyCode::Down => app.create.step_track = (app.create.step_track + 1).min(app.create.tracks_visible.saturating_sub(1)),
         KeyCode::Left => app.create.step_pos = app.create.step_pos.saturating_sub(1),
         KeyCode::Right => app.create.step_pos = (app.create.step_pos + 1).min(STEP_COUNT - 1),
         KeyCode::Backspace => clear_step(app),
@@ -344,6 +411,12 @@ pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) 
     if track.instrument == voice.instrument && track.tweaks == voice.tweaks {
         return true;
     }
+    // Empty tracks have no pads to hold a voice: park it until the first note.
+    if !track.steps.iter().any(|s| matches!(s, Step::Note(_))) {
+        app.create.pending_voice[track_idx] = Some((voice.instrument, voice.tweaks));
+        app.status(format!("TR{} voice set — write a note to use it", track_idx + 1));
+        return true;
+    }
     let (lo, hi) = voice.instrument.note_range();
     if track.steps.iter().any(|s| matches!(s, Step::Note(n) if *n < lo || *n > hi)) {
         app.status(format!("track notes out of {} range ({}-{}) — z/x octave first", voice.instrument.as_str(), note_name(lo), note_name(hi)));
@@ -357,6 +430,7 @@ pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) 
     let track = &mut pattern.tracks[track_idx];
     track.instrument = voice.instrument;
     track.tweaks = voice.tweaks;
+    app.create.pending_voice[track_idx] = None;
     if apply_pattern(app, &pattern) {
         app.audio.clear_cache();
     }
@@ -397,7 +471,7 @@ pub fn render_steps(frame: &mut Frame, app: &App, area: Rect) {
         None
     };
     let mut lines = Vec::new();
-    for (t, track) in pattern.tracks.iter().enumerate() {
+    for (t, track) in pattern.tracks.iter().enumerate().take(app.create.tracks_visible.min(TRACK_COUNT)) {
         let selected_track = t == app.create.step_track;
         let marker = if selected_track { "▸" } else { " " };
         let mute = if track.muted { "M" } else { " " };
