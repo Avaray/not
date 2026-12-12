@@ -30,5 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Track voice editor (`Enter` on the grid): 24 instruments, 7 macro-knobs, load/save library sounds, validated on close.
 - Global transpose (`-`/`=`/`_`/`+`) moved to the step grid.
 
+### Changed
+- All 31 factory melodies quantized to the step grid (max shift 7 ticks, same notes/tempo/mix), so every one opens in the Steps editor; warning-d's stacked dyads moved to a split voice (cloned pad, pan 65).
+
 ### Removed
 - Pads, live recording, keymap and mouse settings, metronome, mood scales and kit presets (model, factory assets, exchange import, library tab); the kit+events format, engine and 31 factory melodies are unchanged.

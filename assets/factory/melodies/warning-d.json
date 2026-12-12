@@ -42,14 +42,14 @@
       },
       {
         "instrument": "blip",
-        "note": 93,
+        "note": 97,
         "tweaks": {
           "level": 100,
           "brightness": 50,
           "decay": 50,
           "detune": 50,
           "grit": 50,
-          "pan": 50,
+          "pan": 65,
           "reso": 0
         }
       },
@@ -175,33 +175,33 @@
   "events": [
     {
       "start": 0,
-      "len": 14,
+      "len": 12,
       "pad": 0
     },
     {
       "start": 0,
-      "len": 14,
-      "pad": 1
+      "len": 12,
+      "pad": 2
     },
     {
       "start": 24,
-      "len": 14,
+      "len": 12,
       "pad": 0
     },
     {
       "start": 24,
-      "len": 14,
-      "pad": 1
+      "len": 12,
+      "pad": 2
     },
     {
       "start": 48,
-      "len": 14,
+      "len": 12,
       "pad": 0
     },
     {
       "start": 48,
-      "len": 14,
-      "pad": 1
+      "len": 12,
+      "pad": 2
     }
   ]
 }

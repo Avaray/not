@@ -175,12 +175,12 @@
   "events": [
     {
       "start": 0,
-      "len": 14,
+      "len": 12,
       "pad": 0
     },
     {
-      "start": 19,
-      "len": 58,
+      "start": 24,
+      "len": 48,
       "pad": 1
     }
   ]
