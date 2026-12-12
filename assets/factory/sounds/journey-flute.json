@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "triangle",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "tri",
+      "noise_mix": 0.08,
+      "noise_decay_ms": 50,
+      "noise_sustain": 1.0,
+      "attack_ms": 150,
+      "decay_ms": 200,
+      "sustain_level": 0.8,
+      "release_ms": 400,
+      "cutoff_hz": 1986.6,
+      "mono": true
+    }
+  },
+  "notes": "Low flute: tri+noise .08 LP 2k E 150/200/0.8/400; breath env guessed"
+}

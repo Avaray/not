@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "square",
+  "note": 60,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "karplus": true,
+      "karplus_damping": 0.993,
+      "attack_ms": 2,
+      "decay_ms": 2000,
+      "sustain_level": 1.0,
+      "release_ms": 2000,
+      "cutoff_hz": 3895.9,
+      "verb_mix": 0.4,
+      "gain": 0.8,
+      "mono": true
+    }
+  },
+  "notes": "Harp: KS 2000 LP 4k rev .4; damping/release guessed"
+}

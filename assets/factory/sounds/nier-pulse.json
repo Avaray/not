@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "kick",
+  "note": 33,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "pitch_drop_st": 12,
+      "pitch_drop_ms": 30,
+      "attack_ms": 2,
+      "decay_ms": 400,
+      "sustain_level": 0.0,
+      "release_ms": 400,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Low pulse: sin A1 drop 12/30 E 2/400/0/400"
+}

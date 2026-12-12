@@ -1,0 +1,29 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "brass",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "fm_ratio": 1,
+      "fm_index": 1.91,
+      "attack_ms": 2,
+      "decay_ms": 1500,
+      "sustain_level": 0.0,
+      "release_ms": 300,
+      "cutoff_hz": 15000.0,
+      "mono": true
+    }
+  },
+  "notes": "Soft piano: sin FM r1 i1.2 E 2/1500/0/300"
+}

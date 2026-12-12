@@ -1,0 +1,35 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "blip",
+  "note": 81,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "sine",
+      "osc_b": "tri",
+      "osc_mix": 0.5,
+      "pitch_drop_st": -3,
+      "pitch_drop_ms": 60,
+      "vibrato_rate_hz": 9,
+      "vibrato_cents": 40,
+      "vibrato_delay_ms": 0,
+      "attack_ms": 8,
+      "decay_ms": 350,
+      "sustain_level": 0.0,
+      "release_ms": 200,
+      "cutoff_hz": 15000.0,
+      "verb_mix": 0.5,
+      "mono": true
+    }
+  },
+  "notes": "Bright call: sin+tri rise 3/60 vib 9/0.4/0 rev .5 E 8/350/0/200; osc mix guessed"
+}

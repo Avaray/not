@@ -1,0 +1,33 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "brass",
+  "note": 74,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "attack_ms": 500,
+      "decay_ms": 300,
+      "sustain_level": 0.8,
+      "release_ms": 900,
+      "cutoff_hz": 799.1,
+      "resonance": 0.6,
+      "keytrack": 0.0,
+      "vibrato_rate_hz": 5,
+      "vibrato_cents": 30,
+      "vibrato_delay_ms": 350,
+      "verb_mix": 0.55,
+      "mono": true
+    }
+  },
+  "notes": "Distant voice: saw LP 800 Q5 keytrack 0 vib 5/0.3/350 rev .55 E 500/300/0.8/900"
+}

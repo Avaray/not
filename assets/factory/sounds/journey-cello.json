@@ -1,0 +1,38 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "brass",
+  "note": 50,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "noise_mix": 0.02,
+      "noise_decay_ms": 50,
+      "noise_sustain": 1.0,
+      "attack_ms": 180,
+      "decay_ms": 300,
+      "sustain_level": 0.85,
+      "release_ms": 500,
+      "cutoff_hz": 1593.1,
+      "resonance": 0.13,
+      "hp_cutoff_hz": 88.9,
+      "glide_ms": 90,
+      "glide_from_st": -3,
+      "vibrato_rate_hz": 5,
+      "vibrato_cents": 25,
+      "vibrato_delay_ms": 350,
+      "verb_mix": 0.35,
+      "mono": true
+    }
+  },
+  "notes": "Solo cello: saw+noise .02 LP 1.6k Q1.5 HP 90 glide 90 vib 5/0.25/350 rev .35 E 180/300/0.85/500; bow noise/glide from guessed"
+}

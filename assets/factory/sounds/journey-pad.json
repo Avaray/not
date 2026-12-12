@@ -1,0 +1,30 @@
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "brass",
+  "note": 62,
+  "tweaks": {
+    "level": 100,
+    "brightness": 50,
+    "decay": 50,
+    "detune": 50,
+    "grit": 50,
+    "pan": 50,
+    "reso": 0
+  },
+  "voice": {
+    "main": {
+      "osc_a": "saw",
+      "osc_b": "saw",
+      "osc_mix": 0.5,
+      "detune_cents": 8,
+      "attack_ms": 900,
+      "decay_ms": 500,
+      "sustain_level": 0.8,
+      "release_ms": 1200,
+      "cutoff_hz": 1197.1,
+      "chorus_mix": 0.3
+    }
+  },
+  "notes": "Desert pad: saw+saw st cho LP 1.2k E 900/500/0.8/1200; detune/chorus guessed"
+}
