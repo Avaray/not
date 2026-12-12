@@ -8,6 +8,8 @@ use std::time::{Duration, Instant};
 
 const PAD_PREVIEW_SEC: f32 = 1.2;
 const PAD_RELEASE_FADE_MS: u32 = 25;
+/// Re-trigger margin after a gated audition buffer ends.
+const TAP_FREE_MS: u64 = 50;
 
 #[derive(Hash, PartialEq, Eq, Clone, Copy)]
 struct PadKey {
@@ -20,11 +22,12 @@ struct PadKey {
     grit: u8,
     pan: u8,
     reso: u8,
+    gate_ms: u32,
 }
 
 impl PadKey {
-    fn of(pad: &Pad) -> Self {
-        Self { instrument: pad.instrument as u8, note: pad.note, level: pad.tweaks.level, brightness: pad.tweaks.brightness, decay: pad.tweaks.decay, detune: pad.tweaks.detune, grit: pad.tweaks.grit, pan: pad.tweaks.pan, reso: pad.tweaks.reso }
+    fn of(pad: &Pad, gate_ms: u32) -> Self {
+        Self { instrument: pad.instrument as u8, note: pad.note, level: pad.tweaks.level, brightness: pad.tweaks.brightness, decay: pad.tweaks.decay, detune: pad.tweaks.detune, grit: pad.tweaks.grit, pan: pad.tweaks.pan, reso: pad.tweaks.reso, gate_ms }
     }
 }
 
@@ -40,7 +43,7 @@ pub struct TuiAudio {
     generation: u64,
     preview: Option<Preview>,
     next_id: u64,
-    held: HashMap<usize, u64>,
+    held: HashMap<usize, (u64, Option<Instant>)>,
 }
 
 impl TuiAudio {
@@ -57,12 +60,13 @@ impl TuiAudio {
         self.output.set_master(volume);
     }
 
-    fn buffer_for(&mut self, pad: &Pad) -> SharedBuffer {
-        let key = PadKey::of(pad);
+    fn buffer_for(&mut self, pad: &Pad, gate_ms: u32) -> SharedBuffer {
+        let key = PadKey::of(pad, gate_ms);
         if let Some(hit) = self.pad_cache.lock().ok().and_then(|cache| cache.get(&key).cloned()) {
             return hit;
         }
-        let buffer: SharedBuffer = Arc::new(render_pad(pad, PAD_PREVIEW_SEC, self.output.sample_rate()));
+        let seconds = if gate_ms == u32::MAX { PAD_PREVIEW_SEC } else { gate_ms.max(1) as f32 / 1000.0 };
+        let buffer: SharedBuffer = Arc::new(render_pad(pad, seconds, self.output.sample_rate()));
         if let Ok(mut cache) = self.pad_cache.lock() {
             cache.insert(key, buffer.clone());
         }
@@ -70,7 +74,7 @@ impl TuiAudio {
     }
 
     pub fn play_pad(&mut self, pad: &Pad) {
-        let buffer = self.buffer_for(pad);
+        let buffer = self.buffer_for(pad, u32::MAX);
         let id = self.alloc_id();
         let _ = self.output.play(id, buffer, 1.0);
     }
@@ -81,21 +85,37 @@ impl TuiAudio {
         if self.held.contains_key(&index) {
             return;
         }
-        let buffer = self.buffer_for(pad);
+        let buffer = self.buffer_for(pad, u32::MAX);
         let id = self.alloc_id();
         if self.output.play(id, buffer, 1.0).is_ok() {
-            self.held.insert(index, id);
+            self.held.insert(index, (id, None));
+        }
+    }
+
+    /// One-shot audition gated to `gate_ms` (a step in the sequencer), so
+    /// the piano preview sounds exactly like the placed note. Re-presses are
+    /// swallowed until the buffer ends; [`Self::poll`] frees the slot.
+    pub fn tap_pad(&mut self, index: usize, pad: &Pad, gate_ms: u32) {
+        if self.held.contains_key(&index) {
+            return;
+        }
+        let buffer = self.buffer_for(pad, gate_ms);
+        let id = self.alloc_id();
+        if self.output.play(id, buffer.clone(), 1.0).is_ok() {
+            let play_ms = buffer.len() as u64 * 1000 / self.output.sample_rate() as u64;
+            let free_at = Instant::now() + Duration::from_millis(play_ms + TAP_FREE_MS);
+            self.held.insert(index, (id, Some(free_at)));
         }
     }
 
     pub fn release_pad(&mut self, index: usize) {
-        if let Some(id) = self.held.remove(&index) {
+        if let Some((id, _)) = self.held.remove(&index) {
             self.output.stop(id, PAD_RELEASE_FADE_MS);
         }
     }
 
     pub fn stop_pads(&mut self) {
-        for (_, id) in std::mem::take(&mut self.held) {
+        for (_, (id, _)) in std::mem::take(&mut self.held) {
             self.output.stop(id, PAD_RELEASE_FADE_MS);
         }
     }
@@ -112,7 +132,7 @@ impl TuiAudio {
         let pads = pads.to_vec();
         std::thread::spawn(move || {
             for pad in pads {
-                let key = PadKey::of(&pad);
+                let key = PadKey::of(&pad, u32::MAX);
                 let already = cache.lock().map(|c| c.contains_key(&key)).unwrap_or(true);
                 if already {
                     continue;
@@ -147,8 +167,10 @@ impl TuiAudio {
             if self.preview.as_ref().is_some_and(|preview| preview.id == id) {
                 self.preview = None;
             }
-            self.held.retain(|_, held_id| *held_id != id);
+            self.held.retain(|_, (held_id, _)| *held_id != id);
         }
+        let now = Instant::now();
+        self.held.retain(|_, (_, free_at)| free_at.is_none_or(|at| at > now));
     }
 
     pub fn position(&self) -> Option<Duration> {
@@ -212,5 +234,24 @@ mod tests {
         audio.stop_pads();
         assert!(!audio.pad_held(0));
         assert!(!audio.pad_held(3));
+    }
+
+    #[test]
+    fn tap_holds_until_released() {
+        let mut audio = audio();
+        audio.tap_pad(0, &pad(), 50);
+        assert!(audio.pad_held(0));
+        audio.tap_pad(0, &pad(), 50);
+        assert_eq!(audio.held.len(), 1);
+        audio.release_pad(0);
+        assert!(!audio.pad_held(0));
+    }
+
+    #[test]
+    fn gated_buffer_is_shorter_than_preview() {
+        let full = render_pad(&pad(), 1.2, 44100);
+        let gated = render_pad(&pad(), 0.05, 44100);
+        assert!(gated.len() < full.len());
+        assert!(gated.len() > 44100 * 5 / 100);
     }
 }

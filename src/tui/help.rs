@@ -24,6 +24,7 @@ pub fn help_lines(view: View, experimental_ui: bool) -> Vec<(&'static str, &'sta
             ("g / v", "snap grid / multi-select"),
             ("Space / l", "play-stop / loop"),
             ("^S ^Z ^Y", "save / undo / redo"),
+            ("Esc", "back to Manager"),
             ("n / N / D", "rename / new melody / edit description"),
         ]),
         View::Library => lines.extend([("Tab", "melodies / sounds"), ("Enter", "open melody / preview sound"), ("Space / p", "preview"), ("u", "copy to my library")]),
@@ -36,7 +37,7 @@ pub fn help_lines(view: View, experimental_ui: bool) -> Vec<(&'static str, &'sta
                 *action = "voice panel, then track editor";
             }
         }
-        lines.extend([("Esc", "close panel, back to grid"), ("[ ] / v", "cycle panels / tracker panel"), ("click / drag", "paint note / draw-erase on grid"), ("panels", "clickable transport, piano, voice, song")]);
+        lines.extend([("Esc", "close panel, then back to Manager"), ("[ ] / v", "cycle panels / tracker panel"), ("click / drag", "paint note / draw-erase on grid"), ("panels", "clickable transport, piano, voice, song")]);
     }
     lines
 }

@@ -151,6 +151,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         return;
     }
     match key.code {
+        KeyCode::Esc => app.back_to_manager(),
         KeyCode::Tab => {
             app.create.focus = match app.create.focus {
                 CreateFocus::Steps => CreateFocus::Tracker,

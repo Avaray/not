@@ -369,11 +369,11 @@ pub fn voice_hit(geom: &VoiceGeom, col: u16, row: u16) -> Option<VoiceHit> {
 
 pub fn status_hints(app: &App) -> &'static str {
     match app.create.studio.drawer {
-        None => "a-l write · t tie · m mute · z/x oct · g grid · Enter voice · Tab panels · Space play · ^S · v tracker · ?",
-        Some(DrawerTab::Piano) => "click/keys play+write · z/x octave · Tab next panel · Esc grid · Space play",
-        Some(DrawerTab::Voice) => "Up/Down track · Enter edit · Tab next panel · Esc grid",
-        Some(DrawerTab::Song) => "← → field · - + adjust · D rename · Tab next panel · Esc grid",
-        Some(DrawerTab::Tracker) => "Ins add · Del · [ ] move · + - len · , . voice · Tab next panel · Esc grid",
+        None => "a-l write · t tie · m mute · z/x oct · g grid · Enter · Tab panels · Space ^S ^Z ^Y · v tracker · Esc back · ?",
+        Some(DrawerTab::Piano) => "click/keys play+write · z/x octave · Tab next · Esc grid · Space ^Z ^Y",
+        Some(DrawerTab::Voice) => "Up/Down track · Enter edit · Tab next · Esc grid · ^Z ^Y",
+        Some(DrawerTab::Song) => "← → field · - + adjust · D text · Tab next · Esc grid · ^Z ^Y",
+        Some(DrawerTab::Tracker) => "Ins add · Del · [ ] move · + - len · Tab next · Esc grid · ^Z ^Y",
     }
 }
 
@@ -736,8 +736,12 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
             Some(tab) => open_tab(app, tab.next()),
         },
         KeyCode::Esc => {
-            app.create.studio.drawer = None;
-            app.create.focus = CreateFocus::Steps;
+            if app.create.studio.drawer.is_some() {
+                app.create.studio.drawer = None;
+                app.create.focus = CreateFocus::Steps;
+            } else {
+                app.back_to_manager();
+            }
         }
         KeyCode::Char('v') if drawer != Some(DrawerTab::Tracker) => open_tab(app, DrawerTab::Tracker),
         KeyCode::Char('[') if drawer.is_some_and(|t| t != DrawerTab::Tracker) => open_tab(app, drawer.unwrap().prev()),

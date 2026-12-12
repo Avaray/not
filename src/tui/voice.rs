@@ -185,9 +185,13 @@ fn apply_note_text(app: &mut App, editor: &mut VoiceEditor) {
     }
 }
 
+/// Audition slot that never collides with step-track slots 0..4.
+const EDITOR_TAP_SLOT: usize = 8;
+
 fn apply_live(app: &mut App, editor: &VoiceEditor) {
     app.audio.clear_cache();
-    app.audio.play_pad(&editor.to_pad());
+    let gate_ms = app.create.open.as_ref().map(|open| (crate::model::pattern::step_ticks(app.create.steps_res) as f32 * ms_per_tick(open.body.tempo)) as u32).unwrap_or(120);
+    app.audio.tap_pad(EDITOR_TAP_SLOT, &editor.to_pad(), gate_ms);
 }
 
 pub fn render_editor(frame: &mut Frame, area: Rect, editor: &VoiceEditor) {

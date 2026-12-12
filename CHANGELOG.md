@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - All 31 factory melodies quantized to the step grid (max shift 7 ticks, same notes/tempo/mix), so every one opens in the Steps editor; warning-d's stacked dyads moved to a split voice (cloned pad, pan 65).
+- Piano audition (keyboard and clickable piano) is gated to exactly one step, so the preview sounds like the placed note instead of droning until key release.
+- `Esc` in Create goes back to the Manager (studio: closes the drawer first); undo/redo (`Ctrl+Z`/`Ctrl+Y`) is now advertised in the Create footer hints.
 
 ### Removed
 - Pads, live recording, keymap and mouse settings, metronome, mood scales and kit presets (model, factory assets, exchange import, library tab); the kit+events format, engine and 31 factory melodies are unchanged.

@@ -154,6 +154,43 @@ fn tab_cycles_drawer_tabs_and_esc_closes() {
 }
 
 #[test]
+fn esc_closes_drawer_then_leaves_to_manager() {
+    let mut app = test_app("esc-leaves");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Tab));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Piano));
+    handle_key(&mut app, key(KeyCode::Esc));
+    assert_eq!(app.create.studio.drawer, None);
+    assert_eq!(app.view, View::Create);
+    handle_key(&mut app, key(KeyCode::Esc));
+    assert_eq!(app.view, View::Manager);
+}
+
+#[test]
+fn classic_esc_leaves_to_manager() {
+    let mut app = test_app("classic-esc");
+    open_step_a(&mut app);
+    app.experimental_ui = false;
+    app.handle_key(key(KeyCode::Esc));
+    assert_eq!(app.view, View::Manager);
+}
+
+#[test]
+fn undo_redo_roundtrips_a_written_note() {
+    let mut app = test_app("undo-note");
+    open_step_a(&mut app);
+    app.create.step_track = 0;
+    app.create.step_pos = 10;
+    let before = steps::steps_pattern(&app).unwrap();
+    handle_key(&mut app, key(KeyCode::Char('d')));
+    assert!(matches!(steps::steps_pattern(&app).unwrap().tracks[0].steps[10], Step::Note(_)));
+    handle_key(&mut app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL));
+    assert_eq!(steps::steps_pattern(&app).unwrap(), before);
+    handle_key(&mut app, KeyEvent::new(KeyCode::Char('y'), KeyModifiers::CONTROL));
+    assert!(matches!(steps::steps_pattern(&app).unwrap().tracks[0].steps[10], Step::Note(_)));
+}
+
+#[test]
 fn enter_opens_voice_tab_then_editor() {
     let mut app = test_app("enter-voice");
     open_step_a(&mut app);

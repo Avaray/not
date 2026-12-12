@@ -144,7 +144,9 @@ fn piano_press(app: &mut App, key: char) {
         return;
     }
     let pitch = pitch as u8;
-    app.audio.press_pad(track_idx, &Pad { instrument: track.instrument, note: pitch, tweaks: track.tweaks });
+    // Audition exactly one step so the preview matches the placed note.
+    let gate_ms = app.create.open.as_ref().map(|open| (pattern::step_ticks(app.create.steps_res) as f32 * ms_per_tick(open.body.tempo)) as u32).unwrap_or(120);
+    app.audio.tap_pad(track_idx, &Pad { instrument: track.instrument, note: pitch, tweaks: track.tweaks }, gate_ms);
     if audition_only(key) {
         return;
     }

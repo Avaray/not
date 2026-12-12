@@ -135,6 +135,10 @@ impl App {
         }
     }
 
+    pub(crate) fn back_to_manager(&mut self) {
+        self.switch_view(View::Manager);
+    }
+
     pub fn request_quit(&mut self) {
         let dirty = self.create.open.as_ref().is_some_and(|open| open.dirty);
         if dirty && self.quit_armed.is_none_or(|at| at.elapsed().as_secs() > 5) {
@@ -203,9 +207,9 @@ impl App {
             View::Create if self.experimental_ui => crate::tui::studio::status_hints(self),
             View::Create if compact => "Tab focus · Space play · ^S save · ? help · Q quit",
             View::Create => match self.create.focus {
-                crate::tui::create::CreateFocus::Steps => "a-l write · Shift hear · t tie · m mute · z/x oct · g grid · Enter voice · Tab · Space · ^S · F2 · ? · Q",
-                crate::tui::create::CreateFocus::Tracker => "Ins add · Del ^D · [ ] move · + - len · , . voice · v multi · g snap · Tab · Space · F2 · ? · Q",
-                crate::tui::create::CreateFocus::Transport => "← → field · - + adjust · l loop · Space play · Tab · F2 · ? · Q",
+                crate::tui::create::CreateFocus::Steps => "a-l write · t tie · m mute · z/x oct · g grid · Enter voice · Tab · Space ^S ^Z ^Y · Esc back · F2 · ? · Q",
+                crate::tui::create::CreateFocus::Tracker => "Ins add · Del ^D · [ ] move · + - len · , . voice · v multi · g snap · Tab · Space ^S ^Z ^Y · Esc back · F2 · ? · Q",
+                crate::tui::create::CreateFocus::Transport => "← → field · - + adjust · l loop · Space ^S ^Z ^Y · Esc back · Tab · F2 · ? · Q",
             },
             View::Library if compact => "Tab section · Enter open · Space play · ? help · q quit",
             View::Library => "Tab section · Enter open · u use as · a apply · l load · Space play · F2 · ? · q",
