@@ -1173,6 +1173,27 @@ fn grid_write_on_empty_row_keeps_track_slots() {
 }
 
 #[test]
+fn grid_same_pitch_same_step_stays_on_row() {
+    // Different voices sharing one pitch+step must not pull the cursor away
+    // with a bogus "merged" message.
+    let mut app = test_app("grid-coincide");
+    open_new(&mut app, "coincide");
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    let mut pattern = steps::steps_pattern(&app).unwrap();
+    pattern.tracks[1].instrument = InstrumentId::Bell;
+    pattern.tracks[1].steps[4] = Step::Note(72);
+    assert!(steps::apply_pattern(&mut app, &pattern));
+    app.create.step_track = 1;
+    app.create.step_pos = 0;
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    assert_eq!(app.create.step_track, 1);
+    assert_eq!(track_notes(&app, 1), vec![(0, 60), (4, 72)]);
+    assert!(!status(&app).contains("merged"));
+}
+
+#[test]
 fn grid_late_voice_edit_keeps_track_slots() {
     // A new voice starting earlier must not sort above the existing rows.
     let mut app = test_app("grid-voice-slots");

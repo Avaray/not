@@ -310,18 +310,8 @@ pub fn piano_press(app: &mut App, key: char) {
     let mut edited = pattern.clone();
     edited.tracks[track_idx].steps[app.create.step_pos] = Step::Note(pitch);
     if apply_pattern(app, &edited) {
-        let written = app.create.step_pos;
-        app.create.step_pos = (written + 1).min(STEP_COUNT - 1);
-        // Rows are stable, so the note lands where it was written; follow it
-        // defensively in case a future edit path ever moves notes between rows.
-        if let Some(landed) = steps_pattern(app)
-            && let Some(found) = landed.tracks.iter().position(|t| t.steps[written] == Step::Note(pitch))
-        {
-            if found != track_idx {
-                app.status(format!("same voice as TR{} — merged", found + 1));
-            }
-            app.create.step_track = found;
-        }
+        // Rows are stable: the note always lands on the cursor row.
+        app.create.step_pos = (app.create.step_pos + 1).min(STEP_COUNT - 1);
     }
 }
 

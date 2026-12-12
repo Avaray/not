@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A pick parked on an empty track now shows in the Voice panel and track menu instead of staying invisible until the first note.
 - Grid edits (writing, clearing, voice changes, transpose, undo/redo) keep every track in its slot instead of re-sorting voices after each edit.
+- Writing a note no longer yanks the cursor to another row holding the same pitch and step, with a bogus "merged" message.
 - Transposing a melody with a custom voice no longer clamps its out-of-range notes into the stock instrument range.
 
 ### Removed
