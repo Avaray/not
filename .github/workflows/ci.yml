@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Tests have no side effects: a new push cancels stale runs on the branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     name: fmt + clippy + test
