@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+
 ### Added
 - Library `t` sends the selected sound to a track of the open melody; with several visible tracks a picker shows each track's voice and note count.
 
