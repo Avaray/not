@@ -1,6 +1,6 @@
 # 🔔 not
 
-**not** is a notification tool for AI agents. It ships a list of sounds prepared for the most common situations in agent work: a task was completed, something failed, or a question needs your answer.
+**not** is a notification tool for [AI agents](https://en.wikipedia.org/wiki/AI_agent). It ships a list of sounds prepared for the most common situations in agent work: a task was completed, something failed, or a question needs your answer.
 
 It needs no configuration: the sounds are built in, so you only tell the agent how to use the tool and you start getting sound notifications.
 
@@ -10,7 +10,7 @@ If the built-in sounds are not enough, `not` includes a full editor where you cr
 
 ![](/docs/images/screenshot.png)
 
-Technically, `not` is a command-line tool with a terminal UI, written in [Rust](https://rust-lang.org/). No audio files to manage: every sound is a small [JSON](https://en.wikipedia.org/wiki/JSON) melody rendered by a built-in synth, and a background daemon queues overlapping sounds.
+Technically, `not` is a [command-line tool](https://en.wikipedia.org/wiki/Command-line_interface) with a [terminal UI](https://en.wikipedia.org/wiki/Text-based_user_interface), written in [Rust](https://rust-lang.org/). No audio files to manage: every sound is a small [JSON](https://en.wikipedia.org/wiki/JSON) melody rendered by a built-in synth, and a background daemon queues overlapping sounds.
 
 - **Built for agents:** silence means success, non-zero exit code means error, `--list-json` for discovery.
 - **Zero-config start:** install and play factory sounds by name right away; the 6 starter commands (`start`, `step`, `done`, `question`, `warning`, `error`) are seeded automatically.
@@ -160,4 +160,4 @@ cargo test
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+This project is licensed under the [MIT](LICENSE) License.
