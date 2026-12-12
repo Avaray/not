@@ -27,7 +27,7 @@ fn ev(pad: usize, start_beats: f32, len_beats: f32) -> Event {
 }
 
 fn melody(name: &str, description: &str, tempo: u32, kit: Kit, events: Vec<Event>) -> (String, MelodyBody) {
-    let body = MelodyBody { description: description.to_string(), tempo, volume: 1.0, repeat: Repeat::default(), kit, events, track_meta: Default::default() };
+    let body = MelodyBody { description: description.to_string(), tempo, volume: 1.0, repeat: Repeat::default(), kit, events, track_meta: Default::default(), tracks_shown: 0 };
     let problems = check_melody_strict(name, &body);
     assert!(problems.is_empty(), "{name}: {problems:?}");
     let end_sec = body.events.iter().map(|e| (e.start + e.len) as f32 * 60.0 / tempo as f32 / 96.0).fold(0.0, f32::max);
@@ -197,7 +197,7 @@ fn build_singles(defs: Vec<Single>) -> BTreeMap<String, MelodyBody> {
             }
         }
         events.sort_by_key(|e| e.start);
-        let body = MelodyBody { description: spec.desc.to_string(), tempo: spec.tempo, volume: 1.0, repeat: Repeat::default(), kit, events, track_meta: Default::default() };
+        let body = MelodyBody { description: spec.desc.to_string(), tempo: spec.tempo, volume: 1.0, repeat: Repeat::default(), kit, events, track_meta: Default::default(), tracks_shown: 0 };
         let problems = check_melody_strict(name, &body);
         assert!(problems.is_empty(), "{name}: {problems:?}");
         let end_sec = body.events.iter().map(|e| (e.start + e.len) as f32 * 60.0 / spec.tempo as f32 / 96.0).fold(0.0, f32::max);

@@ -104,8 +104,25 @@ pub struct TrackMeta {
     pub color: Option<u8>,
 }
 
-fn track_meta_is_default(meta: &[TrackMeta; 4]) -> bool {
+fn track_meta_is_default(meta: &[TrackMeta; crate::model::pattern::TRACK_COUNT]) -> bool {
     meta.iter().all(|m| m.label.is_none() && m.color.is_none())
+}
+
+/// Old files may carry the 4-slot array; pad (or trim) to the live size.
+fn deserialize_track_meta<'de, D>(deserializer: D) -> Result<[TrackMeta; crate::model::pattern::TRACK_COUNT], D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let list = Vec::<TrackMeta>::deserialize(deserializer)?;
+    let mut out: [TrackMeta; crate::model::pattern::TRACK_COUNT] = std::array::from_fn(|_| TrackMeta::default());
+    for (slot, meta) in out.iter_mut().zip(list) {
+        *slot = meta;
+    }
+    Ok(out)
+}
+
+fn is_zero(value: &usize) -> bool {
+    *value == 0
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -121,8 +138,12 @@ pub struct MelodyBody {
     pub kit: Kit,
     #[serde(default)]
     pub events: Vec<Event>,
-    #[serde(default, skip_serializing_if = "track_meta_is_default")]
-    pub track_meta: [TrackMeta; 4],
+    #[serde(default, skip_serializing_if = "track_meta_is_default", deserialize_with = "deserialize_track_meta")]
+    pub track_meta: [TrackMeta; crate::model::pattern::TRACK_COUNT],
+    /// Visible step-grid tracks saved with the melody; 0 (or missing) means
+    /// auto-fit to used tracks. The editor always saves at least 1.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub tracks_shown: usize,
 }
 
 fn default_tempo() -> u32 {

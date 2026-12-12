@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add/remove tracks in the track menu (`p`): the grid shows only used tracks (auto-fit on open, grow on write), so single-voice melodies open as one row; the last track and tracks with notes cannot be removed.
 - Same-voice overlaps are refused with guidance ("change a voice (p) or move the notes") instead of stranding the grid on the off-grid screen; empty tracks park their voice until the first note.
 - Studio transport melody name lost its underline (still clickable for rename; accent color marks it). Clickable "[+] add track" row under the last grid track. Removing a track with notes asks for confirmation (clickable yes/no, undoable); the menu shows the note count.
+- Step grid grows from 4 to 6 mono tracks; new melodies start with 4. The visible track count is saved in the melody file, so user melodies reopen exactly as left (empty named/colored tracks included) while factory and legacy files without the field still auto-fit; old 4-slot `track_meta` arrays load with empty slots appended.
 
 ### Removed
 - Pads, live recording, keymap and mouse settings, metronome, mood scales and kit presets (model, factory assets, exchange import, library tab); the kit+events format, engine and 31 factory melodies are unchanged.

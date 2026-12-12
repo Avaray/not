@@ -107,9 +107,9 @@ pub struct GridGeom {
     pub pad_x: u16,
 }
 
-pub fn grid_geom(grid: Rect) -> Option<GridGeom> {
+pub fn grid_geom(grid: Rect, visible: usize) -> Option<GridGeom> {
     let inner = Rect { x: grid.x + 1, y: grid.y + 1, width: grid.width.saturating_sub(2), height: grid.height.saturating_sub(2) };
-    if inner.width < HEADER_W + MIN_CELL_W * STEP_COUNT as u16 || inner.height < 1 + ROW_H * TRACK_COUNT as u16 {
+    if inner.width < HEADER_W + MIN_CELL_W * STEP_COUNT as u16 || inner.height < 1 + ROW_H * visible.min(TRACK_COUNT) as u16 {
         return None;
     }
     let cell_w = (inner.width - HEADER_W) / STEP_COUNT as u16;
@@ -497,7 +497,7 @@ fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
         frame.render_widget(Paragraph::new(lines).block(block), area);
         return;
     };
-    let Some(geom) = grid_geom(area) else {
+    let Some(geom) = grid_geom(area, app.create.tracks_visible) else {
         let block = Block::default().title(" Steps ").borders(Borders::ALL);
         frame.render_widget(Paragraph::new(" too narrow for clips").block(block), area);
         return;
@@ -890,7 +890,7 @@ pub fn handle_mouse(app: &mut App, mouse: MouseEvent) {
         MouseEventKind::Drag(MouseButton::Left) => {
             let Some(paint) = app.create.studio.paint else { return };
             let layout = studio_layout(area, app.create.studio.drawer.is_some());
-            let Some(geom) = grid_geom(layout.grid) else { return };
+            let Some(geom) = grid_geom(layout.grid, app.create.tracks_visible) else { return };
             if let Some(GridHit::Cell { track, step }) = grid_hit(&geom, col, row) {
                 if track >= app.create.tracks_visible.min(TRACK_COUNT) {
                     return;
@@ -937,8 +937,8 @@ fn mouse_down(app: &mut App, area: Rect, col: u16, row: u16) {
         mouse_drawer(app, drawer, col, row);
         return;
     }
-    let Some(geom) = grid_geom(layout.grid) else { return };
     let visible = app.create.tracks_visible.min(TRACK_COUNT);
+    let Some(geom) = grid_geom(layout.grid, visible) else { return };
     match grid_hit(&geom, col, row) {
         Some(GridHit::Header { track, .. }) if track == visible && visible < TRACK_COUNT => {
             crate::tui::create::add_track(app);

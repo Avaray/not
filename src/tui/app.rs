@@ -334,7 +334,13 @@ impl App {
                 self.create.focus = crate::tui::create::CreateFocus::Steps;
                 self.create.studio.drawer = None;
                 let used = self.create.open.as_ref().and_then(|open| crate::model::pattern::decompile_with_spb(&open.body.kit, &open.body.events, res)).map(|pattern| pattern.tracks.iter().filter(|t| t.steps.iter().any(|s| matches!(s, crate::model::pattern::Step::Note(_)))).count()).unwrap_or(0);
-                self.create.tracks_visible = used.max(1);
+                // Files without a saved count (factory, legacy) auto-fit; user
+                // files reopen exactly as saved, clamped to the live limits.
+                let stored = self.create.open.as_ref().map(|open| open.body.tracks_shown).unwrap_or(0);
+                self.create.tracks_visible = if stored == 0 { used.max(1) } else { stored.clamp(used.max(1), crate::model::pattern::TRACK_COUNT) };
+                if let Some(open) = self.create.open.as_mut() {
+                    open.body.tracks_shown = self.create.tracks_visible;
+                }
             }
             None => {
                 self.create.steps_res = 4;
@@ -361,7 +367,7 @@ impl App {
             return;
         }
         let kit = Kit { grid: [3, 4], pads: vec![default_pad(); 12] };
-        let body = MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit, events: Vec::new(), track_meta: Default::default() };
+        let body = MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit, events: Vec::new(), track_meta: Default::default(), tracks_shown: 4 };
         self.create.open = Some(OpenMelody { name: name.to_string(), body, dirty: true });
         self.create.undo.clear();
         self.create.focus = crate::tui::create::CreateFocus::Steps;
@@ -370,10 +376,17 @@ impl App {
         self.create.steps_res = 4;
         self.create.steps_mute = [false; crate::model::pattern::TRACK_COUNT];
         self.create.steps_octave = [4; crate::model::pattern::TRACK_COUNT];
-        self.create.tracks_visible = 1;
+        self.create.tracks_visible = 4;
         self.create.pending_voice = [None; crate::model::pattern::TRACK_COUNT];
         self.create.studio.voice_row = 0;
         self.status(format!("new melody '{name}' (Ctrl+S to save)"));
+    }
+
+    /// Mirror the session track count into the open body before it is written.
+    pub fn sync_tracks_shown(&mut self) {
+        if let Some(open) = self.create.open.as_mut() {
+            open.body.tracks_shown = self.create.tracks_visible;
+        }
     }
 
     pub fn rename_open(&mut self, name: &str) {
@@ -387,6 +400,8 @@ impl App {
             return;
         }
         let old = open.name.clone();
+        self.sync_tracks_shown();
+        let Some(open) = self.create.open.as_ref() else { return };
         let body = open.body.clone();
         if save_melody(&self.data_dir, name, &body).is_err() {
             self.status("cannot save melody");
@@ -416,6 +431,7 @@ impl App {
             self.status(format!("melody '{name}' already exists"));
             return;
         }
+        self.sync_tracks_shown();
         let Some(open) = self.create.open.as_ref() else { return };
         let body = open.body.clone();
         if save_melody(&self.data_dir, name, &body).is_err() {

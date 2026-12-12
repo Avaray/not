@@ -10,7 +10,7 @@ Dokument dla agenta AI implementującego aplikację · Rust (edition 2024, najno
 
 **Priorytety:** (1) prostota obsługi, TUI nie ma przypominać syntezatora; (2) efekt „wow” w stylu Nothing Glyph, a nie realizm (kolory terminala, podgląd fali); (3) najpierw działanie, wygląd na końcu. Instalacja ma działać od razu, bez konfiguracji.
 
-**Poza zakresem v1:** MIDI i kontrolery sprzętowe, import własnych plików audio, powiadomienia systemowe, ikona w zasobniku, nieskończone alarmy, rozróżnianie źródeł (`--source`), zdalne granie przez sieć, inne rozmiary siatki step-sequencera niż 4×16, mysz w TUI.
+**Poza zakresem v1:** MIDI i kontrolery sprzętowe, import własnych plików audio, powiadomienia systemowe, ikona w zasobniku, nieskończone alarmy, rozróżnianie źródeł (`--source`), zdalne granie przez sieć, inne rozmiary siatki step-sequencera niż 6×16, mysz w TUI.
 
 ## 2. Limity (egzekwowane przy wczytaniu danych, imporcie i w TUI)
 
@@ -299,7 +299,7 @@ assets/factory/{melodies,sounds}/*.json
 4. **Nagrywanie i komfort:** REC z metronomem i kwantyzacją, rozbłyski padów, mood i transpozycja, mapowanie klawiszy, Settings, kolory instrumentów, tryb kompaktowy na małe terminale, mysz, podgląd fali. (REC, mood, keymap i mysz usunięte w etapie 7; transpozycja przeniesiona do stepów.)
 5. **Biblioteka i wymiana:** biblioteka rośnie w małych recenzowanych partiach (partia 1: paleta Nothing; partia 2: chiptune NES; partia 3: arcade; partia 4: FM 16-bit), „Use as…”, eksport/import JSON, eksport WAV.
 6. **Finał:** README (instalacja, fish, ALSA, instrukcja dla agenta), dopracowanie wyglądu TUI i zrzuty do showcase, publikacja na crates.io.
-7. **Step-sequencer (zrobione):** model Pattern z kompilacją/dekompilacją kit+zdarzenia, siatka 4×16 w Create, edytor głosu tracku z dźwiękami z biblioteki, usunięcie padów, REC, keymap, myszy, metronomu, mood i presetów. Kit, silnik i 31 melodyjek fabrycznych nietknięte.
+7. **Step-sequencer (zrobione):** model Pattern z kompilacją/dekompilacją kit+zdarzenia, siatka 6×16 w Create, edytor głosu tracku z dźwiękami z biblioteki, usunięcie padów, REC, keymap, myszy, metronomu, mood i presetów. Kit, silnik i 31 melodyjek fabrycznych nietknięte.
 
 **Przykład instrukcji dla agenta (do README):** „Run `not <name>` to play a sound; silence means success, non-zero exit code means error. Run `not` with no arguments to list available names. Use `done` when finished, `question` when you need my answer, `error` on failure.”
 

@@ -117,7 +117,7 @@ not --tui
 Three views, switched with `1`/`2`/`3`, plus popups for settings (`F2`) and help (`?`):
 
 1. **Manager** — your commands and melodies: preview, rename, duplicate, delete; factory sounds to copy (`Use as…`).
-2. **Create** — a 4-track × 16-step sequencer with piano-key entry (`a`–`l`), ties, mutes, per-track octave and grid resolution (`g`); `Enter` opens the track voice editor (24 instruments, 7 macro-knobs, load/save sounds). Off-grid legacy melodies open in the tracker below instead, with transport (tempo, volume, repeat) on top.
+2. **Create** — a 6-track × 16-step sequencer with piano-key entry (`a`–`l`), ties, mutes, per-track octave and grid resolution (`g`); `Enter` opens the track voice editor (24 instruments, 7 macro-knobs, load/save sounds). Off-grid legacy melodies open in the tracker below instead, with transport (tempo, volume, repeat) on top.
 3. **Library** — the read-only factory library: preview and copy melodies and sounds into your library.
 
 Press `?` for the key cheat-sheet. The layout adapts to small terminals (compact mode below ~100×30, minimum usable 80×24).

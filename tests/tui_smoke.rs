@@ -515,6 +515,49 @@ fn steps_new_melody_save_and_reload_roundtrip() {
 }
 
 #[test]
+fn user_track_count_and_names_survive_reload() {
+    let (mut app, dir) = test_app("trackcfg");
+    app.view = View::Create;
+    app.new_melody("trackcfg");
+    assert_eq!(app.create.tracks_visible, 4);
+    // One note on TR1, a name on the empty TR4.
+    app.handle_key(key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    app.handle_key(key(KeyCode::Down));
+    app.handle_key(key(KeyCode::Down));
+    app.handle_key(key(KeyCode::Down));
+    assert_eq!(app.create.step_track, 3);
+    app.handle_key(key(KeyCode::Char('p')));
+    app.handle_key(key(KeyCode::Down));
+    app.handle_key(key(KeyCode::Enter));
+    for c in "bass".chars() {
+        app.handle_key(key(KeyCode::Char(c)));
+    }
+    app.handle_key(key(KeyCode::Enter));
+    assert_eq!(app.create.open.as_ref().unwrap().body.track_meta[3].label.as_deref(), Some("bass"));
+    app.handle_key(ctrl(KeyCode::Char('s')));
+    let saved = std::fs::read_to_string(dir.join("melodies").join("trackcfg.json")).unwrap();
+    assert!(saved.contains("\"tracks_shown\": 4"), "count must persist:\n{saved}");
+    // Reopen restores the full layout, not just the used track.
+    app.open_melody_by_name("trackcfg");
+    assert_eq!(app.create.tracks_visible, 4);
+    assert_eq!(app.create.open.as_ref().unwrap().body.track_meta[3].label.as_deref(), Some("bass"));
+    assert_eq!(app.create.open.as_ref().unwrap().body.events.len(), 1);
+    // Shrinking to 2 persists as 2.
+    for _ in 0..2 {
+        app.handle_key(key(KeyCode::Char('p')));
+        for _ in 0..8 {
+            app.handle_key(key(KeyCode::Down));
+        }
+        app.handle_key(key(KeyCode::Enter));
+    }
+    assert_eq!(app.create.tracks_visible, 2);
+    app.handle_key(ctrl(KeyCode::Char('s')));
+    app.open_melody_by_name("trackcfg");
+    assert_eq!(app.create.tracks_visible, 2);
+}
+
+#[test]
 fn steps_track_editor_applies_voice_with_undo() {
     let (mut app, dir) = test_app("voiceapply");
     seed_demo(&dir);

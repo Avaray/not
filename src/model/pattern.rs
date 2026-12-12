@@ -1,6 +1,6 @@
 use crate::model::{Event, InstrumentId, Kit, Pad, Tweaks};
 
-pub const TRACK_COUNT: usize = 4;
+pub const TRACK_COUNT: usize = 6;
 pub const STEP_COUNT: usize = 16;
 pub const STEPS_MAX_PADS: usize = 12;
 const TICKS_PER_BEAT: u32 = 96;
@@ -35,7 +35,7 @@ pub struct Pattern {
 
 impl Default for Pattern {
     fn default() -> Self {
-        Self { tracks: [Track::default(), Track::default(), Track::default(), Track::default()], steps_per_beat: 4 }
+        Self { tracks: std::array::from_fn(|_| Track::default()), steps_per_beat: 4 }
     }
 }
 
@@ -108,7 +108,7 @@ pub fn compile(pattern: &Pattern, skip_muted: bool) -> Result<(Kit, Vec<Event>),
 }
 
 /// Decompile kit + events back to a pattern. Succeeds only when the music is
-/// exactly representable: on-grid timing within 16 steps, at most 4 voices,
+/// exactly representable: on-grid timing within 16 steps, at most 6 voices,
 /// no overlaps inside a voice. Returns None for legacy off-grid content.
 pub fn decompile(kit: &Kit, events: &[Event]) -> Option<Pattern> {
     [4, 8, 2].into_iter().find_map(|spb| decompile_with_spb(kit, events, spb))
@@ -140,7 +140,7 @@ pub fn decompile_with_spb(kit: &Kit, events: &[Event], steps_per_beat: u32) -> O
         return None;
     }
     groups.sort_by_key(|(_, notes)| (notes.iter().map(|n| n.0).min().unwrap_or(u32::MAX), notes.len()));
-    let mut pattern = Pattern { tracks: [Track::default(), Track::default(), Track::default(), Track::default()], steps_per_beat };
+    let mut pattern = Pattern { tracks: std::array::from_fn(|_| Track::default()), steps_per_beat };
     for (track, ((instrument, tweaks), mut notes)) in pattern.tracks.iter_mut().zip(groups) {
         notes.sort_by_key(|n| n.0);
         for pair in notes.windows(2) {
@@ -237,15 +237,15 @@ mod tests {
         let far = STEP_COUNT as u32 * 24;
         assert!(decompile(&kit, &[Event { start: far, len: 24, pad: 0 }]).is_none());
         let mut pads = Vec::new();
-        for i in 0..5 {
+        for i in 0..TRACK_COUNT + 1 {
             pads.push(Pad { instrument: InstrumentId::ALL[i], note: 60, tweaks: Tweaks::default() });
         }
         while pads.len() < 12 {
             pads.push(pads[0]);
         }
-        let kit5 = Kit { grid: [3, 4], pads };
-        let events: Vec<Event> = (0..5).map(|i| Event { start: i * 24, len: 24, pad: i as usize }).collect();
-        assert!(decompile(&kit5, &events).is_none());
+        let kit_overflow = Kit { grid: [3, 4], pads };
+        let events: Vec<Event> = (0..TRACK_COUNT as u32 + 1).map(|i| Event { start: i * 24, len: 24, pad: i as usize }).collect();
+        assert!(decompile(&kit_overflow, &events).is_none());
     }
 
     #[test]

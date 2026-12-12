@@ -1,4 +1,4 @@
-//! Step-sequencer grid: 4 mono tracks x 16 steps.
+//! Step-sequencer grid: 6 mono tracks x 16 steps.
 //!
 //! The grid is a live view over the stored kit + events music: every action
 //! decompiles the open melody at the chosen resolution, edits the pattern

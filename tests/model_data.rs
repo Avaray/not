@@ -12,7 +12,7 @@ fn demo_kit() -> Kit {
 }
 
 fn demo_body() -> MelodyBody {
-    MelodyBody { description: "demo".to_string(), tempo: 140, volume: 1.0, repeat: Repeat { count: 2, gap_ms: 300 }, kit: demo_kit(), events: vec![Event { start: 0, len: 24, pad: 2 }, Event { start: 48, len: 48, pad: 0 }], track_meta: Default::default() }
+    MelodyBody { description: "demo".to_string(), tempo: 140, volume: 1.0, repeat: Repeat { count: 2, gap_ms: 300 }, kit: demo_kit(), events: vec![Event { start: 0, len: 24, pad: 2 }, Event { start: 48, len: 48, pad: 0 }], track_meta: Default::default(), tracks_shown: 0 }
 }
 
 #[test]
@@ -149,6 +149,19 @@ fn import_rejects_oversize_and_bad_format() {
     assert!(matches!(detect_format(b"not json"), Err(ImportError::InvalidJson { .. })));
     let bundle = write_bundle(&(0..BUNDLE_MAX_MELODIES + 1).map(|i| (format!("m{i}"), demo_body())).collect::<Vec<_>>());
     assert!(matches!(parse_bundle_bytes(bundle.as_bytes()), Err(ImportError::TooManyMelodies { .. })));
+}
+
+#[test]
+fn legacy_four_slot_track_meta_loads() {
+    // Files saved before the 6-track grid carry a 4-element track_meta.
+    let mut json = serde_json::to_value(MelodyFile { format: FORMAT_MELODY.to_string(), version: FORMAT_VERSION, body: demo_body() }).unwrap();
+    json["track_meta"] = serde_json::json!([{ "label": "lead" }, {}, {}, { "color": 7 }]);
+    assert!(json.get("tracks_shown").is_none());
+    let file: MelodyFile = serde_json::from_value(json).unwrap();
+    assert_eq!(file.body.track_meta[0].label.as_deref(), Some("lead"));
+    assert_eq!(file.body.track_meta[3].color, Some(7));
+    assert!(file.body.track_meta[4..].iter().all(|m| m.label.is_none() && m.color.is_none()));
+    assert_eq!(file.body.tracks_shown, 0, "missing count means auto-fit");
 }
 
 #[test]

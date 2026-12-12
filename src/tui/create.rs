@@ -405,6 +405,7 @@ fn toggle_preview(app: &mut App) {
 }
 
 fn save_open(app: &mut App) {
+    app.sync_tracks_shown();
     let Some(open) = app.create.open.as_ref() else { return };
     let (name, body) = (open.name.clone(), open.body.clone());
     match crate::model::save_melody(&app.data_dir, &name, &body) {
@@ -460,7 +461,7 @@ pub(crate) fn open_track_menu(app: &mut App, track: usize) {
         format!("Octave up (now {})", app.create.steps_octave[track]),
         if app.create.steps_mute[track] { "Unmute track".to_string() } else { "Mute track".to_string() },
         "Clear track notes".to_string(),
-        if visible >= TRACK_COUNT { "Add track (max 4)".to_string() } else { "Add track".to_string() },
+        if visible >= TRACK_COUNT { format!("Add track (max {TRACK_COUNT})") } else { "Add track".to_string() },
         remove_track_label(&pattern, visible),
     ];
     app.create.popup = Some(Popup::List(ListSelect::new(&format!("TR{} options", track + 1), items)));
@@ -521,7 +522,7 @@ fn remove_track_label(pattern: &Option<crate::model::pattern::Pattern>, visible:
 
 pub(crate) fn add_track(app: &mut App) {
     if app.create.tracks_visible >= TRACK_COUNT {
-        app.status("already 4 tracks (max)");
+        app.status(format!("already {TRACK_COUNT} tracks (max)"));
     } else {
         app.create.tracks_visible += 1;
         app.status(format!("TR{} added — pick a voice (p), then write", app.create.tracks_visible));

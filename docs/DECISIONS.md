@@ -57,3 +57,7 @@ Date: 2026-12-12 · Context: tracks needed custom names and accent colors. Decis
 ### DEC-014 — Visible track count with pending empty-track voices
 
 Date: 2026-12-12 · Context: 4 rows always shown even for single-voice melodies, and writing a same-voice note onto another default-voice track stranded the grid on the off-grid screen (overlaps decompile to None). Decision: session-level `tracks_visible` auto-fits to used tracks on open, grows on write, shrinks only via explicit Remove (never the last or a non-empty track); `apply_pattern` refuses same-voice overlaps with guidance, and voices picked for empty tracks park in session `pending_voice` until the first note (the kit has no pads to hold them). Consequences: melodies open at their natural size; the off-grid screen is unreachable by normal grid edits; pending voices are session-only, like mutes.
+
+### DEC-015 — Six tracks with a persisted visible count
+
+Date: 2026-12-12 · Context: 4 tracks felt cramped, and auto-fit forgot the user's layout (a melody with 2 used + 4 empty named tracks reopened as 1 row). Decision: `TRACK_COUNT` 6 (voice budget stays 12); new melodies start with 4 visible; `MelodyBody.tracks_shown` persists the count on save/rename/duplicate, 0/missing means auto-fit (factory + legacy files), clamped to used..6 on open; old 4-slot `track_meta` arrays pad to 6 on load. Consequences: user layouts (names, colors, empty tracks) survive reload; the grid height check follows the visible count, so small terminals only complain when 6 rows truly do not fit.

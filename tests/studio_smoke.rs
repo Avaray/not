@@ -76,7 +76,7 @@ fn layout_splits_transport_grid_drawer() {
 fn grid_hit_maps_header_cells_and_mute() {
     let area = Rect { x: 0, y: 0, width: 110, height: 30 };
     let layout = studio_layout(area, false);
-    let geom = grid_geom(layout.grid).unwrap();
+    let geom = grid_geom(layout.grid, TRACK_COUNT).unwrap();
     let left = geom.inner.x + geom.pad_x;
     // Header of track 1 (second row pair).
     let y = geom.inner.y + 1 + 2;
@@ -143,7 +143,9 @@ fn piano_song_voice_hit() {
     assert_eq!((hit.row, hit.mute), (2, true));
     let hit = voice_hit(&voice, voice.mute_x0 - 10, voice.first_y).unwrap();
     assert_eq!((hit.row, hit.mute), (0, false));
-    assert!(voice_hit(&voice, voice.mute_x0, voice.first_y + 4).is_none());
+    let hit = voice_hit(&voice, voice.mute_x0 - 10, voice.first_y + 4).unwrap();
+    assert_eq!((hit.row, hit.mute), (4, false));
+    assert!(voice_hit(&voice, voice.mute_x0, voice.first_y + 6).is_none());
 }
 
 #[test]
@@ -288,7 +290,7 @@ fn cell_click_paints_and_header_mutes() {
     app.create.tracks_visible = TRACK_COUNT;
     let area = Rect { x: 0, y: 0, width: 110, height: 30 };
     let layout = studio_layout(area, false);
-    let geom = grid_geom(layout.grid).unwrap();
+    let geom = grid_geom(layout.grid, app.create.tracks_visible).unwrap();
     // step-a has notes at 0..2 on track 0; step 10 is empty.
     let col = geom.inner.x + geom.pad_x + 17 + geom.cell_w * 10 + 1;
     let row = geom.inner.y + 1;
@@ -312,7 +314,7 @@ fn drag_erases_notes() {
     open_step_a(&mut app);
     let area = Rect { x: 0, y: 0, width: 110, height: 30 };
     let layout = studio_layout(area, false);
-    let geom = grid_geom(layout.grid).unwrap();
+    let geom = grid_geom(layout.grid, app.create.tracks_visible).unwrap();
     let col = geom.inner.x + geom.pad_x + 17 + 1;
     let row = geom.inner.y + 1;
     assert!(matches!(steps::steps_pattern(&app).unwrap().tracks[0].steps[0], Step::Note(_)));
@@ -506,7 +508,7 @@ fn header_click_opens_track_menu() {
     app.create.tracks_visible = TRACK_COUNT;
     let area = Rect { x: 0, y: 0, width: 110, height: 30 };
     let layout = studio_layout(area, false);
-    let geom = grid_geom(layout.grid).unwrap();
+    let geom = grid_geom(layout.grid, app.create.tracks_visible).unwrap();
     handle_mouse(&mut app, click(geom.inner.x + geom.pad_x + 4, geom.inner.y + 5));
     assert_eq!(app.create.step_track, 2);
     assert!(app.create.popup.is_some());
@@ -662,31 +664,33 @@ fn open_fits_visible_tracks_to_used() {
 }
 
 #[test]
-fn new_melody_starts_with_one_track() {
+fn new_melody_starts_with_four_tracks() {
     let mut app = test_app("fit-new");
-    open_new(&mut app, "one");
-    assert_eq!(app.create.tracks_visible, 1);
+    open_new(&mut app, "four");
+    assert_eq!(app.create.tracks_visible, 4);
 }
 
 #[test]
 fn add_and_remove_track_via_menu() {
     let mut app = test_app("add-remove");
     open_new(&mut app, "tracks");
-    for _ in 0..3 {
+    // New melodies start with 4; grow to the max.
+    assert_eq!(app.create.tracks_visible, 4);
+    while app.create.tracks_visible < TRACK_COUNT {
         handle_key(&mut app, key(KeyCode::Char('p')));
         for _ in 0..7 {
             handle_key(&mut app, key(KeyCode::Down));
         }
         handle_key(&mut app, key(KeyCode::Enter));
     }
-    assert_eq!(app.create.tracks_visible, 4);
+    assert_eq!(app.create.tracks_visible, TRACK_COUNT);
     // Adding past the max is refused.
     handle_key(&mut app, key(KeyCode::Char('p')));
     for _ in 0..7 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
-    assert_eq!(app.create.tracks_visible, 4);
+    assert_eq!(app.create.tracks_visible, TRACK_COUNT);
     assert!(status(&app).contains("max"), "unexpected status: {}", status(&app));
     // Removing an empty last track works.
     handle_key(&mut app, key(KeyCode::Char('p')));
@@ -694,14 +698,21 @@ fn add_and_remove_track_via_menu() {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
-    assert_eq!(app.create.tracks_visible, 3);
+    assert_eq!(app.create.tracks_visible, TRACK_COUNT - 1);
 }
 
 #[test]
 fn remove_asks_before_dropping_note_track() {
     let mut app = test_app("remove-confirm");
     open_new(&mut app, "confirm");
-    // Last track cannot go.
+    // Shrink to one track, then the last track cannot go.
+    while app.create.tracks_visible > 1 {
+        handle_key(&mut app, key(KeyCode::Char('p')));
+        for _ in 0..8 {
+            handle_key(&mut app, key(KeyCode::Down));
+        }
+        handle_key(&mut app, key(KeyCode::Enter));
+    }
     handle_key(&mut app, key(KeyCode::Char('p')));
     for _ in 0..8 {
         handle_key(&mut app, key(KeyCode::Down));
@@ -761,20 +772,35 @@ fn add_row_click_adds_track() {
     open_new(&mut app, "addrow");
     let area = Rect { x: 0, y: 0, width: 110, height: 30 };
     let layout = studio_layout(area, false);
-    let geom = grid_geom(layout.grid).unwrap();
-    // Clicking the add row under the last track adds one, up to 4.
-    for visible in 1..TRACK_COUNT {
+    let geom = grid_geom(layout.grid, app.create.tracks_visible).unwrap();
+    // Clicking the add row under the last track adds one, up to the max.
+    for visible in app.create.tracks_visible..TRACK_COUNT {
         assert_eq!(app.create.tracks_visible, visible);
         let col = geom.inner.x + geom.pad_x + 2;
         let row = geom.inner.y + 1 + visible as u16 * 2;
         handle_mouse(&mut app, click(col, row));
         assert_eq!(app.create.tracks_visible, visible + 1);
     }
-    // At 4 tracks the add row is gone: the click lands nowhere.
+    // At the max the add row is gone: the click lands nowhere.
     let col = geom.inner.x + geom.pad_x + 2;
     let row = geom.inner.y + 1 + TRACK_COUNT as u16 * 2;
     handle_mouse(&mut app, click(col, row));
     assert_eq!(app.create.tracks_visible, TRACK_COUNT);
+    // All six tracks render with no add row and no overflow message.
+    let backend = TestBackend::new(110, 30);
+    let mut terminal = Terminal::new(backend).unwrap();
+    terminal.draw(|frame| app.render(frame)).unwrap();
+    let buf = terminal.backend().buffer();
+    let mut text = String::new();
+    for y in 0..buf.area.height {
+        for x in 0..buf.area.width {
+            text.push_str(buf[(x, y)].symbol());
+        }
+        text.push('\n');
+    }
+    assert!(text.contains("TR6"), "sixth track missing:\n{text}");
+    assert!(!text.contains("add track"), "add row must hide at max:\n{text}");
+    assert!(!text.contains("too narrow"), "grid must fit 6 tracks:\n{text}");
 }
 
 #[test]

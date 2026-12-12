@@ -132,7 +132,7 @@ fn open_selected(app: &mut App) {
 }
 
 fn sound_body(pad: &Pad) -> MelodyBody {
-    MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit: crate::model::Kit { grid: [3, 4], pads: vec![*pad] }, events: vec![Event { start: 0, len: 48, pad: 0 }], track_meta: Default::default() }
+    MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit: crate::model::Kit { grid: [3, 4], pads: vec![*pad] }, events: vec![Event { start: 0, len: 48, pad: 0 }], track_meta: Default::default(), tracks_shown: 0 }
 }
 
 fn apply_popup(app: &mut App, action: LibraryPopupAction, value: PopupValue) {

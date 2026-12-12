@@ -49,10 +49,10 @@ voice must not overlap. Unused slots still need valid filler entries.
 Note: the JSON fields are still named `pads`/`pad` for format stability —
 in the app these are called voices, and the text below says voices.
 
-Step grid: the TUI composes on a 4-track x 16-step grid. A melody opens
+Step grid: the TUI composes on a 6-track x 16-step grid. A melody opens
 there (instead of the legacy tracker) when every event starts and ends on
 the 1/16 grid (multiples of 24 ticks), the music fits in 16 steps
-(384 ticks), uses at most 4 different voices and 12 different
+(384 ticks), uses at most 6 different voices and 12 different
 (voice, note) pairs, and no voice plays two notes at once. The example
 above meets all of this.
 
