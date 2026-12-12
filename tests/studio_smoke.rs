@@ -1062,6 +1062,34 @@ fn library_t_needs_sounds_tab_and_open_melody() {
     assert!(status(&bare).contains("open a melody"), "unexpected status: {}", status(&bare));
 }
 
+#[test]
+fn pending_pick_shows_in_voice_tab_and_menu() {
+    let mut app = test_app("pending-shows");
+    open_new(&mut app, "pendingshows");
+    menu_pick_sound(&mut app, "zelda-bomb");
+    assert!(app.create.pending_voice[0].is_some(), "empty track must park the pick");
+    handle_key(&mut app, key(KeyCode::Tab));
+    handle_key(&mut app, key(KeyCode::Tab));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Voice));
+    let backend = TestBackend::new(110, 30);
+    let mut terminal = Terminal::new(backend).unwrap();
+    terminal.draw(|frame| app.render(frame)).unwrap();
+    let buf = terminal.backend().buffer();
+    let mut text = String::new();
+    for y in 0..buf.area.height {
+        for x in 0..buf.area.width {
+            text.push_str(buf[(x, y)].symbol());
+        }
+        text.push('\n');
+    }
+    assert!(text.contains("zelda-bomb"), "voice column must show the parked pick:\n{text}");
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    match &app.create.popup {
+        Some(Popup::List(list)) => assert!(list.items[1].contains("zelda-bomb"), "Sound row must show the parked pick: {:?}", list.items),
+        other => panic!("expected track menu, got {other:?}"),
+    }
+}
+
 fn wheel(up: bool) -> MouseEvent {
     MouseEvent { kind: if up { MouseEventKind::ScrollUp } else { MouseEventKind::ScrollDown }, column: 10, row: 10, modifiers: KeyModifiers::empty() }
 }

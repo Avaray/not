@@ -5,7 +5,7 @@
 //! and compiles it back, so tracker edits stay visible with no extra sync.
 
 use crate::model::pattern::{self, Pattern, STEP_COUNT, STEPS_MAX_PADS, Step, TRACK_COUNT};
-use crate::model::{MelodyBody, Pad};
+use crate::model::{InstrumentId, MelodyBody, Pad, Tweaks};
 use crate::tui::app::App;
 use crate::tui::create::CreateFocus;
 use crate::tui::palette;
@@ -405,6 +405,23 @@ pub fn open_track_editor(app: &mut App) {
 /// status message) to keep the editor open when the voice cannot apply.
 pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) -> bool {
     apply_track_pad(app, track_idx, &editor.to_pad())
+}
+
+/// Voice a track shows in the UI: a parked pick wins on empty tracks,
+/// so a send/load onto a noteless track is visible before the first note.
+pub struct DisplayVoice {
+    pub instrument: InstrumentId,
+    pub sound: Option<String>,
+    pub custom: bool,
+    pub tweaks: Tweaks,
+}
+
+pub fn display_voice(app: &App, track_idx: usize, track: &pattern::Track) -> DisplayVoice {
+    let empty = !track.steps.iter().any(|s| matches!(s, Step::Note(_)));
+    if empty && let Some(pending) = app.create.pending_voice[track_idx.min(TRACK_COUNT - 1)].as_ref() {
+        return DisplayVoice { instrument: pending.instrument, sound: pending.sound.clone(), custom: pending.voice.is_some(), tweaks: pending.tweaks };
+    }
+    DisplayVoice { instrument: track.instrument, sound: track.sound.clone(), custom: track.voice.is_some(), tweaks: track.tweaks }
 }
 
 /// Apply a voice pad to a track (from the editor or the track menu).

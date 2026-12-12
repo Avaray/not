@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Library `t` sends the selected sound to a track of the open melody; with several visible tracks a picker shows each track's voice and note count.
 
+### Fixed
+- A pick parked on an empty track now shows in the Voice panel and track menu instead of staying invisible until the first note.
+
 ### Removed
 - The `-o` short flag for `--output` (it was the only short flag and broke `--help` alignment).
 

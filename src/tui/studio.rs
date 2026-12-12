@@ -704,16 +704,17 @@ fn render_voice(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
         let (inst, name, color, range, knobs) = match &pattern {
             Some(p) => {
                 let track = &p.tracks[t];
-                let (lo, hi) = track.instrument.note_range();
-                let k = &track.tweaks;
+                let dv = steps::display_voice(app, t, track);
+                let (lo, hi) = dv.instrument.note_range();
+                let k = &dv.tweaks;
                 let meta = app.create.open.as_ref().map(|open| open.body.track_meta[t].clone()).unwrap_or_default();
-                let color = meta.color.map(palette::track_color).unwrap_or_else(|| palette::instrument_color(track.instrument));
+                let color = meta.color.map(palette::track_color).unwrap_or_else(|| palette::instrument_color(dv.instrument));
                 // A loaded pack sound keeps its fallback instrument id; the voice
                 // column shows the sound name, "*" only when the name is gone.
-                let inst = match (&track.sound, track.voice.is_some()) {
+                let inst = match (&dv.sound, dv.custom) {
                     (Some(name), _) => name.clone(),
-                    (None, true) => format!("{}*", track.instrument.as_str()),
-                    (None, false) => track.instrument.as_str().to_string(),
+                    (None, true) => format!("{}*", dv.instrument.as_str()),
+                    (None, false) => dv.instrument.as_str().to_string(),
                 };
                 (inst, meta.label.unwrap_or_default(), color, format!("{}-{}", note_name(lo), note_name(hi)), format!("lvl{} bri{} dec{} det{} gri{} pan{} res{}", k.level, k.brightness, k.decay, k.detune, k.grit, k.pan, k.reso))
             }

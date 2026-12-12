@@ -457,8 +457,13 @@ pub(crate) fn open_track_menu(app: &mut App, track: usize) {
     let track = track.min(TRACK_COUNT - 1);
     let Some(open) = app.create.open.as_ref() else { return };
     let pattern = steps::steps_pattern(app);
-    let instrument = pattern.as_ref().map(|p| p.tracks[track].instrument.as_str().to_string()).unwrap_or_else(|| "-".to_string());
-    let sound = pattern.as_ref().and_then(|p| p.tracks[track].sound.clone()).unwrap_or_else(|| "—".to_string());
+    let (instrument, sound) = pattern
+        .as_ref()
+        .map(|p| {
+            let dv = steps::display_voice(app, track, &p.tracks[track]);
+            (dv.instrument.as_str().to_string(), dv.sound.unwrap_or_else(|| "—".to_string()))
+        })
+        .unwrap_or_else(|| ("-".to_string(), "—".to_string()));
     let meta = &open.body.track_meta[track];
     let name = meta.label.clone().unwrap_or_else(|| "auto".to_string());
     let color = if meta.color.is_some() { "custom" } else { "auto" };

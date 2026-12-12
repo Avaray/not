@@ -194,10 +194,11 @@ fn send_to_track(app: &mut App) {
             1 => "1 note".to_string(),
             n => format!("{n} notes"),
         };
-        let voice = match (&t.sound, t.voice.is_some()) {
+        let dv = crate::tui::steps::display_voice(app, track, t);
+        let voice = match (&dv.sound, dv.custom) {
             (Some(sound), _) => sound.clone(),
-            (None, true) => format!("{}*", t.instrument.as_str()),
-            (None, false) => t.instrument.as_str().to_string(),
+            (None, true) => format!("{}*", dv.instrument.as_str()),
+            (None, false) => dv.instrument.as_str().to_string(),
         };
         let label = open.body.track_meta[track].label.clone().map(|l| format!(" {l}")).unwrap_or_default();
         let muted = if app.create.steps_mute[track] { " [M]" } else { "" };
