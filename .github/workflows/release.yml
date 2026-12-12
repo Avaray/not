@@ -155,10 +155,19 @@ jobs:
           path: target/${{ matrix.target }}/release/${{ matrix.artifact }}
 
   build-windows:
-    name: Build Windows (x86_64-msvc)
-    runs-on: windows-latest
+    name: Build Windows (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
     needs: check-version
     if: needs.check-version.outputs.is_new_version == 'true' && (github.event_name != 'workflow_dispatch' || inputs.build_windows)
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-pc-windows-msvc
+            artifact: not-windows-amd64.exe
+            runner: windows-latest
+          - target: aarch64-pc-windows-msvc
+            artifact: not-windows-arm64.exe
+            runner: windows-11-arm
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -166,27 +175,27 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-msvc
+          targets: ${{ matrix.target }}
 
       - name: Cache cargo registry and build artifacts
         uses: Swatinem/rust-cache@v2
         with:
-          key: x86_64-pc-windows-msvc
+          key: ${{ matrix.target }}
 
       - name: Build binary
         shell: bash
-        run: cargo build --release --target x86_64-pc-windows-msvc
+        run: cargo build --release --target ${{ matrix.target }}
 
       - name: Rename binary for upload
         shell: bash
         run: |
-          mv target/x86_64-pc-windows-msvc/release/not.exe target/x86_64-pc-windows-msvc/release/not-windows-amd64.exe
+          mv target/${{ matrix.target }}/release/not.exe target/${{ matrix.target }}/release/${{ matrix.artifact }}
 
       - name: Upload binary artifact
         uses: actions/upload-artifact@v7
         with:
-          name: not-windows-amd64.exe
-          path: target/x86_64-pc-windows-msvc/release/not-windows-amd64.exe
+          name: ${{ matrix.artifact }}
+          path: target/${{ matrix.target }}/release/${{ matrix.artifact }}
 
   create-release:
     name: Create GitHub Release
@@ -225,6 +234,13 @@ jobs:
         continue-on-error: true
         with:
           name: not-windows-amd64.exe
+          path: dist/
+
+      - name: Download Windows arm64 binaries
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: not-windows-arm64.exe
           path: dist/
 
       - name: Calculate SHA-256 hashes

@@ -20,7 +20,7 @@ Technically, `not` is a [command-line tool](https://en.wikipedia.org/wiki/Comman
 
 ## Install
 
-Download a ready binary from [GitHub Releases](https://github.com/Avaray/not/releases) (`not-linux-amd64`, `not-macos-arm64`, `not-macos-amd64`, `not-windows-amd64.exe`), `chmod +x` on Linux/macOS, run — or install from source:
+Download a ready binary from [GitHub Releases](https://github.com/Avaray/not/releases) (`not-linux-amd64`, `not-macos-arm64`, `not-macos-amd64`, `not-windows-amd64.exe`, `not-windows-arm64.exe`), `chmod +x` on Linux/macOS, run — or install from source:
 
 ```sh
 cargo install not
@@ -41,7 +41,7 @@ Release binaries are single portable files: download, `chmod +x` (Linux/macOS), 
 | OS | Status | Requirements |
 | --- | --- | --- |
 | Linux (x86_64) | primary, fully supported | runtime: `libasound2` (present on desktop distros); to compile: `libasound2-dev` + `pkg-config`; PipeWire/PulseAudio recommended so the TUI and daemon can play at once |
-| Windows 10/11 (x86_64) | supported | no extra dependencies (uses WASAPI); a bare system may need the Visual C++ Redistributable |
+| Windows 10/11 (x86_64 + arm64) | supported | no extra dependencies (uses WASAPI); a bare system may need the Visual C++ Redistributable |
 | macOS (arm64 + x86_64) | builds in CI, lightly tested | no extra dependencies (uses CoreAudio) |
 
 Data lives in `~/.config/not` (Linux), `%APPDATA%\not` (Windows) or `~/Library/Application Support/not` (macOS); override with `--data-dir` or `NOT_DATA_DIR`.
