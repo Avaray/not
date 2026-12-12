@@ -651,6 +651,46 @@ fn steps_track_editor_close_without_changes_is_clean() {
 }
 
 #[test]
+fn quit_keys_escape_open_modals() {
+    for (name, quit) in [("quit-q", key(KeyCode::Char('Q'))), ("quit-ctrlc", ctrl(KeyCode::Char('c')))] {
+        let (mut app, dir) = test_app(name);
+        seed_demo(&dir);
+        app.open_melody_by_name("demo");
+        app.handle_key(key(KeyCode::Enter));
+        assert!(app.create.editor.is_some());
+        app.handle_key(quit);
+        assert!(app.should_quit, "{name} must quit with the editor open");
+    }
+}
+
+#[test]
+fn quit_key_stays_typable_in_text_popups() {
+    use not::tui::popup::{Popup, TextInput};
+    let (mut app, _) = test_app("quit-text");
+    app.create.popup = Some(Popup::Text(TextInput::new("Name", "")));
+    app.handle_key(key(KeyCode::Char('Q')));
+    assert!(!app.should_quit, "Q must type into text fields, not quit");
+    assert!(matches!(app.create.popup, Some(Popup::Text(_))));
+}
+
+#[test]
+fn editor_x_discards_without_applying() {
+    let (mut app, dir) = test_app("editordiscard");
+    seed_demo(&dir);
+    app.open_melody_by_name("demo");
+    app.handle_key(key(KeyCode::Enter));
+    for _ in 0..7 {
+        app.handle_key(key(KeyCode::Down));
+    }
+    app.handle_key(key(KeyCode::Char('x')));
+    assert!(app.create.editor.is_none());
+    let body = &app.create.open.as_ref().unwrap().body;
+    let first = body.events.iter().find(|e| e.start == 0).unwrap();
+    assert_eq!(body.kit.pads[first.pad].instrument.as_str(), "bell", "discard must keep the old voice");
+    assert!(!app.create.open.as_ref().unwrap().dirty);
+}
+
+#[test]
 fn master_volume_adjusts_with_plus_minus() {
     let (mut app, _) = test_app("mastervol");
     app.handle_key(key(KeyCode::F(2)));

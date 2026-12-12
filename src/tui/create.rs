@@ -121,6 +121,8 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
                     app.create.editor = Some(editor);
                 }
             }
+            // Escape hatch: a refused apply must never trap the editor open.
+            VoiceEditOutcome::Discard => {}
             VoiceEditOutcome::LoadSound => {
                 let (options, factory) = app.all_sound_names();
                 app.create.popup = Some(Popup::List(ListSelect::new("Load sound", options.clone())));

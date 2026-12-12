@@ -65,6 +65,12 @@ impl App {
     }
 
     pub fn handle_key(&mut self, key: KeyEvent) {
+        use crossterm::event::KeyModifiers;
+        // Emergency exit first: Ctrl+C quits from anywhere, even inside modals.
+        if key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) {
+            self.request_quit();
+            return;
+        }
         if self.settings_open {
             crate::tui::settings::handle_key(self, key);
             return;
@@ -74,6 +80,11 @@ impl App {
                 KeyCode::Esc | KeyCode::Char('?') | KeyCode::Char('q') => self.help_open = false,
                 _ => {}
             }
+            return;
+        }
+        // Q quits from anywhere except text entry, where it must stay typable.
+        if key.code == KeyCode::Char('Q') && !self.text_popup_open() {
+            self.request_quit();
             return;
         }
         if self.modal_open() {
@@ -87,11 +98,13 @@ impl App {
             KeyCode::Char('3') => self.switch_view(View::Library),
             KeyCode::Char('?') => self.help_open = true,
             KeyCode::F(2) => self.settings_open = true,
-            KeyCode::Char('Q') => self.request_quit(),
-            KeyCode::Char('c') if key.modifiers.contains(crossterm::event::KeyModifiers::CONTROL) => self.request_quit(),
             KeyCode::Char('q') if quit_key => self.request_quit(),
             _ => self.route_to_view(key),
         }
+    }
+
+    fn text_popup_open(&self) -> bool {
+        matches!(self.manager.popup, Some(crate::tui::popup::Popup::Text(_))) || matches!(self.create.popup, Some(crate::tui::popup::Popup::Text(_))) || matches!(self.library.popup, Some(crate::tui::popup::Popup::Text(_)))
     }
 
     fn route_to_view(&mut self, key: KeyEvent) {
