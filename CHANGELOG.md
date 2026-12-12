@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Step sequencer in Create: 4 tracks x 16 steps with piano-key entry, ties, mutes, per-track octave and 1/16–1/32 grid; grid-fitting melodies open in Steps, off-grid legacy in the tracker.
 - Track voice editor (`Enter` on the grid): 24 instruments, 7 macro-knobs, load/save library sounds, validated on close.
 - Global transpose (`-`/`=`/`_`/`+`) moved to the step grid.
+- Experimental DAW-style Create view behind `--experimental-ui`: clickable transport bar, clip grid with note names and playhead, bottom drawer (Piano/Voice/Song/Tracker tabs) and mouse painting; small terminals fall back to the classic view.
 
 ### Changed
 - All 31 factory melodies quantized to the step grid (max shift 7 ticks, same notes/tempo/mix), so every one opens in the Steps editor; warning-d's stacked dyads moved to a split voice (cloned pad, pan 65).

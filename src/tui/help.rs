@@ -7,8 +7,9 @@ use crate::tui::app::View;
 use crate::tui::palette;
 use crate::tui::popup::centered;
 
-pub fn help_lines(view: View) -> Vec<(&'static str, &'static str)> {
+pub fn help_lines(view: View, experimental_ui: bool) -> Vec<(&'static str, &'static str)> {
     let mut lines = vec![("1 / 2 / 3", "Manager / Create / Library"), ("?", "this help"), ("q (Q in Create)", "quit")];
+    let studio = experimental_ui && view == View::Create;
     match view {
         View::Manager => lines.extend([("Tab", "Commands / Melodies"), ("↑↓ / /", "move / filter"), ("Enter", "edit melody"), ("Space / p", "preview"), ("m / o", "remap melody / overrides"), ("a / d / Del", "add / duplicate / delete"), ("e / r / i", "export JSON / WAV / import")]),
         View::Create => lines.extend([
@@ -27,11 +28,21 @@ pub fn help_lines(view: View) -> Vec<(&'static str, &'static str)> {
         ]),
         View::Library => lines.extend([("Tab", "melodies / sounds"), ("Enter", "open melody / preview sound"), ("Space / p", "preview"), ("u", "copy to my library")]),
     }
+    if studio {
+        for (keys, action) in lines.iter_mut().skip(3) {
+            if *keys == "Tab" {
+                *action = "open panel / next panel";
+            } else if *keys == "Enter (steps)" {
+                *action = "voice panel, then track editor";
+            }
+        }
+        lines.extend([("Esc", "close panel, back to grid"), ("[ ] / v", "cycle panels / tracker panel"), ("click / drag", "paint note / draw-erase on grid"), ("panels", "clickable transport, piano, voice, song")]);
+    }
     lines
 }
 
-pub fn render(frame: &mut Frame, area: Rect, view: View) {
-    let lines = help_lines(view);
+pub fn render(frame: &mut Frame, area: Rect, view: View, experimental_ui: bool) {
+    let lines = help_lines(view, experimental_ui);
     let height = (lines.len() + 4) as u16;
     let popup = centered(area, 54, height);
     frame.render_widget(Clear, popup);

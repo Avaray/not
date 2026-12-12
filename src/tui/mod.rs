@@ -8,17 +8,18 @@ pub mod palette;
 pub mod popup;
 pub mod settings;
 pub mod steps;
+pub mod studio;
 pub mod tracker;
 pub mod undo;
 pub mod voice;
 
 pub use app::{App, View};
 
-use crossterm::event::{self, Event, KeyEventKind};
+use crossterm::event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyEventKind};
 use std::path::Path;
 use std::time::Duration;
 
-pub fn run(data_dir: &Path) -> i32 {
+pub fn run(data_dir: &Path, experimental_ui: bool) -> i32 {
     use crate::model::DataError;
     let mut app = match App::new(data_dir) {
         Ok(app) => app,
@@ -35,6 +36,10 @@ pub fn run(data_dir: &Path) -> i32 {
             return code;
         }
     };
+    app.experimental_ui = experimental_ui;
+    if experimental_ui {
+        let _ = crossterm::execute!(std::io::stdout(), EnableMouseCapture);
+    }
     let mut terminal = ratatui::init();
     loop {
         app.tick();
@@ -48,12 +53,16 @@ pub fn run(data_dir: &Path) -> i32 {
             Ok(true) => match event::read() {
                 Ok(Event::Key(key)) if key.kind == KeyEventKind::Press => app.handle_key(key),
                 Ok(Event::Key(key)) if key.kind == KeyEventKind::Release => app.handle_release(key),
+                Ok(Event::Mouse(mouse)) => app.handle_mouse(mouse),
                 Ok(_) => {}
                 Err(_) => break,
             },
             Ok(false) => {}
             Err(_) => break,
         }
+    }
+    if experimental_ui {
+        let _ = crossterm::execute!(std::io::stdout(), DisableMouseCapture);
     }
     ratatui::restore();
     0

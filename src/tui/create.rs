@@ -51,6 +51,7 @@ pub struct CreateState {
     pub steps_res: u32,
     pub steps_mute: [bool; TRACK_COUNT],
     pub steps_octave: [i8; TRACK_COUNT],
+    pub studio: super::studio::StudioState,
 }
 
 impl Default for UndoStack<MelodyBody> {
@@ -61,7 +62,28 @@ impl Default for UndoStack<MelodyBody> {
 
 impl Default for CreateState {
     fn default() -> Self {
-        Self { open: None, focus: CreateFocus::Steps, voice_selected: 0, track_selected: 0, track_multi: Vec::new(), time_cursor: 0, snap_idx: 2, transport_field: 0, loop_preview: false, preview_on: false, popup: None, popup_action: None, editor: None, undo: UndoStack::new(100), step_track: 0, step_pos: 0, steps_res: 4, steps_mute: [false; TRACK_COUNT], steps_octave: [4; TRACK_COUNT] }
+        Self {
+            open: None,
+            focus: CreateFocus::Steps,
+            voice_selected: 0,
+            track_selected: 0,
+            track_multi: Vec::new(),
+            time_cursor: 0,
+            snap_idx: 2,
+            transport_field: 0,
+            loop_preview: false,
+            preview_on: false,
+            popup: None,
+            popup_action: None,
+            editor: None,
+            undo: UndoStack::new(100),
+            step_track: 0,
+            step_pos: 0,
+            steps_res: 4,
+            steps_mute: [false; TRACK_COUNT],
+            steps_octave: [4; TRACK_COUNT],
+            studio: super::studio::StudioState::default(),
+        }
     }
 }
 

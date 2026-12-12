@@ -84,7 +84,7 @@ pub fn steps_pattern(app: &App) -> Option<Pattern> {
 
 /// Apply an edited pattern: compile back to kit + events with undo support.
 /// Muted tracks stay in the saved music; muting only affects the preview.
-fn apply_pattern(app: &mut App, pattern: &Pattern) -> bool {
+pub fn apply_pattern(app: &mut App, pattern: &Pattern) -> bool {
     let (kit, events) = match pattern::compile(pattern, false) {
         Ok(done) => done,
         Err(needed) => {

@@ -1,0 +1,300 @@
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use not::model::pattern::Step;
+use not::tui::steps;
+use not::tui::studio::*;
+use not::tui::{App, View};
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use ratatui::layout::Rect;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static ENV_ONCE: std::sync::Once = std::sync::Once::new();
+static COUNTER: AtomicU64 = AtomicU64::new(0);
+
+fn test_app(test: &str) -> App {
+    ENV_ONCE.call_once(|| unsafe { std::env::set_var("NOT_TEST_NULL_AUDIO", "1") });
+    let id = COUNTER.fetch_add(1, Ordering::SeqCst);
+    let dir = std::env::temp_dir().join(format!("not-test-{}-{}-{id}", std::process::id(), test));
+    let _ = std::fs::remove_dir_all(&dir);
+    App::new(&dir).unwrap()
+}
+
+fn open_step_a(app: &mut App) {
+    let body = app.factory.melodies.get("step-a").unwrap().clone();
+    app.view = View::Create;
+    app.experimental_ui = true;
+    app.open_melody("step-a".to_string(), body);
+    app.term_area.set(Rect { x: 0, y: 0, width: 110, height: 31 });
+}
+
+fn key(code: KeyCode) -> KeyEvent {
+    KeyEvent::new(code, KeyModifiers::empty())
+}
+
+fn click(col: u16, row: u16) -> MouseEvent {
+    MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: col, row, modifiers: KeyModifiers::empty() }
+}
+
+#[test]
+fn studio_needs_room() {
+    assert!(studio_active(Rect { x: 0, y: 0, width: 100, height: 28 }));
+    assert!(!studio_active(Rect { x: 0, y: 0, width: 99, height: 28 }));
+    assert!(!studio_active(Rect { x: 0, y: 0, width: 100, height: 27 }));
+}
+
+#[test]
+fn layout_splits_transport_grid_drawer() {
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let closed = studio_layout(area, false);
+    assert_eq!(closed.transport.height, 3);
+    assert_eq!(closed.grid.height, 27);
+    assert!(closed.drawer.is_none());
+    let open = studio_layout(area, true);
+    let drawer = open.drawer.unwrap();
+    assert_eq!(drawer.height, 11);
+    assert_eq!(open.grid.height, 16);
+    assert_eq!(drawer.y, 19);
+}
+
+#[test]
+fn grid_hit_maps_header_cells_and_mute() {
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, false);
+    let geom = grid_geom(layout.grid).unwrap();
+    let left = geom.inner.x + geom.pad_x;
+    // Header of track 1 (second row pair).
+    let y = geom.inner.y + 1 + 2;
+    assert!(matches!(grid_hit(&geom, left + 2, y), Some(GridHit::Header { track: 1, mute: false })));
+    assert!(matches!(grid_hit(&geom, left + 16, y), Some(GridHit::Header { track: 1, mute: true })));
+    // First cell of track 0, last cell of track 3.
+    assert!(matches!(grid_hit(&geom, left + 17, geom.inner.y + 1), Some(GridHit::Cell { track: 0, step: 0 })));
+    let last_col = left + 17 + geom.cell_w * 16 - 1;
+    assert!(matches!(grid_hit(&geom, last_col, geom.inner.y + 7), Some(GridHit::Cell { track: 3, step: 15 })));
+    // Step-number header, side padding and right padding are dead zones.
+    assert!(grid_hit(&geom, left + 20, geom.inner.y).is_none());
+    assert!(grid_hit(&geom, left + 17 + geom.cell_w * 16, geom.inner.y + 1).is_none());
+    if geom.pad_x > 0 {
+        assert!(grid_hit(&geom, left - 1, geom.inner.y + 1).is_none());
+    }
+}
+
+#[test]
+fn transport_buttons_roundtrip() {
+    let mut app = test_app("transport-hit");
+    open_step_a(&mut app);
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, false);
+    let open = app.create.open.clone().unwrap();
+    let bar = transport_bar(&app, &open, layout.transport);
+    assert!(matches!(transport_hit(&bar, 3, bar.y), Some(TransportAction::PlayStop)));
+    let grid_x = bar
+        .items
+        .iter()
+        .find_map(|item| match item {
+            BarItem::Button { x0, action: TransportAction::Grid, .. } => Some(*x0),
+            _ => None,
+        })
+        .unwrap();
+    assert!(matches!(transport_hit(&bar, grid_x + 1, bar.y), Some(TransportAction::Grid)));
+    assert!(transport_hit(&bar, 3, bar.y + 1).is_none());
+}
+
+#[test]
+fn drawer_tabs_and_piano_hit() {
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, true);
+    let strip = drawer_strip(layout.drawer.unwrap());
+    assert_eq!(drawer_tab_hit(&strip, strip.tabs[2].1 + 1, strip.y), Some(DrawerTab::Song));
+    assert!(drawer_tab_hit(&strip, 3, strip.y + 1).is_none());
+}
+
+#[test]
+fn piano_song_voice_hit() {
+    let content = Rect { x: 1, y: 21, width: 108, height: 8 };
+    let geom = piano_geom(content);
+    assert_eq!(piano_key_hit(&geom, geom.start_x + 1, geom.white_y), Some('a'));
+    assert_eq!(piano_key_hit(&geom, geom.start_x + 5 + 1, geom.white_y), Some('s'));
+    // Black key 'w' sits over the a/s boundary.
+    assert_eq!(piano_key_hit(&geom, geom.start_x + 4, geom.black_y), Some('w'));
+    assert_eq!(piano_oct_hit(&geom, content, geom.oct_dec.0 + 1, content.y), Some(-1));
+    assert_eq!(piano_oct_hit(&geom, content, geom.oct_inc.0 + 1, content.y), Some(1));
+    let fields = song_fields(content);
+    assert_eq!(song_hit(&fields, content, fields[1].x0 + 3, content.y + 1), Some(SongAction::Adjust(1, -1)));
+    assert_eq!(song_hit(&fields, content, fields[1].x1 - 3, content.y + 1), Some(SongAction::Adjust(1, 1)));
+    assert_eq!(song_hit(&fields, content, fields[2].x0 + 10, content.y + 1), Some(SongAction::Select(2)));
+    let voice = voice_geom(content);
+    let hit = voice_hit(&voice, voice.mute_x0 + 1, voice.first_y + 2).unwrap();
+    assert_eq!((hit.row, hit.mute), (2, true));
+    let hit = voice_hit(&voice, voice.mute_x0 - 10, voice.first_y).unwrap();
+    assert_eq!((hit.row, hit.mute), (0, false));
+    assert!(voice_hit(&voice, voice.mute_x0, voice.first_y + 4).is_none());
+}
+
+#[test]
+fn tab_cycles_drawer_tabs_and_esc_closes() {
+    let mut app = test_app("drawer-keys");
+    open_step_a(&mut app);
+    assert_eq!(app.create.studio.drawer, None);
+    handle_key(&mut app, key(KeyCode::Tab));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Piano));
+    handle_key(&mut app, key(KeyCode::Tab));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Voice));
+    handle_key(&mut app, key(KeyCode::Char(']')));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Song));
+    handle_key(&mut app, key(KeyCode::Char('[')));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Voice));
+    handle_key(&mut app, key(KeyCode::Esc));
+    assert_eq!(app.create.studio.drawer, None);
+    handle_key(&mut app, key(KeyCode::Char('v')));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Tracker));
+    // 'v' inside the Tracker tab keeps its classic multi-select meaning.
+    handle_key(&mut app, key(KeyCode::Char('v')));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Tracker));
+    assert_eq!(app.create.track_multi.len(), 1);
+}
+
+#[test]
+fn enter_opens_voice_tab_then_editor() {
+    let mut app = test_app("enter-voice");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Voice));
+    handle_key(&mut app, key(KeyCode::Down));
+    assert_eq!(app.create.studio.voice_row, 1);
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert!(app.create.editor.is_some());
+    assert_eq!(app.create.step_track, 1);
+}
+
+#[test]
+fn piano_tab_writes_notes_like_grid() {
+    let mut app = test_app("piano-write");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Tab));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Piano));
+    app.create.step_track = 0;
+    app.create.step_pos = 5;
+    handle_key(&mut app, key(KeyCode::Char('d')));
+    let pattern = steps::steps_pattern(&app).unwrap();
+    assert!(matches!(pattern.tracks[0].steps[5], Step::Note(_)));
+}
+
+#[test]
+fn voice_tab_blocks_grid_edits() {
+    let mut app = test_app("voice-guard");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Enter));
+    let before = steps::steps_pattern(&app).unwrap();
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    handle_key(&mut app, key(KeyCode::Char('g')));
+    assert_eq!(steps::steps_pattern(&app).unwrap(), before);
+    assert!(app.status_msg.is_some());
+}
+
+#[test]
+fn cell_click_paints_and_header_mutes() {
+    let mut app = test_app("mouse-cells");
+    open_step_a(&mut app);
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, false);
+    let geom = grid_geom(layout.grid).unwrap();
+    // step-a has notes at 0..2 on track 0; step 10 is empty.
+    let col = geom.inner.x + geom.pad_x + 17 + geom.cell_w * 10 + 1;
+    let row = geom.inner.y + 1;
+    handle_mouse(&mut app, click(col, row));
+    assert_eq!((app.create.step_track, app.create.step_pos), (0, 10));
+    assert!(matches!(steps::steps_pattern(&app).unwrap().tracks[0].steps[10], Step::Note(_)));
+    // Clicking the note selects it without erasing.
+    handle_mouse(&mut app, click(col, row));
+    assert!(matches!(steps::steps_pattern(&app).unwrap().tracks[0].steps[10], Step::Note(_)));
+    // Header mute zone toggles mute.
+    handle_mouse(&mut app, click(geom.inner.x + geom.pad_x + 16, geom.inner.y + 1));
+    assert!(app.create.steps_mute[0]);
+    // Header body selects the track.
+    handle_mouse(&mut app, click(geom.inner.x + geom.pad_x + 4, geom.inner.y + 5));
+    assert_eq!(app.create.step_track, 2);
+}
+
+#[test]
+fn drag_erases_notes() {
+    let mut app = test_app("mouse-drag");
+    open_step_a(&mut app);
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, false);
+    let geom = grid_geom(layout.grid).unwrap();
+    let col = geom.inner.x + geom.pad_x + 17 + 1;
+    let row = geom.inner.y + 1;
+    assert!(matches!(steps::steps_pattern(&app).unwrap().tracks[0].steps[0], Step::Note(_)));
+    handle_mouse(&mut app, click(col, row));
+    let drag = MouseEvent { kind: MouseEventKind::Drag(MouseButton::Left), column: col + geom.cell_w, row, modifiers: KeyModifiers::empty() };
+    handle_mouse(&mut app, drag);
+    let pattern = steps::steps_pattern(&app).unwrap();
+    assert_eq!(pattern.tracks[0].steps[0], Step::Empty);
+    assert_eq!(pattern.tracks[0].steps[1], Step::Empty);
+}
+
+#[test]
+fn transport_click_plays_and_footer_toggles_drawer() {
+    let mut app = test_app("mouse-transport");
+    open_step_a(&mut app);
+    handle_mouse(&mut app, click(3, 1));
+    assert!(app.create.preview_on);
+    handle_mouse(&mut app, click(3, 1));
+    assert!(!app.create.preview_on);
+    assert_eq!(app.create.studio.drawer, None);
+    handle_mouse(&mut app, click(50, 30));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Piano));
+    handle_mouse(&mut app, click(50, 30));
+    assert_eq!(app.create.studio.drawer, None);
+}
+
+#[test]
+fn song_click_adjusts_tempo() {
+    let mut app = test_app("mouse-song");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Tab));
+    handle_key(&mut app, key(KeyCode::Tab));
+    handle_key(&mut app, key(KeyCode::Tab));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Song));
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, true);
+    let drawer = layout.drawer.unwrap();
+    let content = Rect { x: drawer.x + 1, y: drawer.y + 2, width: drawer.width - 2, height: drawer.height - 3 };
+    let fields = song_fields(content);
+    let before = app.create.open.clone().unwrap().body.tempo;
+    handle_mouse(&mut app, click(fields[0].x0 + 3, content.y + 1));
+    assert_eq!(app.create.open.clone().unwrap().body.tempo, before - 5);
+}
+
+#[test]
+fn studio_renders_big_and_falls_back_small() {
+    let mut app = test_app("studio-render");
+    open_step_a(&mut app);
+    let backend = TestBackend::new(110, 31);
+    let mut terminal = Terminal::new(backend).unwrap();
+    terminal.draw(|frame| app.render(frame)).unwrap();
+    let buf = terminal.backend().buffer();
+    let mut text = String::new();
+    for y in 0..buf.area.height {
+        for x in 0..buf.area.width {
+            text.push_str(buf[(x, y)].symbol());
+        }
+        text.push('\n');
+    }
+    assert!(text.contains("Transport"), "studio transport missing");
+    assert!(text.contains("TR1"), "studio grid missing");
+    assert!(!text.contains("off-grid timing"), "step-a must be grid-fitting");
+
+    let backend = TestBackend::new(90, 26);
+    let mut terminal = Terminal::new(backend).unwrap();
+    terminal.draw(|frame| app.render(frame)).unwrap();
+    let buf = terminal.backend().buffer();
+    let mut small = String::new();
+    for y in 0..buf.area.height {
+        for x in 0..buf.area.width {
+            small.push_str(buf[(x, y)].symbol());
+        }
+        small.push('\n');
+    }
+    assert!(!small.contains("Transport"), "small terminal must use classic view");
+}

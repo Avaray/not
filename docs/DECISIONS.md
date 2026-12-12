@@ -45,3 +45,7 @@ Date: 2026-12-11 · Context: pad playing never felt right for composing (gated o
 ### DEC-011 — Presets, REC, keymap and mouse removed
 
 Date: 2026-12-11 · Context: kit presets, live recording, configurable keymap, mouse capture, metronome and mood scales only served the pad workflow. Decision: remove them all; global transpose moves to the step grid; the track voice editor buffers instrument+knobs and validates range and voice clashes on close; tracker Insert keeps voice 0 with `,`/`.` adjust. Kit+events storage, the engine and all 31 factory melodies stay untouched. Consequences: ~2000 lines deleted; user docs say "voice" while the `pad` storage fields keep their names for format stability.
+
+### DEC-012 — Experimental DAW-style Create view
+
+Date: 2026-12-12 · Context: the dotted Steps grid looks poor and the always-visible tracker wastes space. Decision: an experimental Create view behind `--experimental-ui` (transport bar, DAW clip grid, bottom drawer with Piano/Voice/Song/Tracker tabs, mouse support); it reuses all classic key handling and music logic, only redraws and adds mouse. Terminals below 100x28 fall back to the classic view with classic keys. Consequences: one music core, two skins; mouse is an add-on, keyboard stays complete; the experiment can be dropped or promoted without touching the model.
