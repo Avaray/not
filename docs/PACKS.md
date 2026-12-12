@@ -22,8 +22,8 @@ the pack is the filename prefix (`mario-`, `zelda-`, `megaman-`, ...).
 ## Recipe value translation (measured, sample rate 44100)
 
 FM index: recipes state radians; the engine applies index × 0.1 cycle
-(0.628 rad/unit), so recipe values are scaled ×1.59 at authoring time.
-Pending ear decision — see `cal-fm-bell-low` / `cal-fm-bell-high`.
+(0.628 rad/unit), so recipe values are scaled ×1.59 at authoring time
+(confirmed by ear against a Chowning bell, Dec 2026).
 
 One-pole filter cutoffs warp upward; recipe (true Hz) values translate to
 these nominals (actual −3dB in parentheses):
