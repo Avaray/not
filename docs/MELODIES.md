@@ -1,0 +1,121 @@
+# Writing melodies for `not`
+
+This guide is for AI agents that compose melodies. Follow the taste rules:
+melodies that break them get deleted.
+
+## Melody JSON
+
+One file = one melody. File name (without `.json`) is the melody name:
+`[a-z0-9_-]`, max 32 chars. Time unit is the tick: 96 ticks = one beat,
+so a 1/16 note = 24 ticks. Keep melodies short (factory takes 1-3 s,
+never over ~10 s). Tempo 60-200. Max 128 events.
+
+```json
+{
+  "format": "not-melody",
+  "version": 1,
+  "description": "Blip up pair",
+  "tempo": 150,
+  "volume": 1.0,
+  "repeat": { "count": 1, "gap_ms": 0 },
+  "kit": {
+    "grid": [3, 4],
+    "pads": [
+      {"instrument": "blip", "note": 79, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 35, "reso": 0}},
+      {"instrument": "blip", "note": 86, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 65, "reso": 0}},
+      {"instrument": "blip", "note": 80, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 35, "reso": 0}},
+      {"instrument": "blip", "note": 81, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 65, "reso": 0}},
+      {"instrument": "blip", "note": 82, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 35, "reso": 0}},
+      {"instrument": "blip", "note": 83, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 65, "reso": 0}},
+      {"instrument": "blip", "note": 84, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 35, "reso": 0}},
+      {"instrument": "blip", "note": 85, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 65, "reso": 0}},
+      {"instrument": "blip", "note": 86, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 35, "reso": 0}},
+      {"instrument": "blip", "note": 87, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 65, "reso": 0}},
+      {"instrument": "blip", "note": 88, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 35, "reso": 0}},
+      {"instrument": "blip", "note": 89, "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 65, "reso": 0}}
+    ]
+  },
+  "events": [
+    {"start": 0, "len": 10, "pad": 0},
+    {"start": 12, "len": 24, "pad": 1}
+  ]
+}
+```
+
+Rules: `grid` is always `[3, 4]` with exactly 12 pads. Each pad needs
+`instrument`, `note` (MIDI number, 60 = C4, inside the instrument range)
+and `tweaks`. Events point at pads by index (`pad`). Events on the same
+pad must not overlap. Unused pads still need valid entries (fillers).
+
+## Instruments
+
+24 instruments. `note` must stay inside the range.
+
+| Instrument | Notes | Instrument | Notes |
+|---|---|---|---|
+| blip | 60-108 | tick | 60-108 |
+| bell | 60-108 | shimmer | 60-108 |
+| click | 60-96 | pulse | 48-108 |
+| kick | 24-55 | robot | 48-96 |
+| hat | 84-117 | riser | 60-108 |
+| chirp | 60-108 | lead | 48-108 |
+| static | 48-96 | growl | 24-60 |
+| glitch | 60-108 | dub | 36-84 |
+| square | 48-108 | crack | 36-84 |
+| triangle | 24-72 | zap | 60-108 |
+| snare | 36-84 | fmbass | 24-60 |
+| brass | 48-96 | squelch | 48-108 |
+
+Most used: Blip, Tick, Shimmer, Riser. Never use Chirp, Dub, Pulse or
+Static as the lead voice (see taste rules).
+
+## Knobs (`tweaks`)
+
+All knobs take 0-100. Missing keys fall back to defaults.
+
+| Knob | Default | Effect |
+|---|---|---|
+| level | 100 | voice loudness |
+| brightness | 50 | tone brightness, 50 = neutral |
+| decay | 50 | envelope speed + sustain, 0 = short pluck |
+| detune | 50 | chorus spread, 50 = neutral |
+| grit | 50 | distortion dirt, 50 = neutral |
+| pan | 50 | stereo, 50 = center |
+| reso | 0 | filter resonance, 0 = off |
+
+## Taste rules
+
+Six agent categories: `start`, `step`, `done`, `question`, `warning`,
+`error`. Shapes that survive review:
+
+- `step`: ascending Blip climbs, 2-4 notes, high (72-91), tempo 150-165.
+- `start`: short high 2-note up-chirps (Tick 85-95) or 4-note climbs,
+  tempo 145-165. Tick is start-only, never use it elsewhere.
+- `done`: ascending lines with variety — Brass groove with low bass,
+  minimal 2-note Square pair, or Brass arp + bass. Tempo 120-140.
+- `question`: stutter and jumps, never smooth climbs. Same-note beeps
+  (Click 70x4), alternating pairs (Blip 84-87), big 2-note jumps
+  (Riser 84-91), short arps. Tempo 140-150.
+- `warning`: 2-note pairs in any direction and any interval (even a
+  semitone), plus stacked hits: two notes at the same `start`, e.g. a
+  Snare low+high stack or a Blip dyad stabbed 3 times. Tempo 130-150.
+- `error`: ALWAYS descending, tempo 120-130. Narrow Robot descends
+  (67-65-62) or low legato FmBass triads (down to note 34). FmBass
+  owns the deep lows.
+
+Never generate: Chirp leads; smooth stepwise question climbs; Dub or
+Static leads for error; 3-note start chirps; 5-note Square step climbs;
+composed Brass dones (all were cut); the same motif in several
+instruments (only one version survives — pick the best instrument).
+Positives live at notes 70-97, errors at 34-70.
+
+## Check your work
+
+Validate strictness and render a preview (name = file stem):
+
+```sh
+NOT_DATA_DIR=/tmp/not-check not --import mymelody.json
+NOT_DATA_DIR=/tmp/not-check not --render mymelody -o mymelody.wav
+```
+
+Import rejects bad files with the reason. Keep the WAV out of the repo.
