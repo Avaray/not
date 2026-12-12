@@ -3,6 +3,11 @@
 This guide is for AI agents that compose melodies. Follow the taste rules:
 melodies that break them get deleted.
 
+The factory library (around 200 melodies and 200 sounds under
+`assets/factory/`) is the style reference — browse it before composing.
+Sounds are single voices saved as files; melodies combine up to 12 of
+them over time.
+
 ## Melody JSON
 
 One file = one melody. File name (without `.json`) is the melody name:
@@ -13,7 +18,7 @@ never over ~10 s). Tempo 60-200. Max 128 events.
 ```json
 {
   "format": "not-melody",
-  "version": 1,
+  "version": 2,
   "description": "Blip up pair",
   "tempo": 150,
   "volume": 1.0,
@@ -44,12 +49,18 @@ never over ~10 s). Tempo 60-200. Max 128 events.
 
 Rules: `grid` is always `[3, 4]` with exactly 12 voice slots (other
 sizes are clamped and padded/truncated with a warning, so just use
-12). Each voice needs `instrument`, `note` (MIDI number, 60 = C4,
-inside the instrument range) and `tweaks`. Events point at voices by
-index. Events of the same voice must not overlap. Unused slots still
-need valid filler entries.
+12). Each voice needs `instrument`, `note` (MIDI number, 60 = C4)
+and `tweaks`. Without a custom `voice` block the note is clamped
+into the instrument range; voices WITH a custom block play the full
+MIDI range (the instrument id is only a fallback label then). Events
+point at voices by index. Events of the same voice must not overlap.
+Unused slots still need valid filler entries.
 Note: the JSON fields are still named `pads`/`pad` for format stability —
 in the app these are called voices, and the text below says voices.
+
+The optional `sound` field on a voice is display-only (the name of the
+library sound it came from, shown on the track). Omit it in
+hand-written files; the app fills it when a sound is loaded.
 
 Step grid: the TUI composes on a 6-track x 16-step grid at 1/8, 1/16
 or 1/32 (picked automatically, 1/16 first). A melody opens there
@@ -78,9 +89,54 @@ empty slots are `{}` and the whole field is omitted when empty. Both
 are display-only: slots follow track positions, so heavy edits that
 reorder voices can shift names with their slots.
 
+## Custom voices (format v2)
+
+A voice can carry a full synth patch in a sparse `voice` block (only
+non-default fields are written). The same block appears in sound files
+(`"format": "not-sound"`), which are one voice plus an optional
+`notes` string for tuning remarks (JSON has no comments). Example:
+
+```json
+{
+  "format": "not-sound",
+  "version": 2,
+  "instrument": "kick",
+  "note": 36,
+  "tweaks": {"level": 100, "brightness": 50, "decay": 50, "detune": 50, "grit": 50, "pan": 50, "reso": 0},
+  "voice": {
+    "main": {
+      "tone_mix": 0.0,
+      "noise_mix": 1.0,
+      "noise_decay_ms": 700,
+      "noise_kind": "lfsr_long",
+      "attack_ms": 1,
+      "decay_ms": 700,
+      "sustain_level": 0.0,
+      "release_ms": 700,
+      "cutoff_hz": 150.0,
+      "cutoff_env_st": 39.86,
+      "cutoff_env_ms": 500,
+      "drive": 0.4,
+      "crush_bits": 4,
+      "mono": true
+    }
+  },
+  "notes": "Bomb: noise LP 1.5k>150 (500) drive .4 E 1/700/0/700 crush 4"
+}
+```
+
+Rules: `instrument` stays as the fallback id (editor row, label when
+the sound name is missing) — pick the closest match. Knob `tweaks`
+apply on top of the custom patch either way. An optional `sub` layer
+adds a second full voice with its own time offset and level; look at
+the factory sounds for working
+patches and copy their blocks rather than inventing params from
+scratch. Out-of-range params are clamped with a warning, never fatal.
+
 ## Instruments
 
-24 instruments. `note` must stay inside the range.
+24 instruments. `note` must stay inside the range (unless the voice
+has a custom `voice` block — see above).
 
 | Instrument | Notes | Instrument | Notes |
 |---|---|---|---|
@@ -142,7 +198,8 @@ Positives live at notes 70-97, errors at 34-70.
 
 ## Check your work
 
-Validate strictness and render a preview (name = file stem):
+Validate strictness and render a preview (name = file stem).
+`--import` takes a melody, a sound, or a bundle file:
 
 ```sh
 NOT_DATA_DIR=/tmp/not-check not --import mymelody.json
