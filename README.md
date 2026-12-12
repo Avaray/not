@@ -10,7 +10,7 @@ If the built-in sounds are not enough, `not` includes a full editor where you cr
 
 ![](/docs/images/screenshot.png)
 
-Technically, `not` is a command-line tool with a terminal UI, written in Rust. No audio files to manage: every sound is a small JSON melody rendered by a built-in synth, and a background daemon queues overlapping sounds.
+Technically, `not` is a command-line tool with a terminal UI, written in [Rust](https://rust-lang.org/). No audio files to manage: every sound is a small [JSON](https://en.wikipedia.org/wiki/JSON) melody rendered by a built-in synth, and a background daemon queues overlapping sounds.
 
 - **Built for agents:** silence means success, non-zero exit code means error, `--list-json` for discovery.
 - **Zero-config start:** install and play factory sounds by name right away; the 6 starter commands (`start`, `step`, `done`, `question`, `warning`, `error`) are seeded automatically.
