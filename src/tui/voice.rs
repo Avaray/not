@@ -196,27 +196,27 @@ fn apply_live(app: &mut App, editor: &VoiceEditor) {
 
 pub fn render_editor(frame: &mut Frame, area: Rect, editor: &VoiceEditor) {
     let rows = editor.rows();
-    let popup = centered(area, 44, (rows.len() + 6).min(22) as u16);
+    let popup = centered(area, 46, (rows.len() + 6).min(22) as u16);
     frame.render_widget(Clear, popup);
     let visible = (popup.height as usize).saturating_sub(3);
     let start = editor.row.saturating_sub(visible.saturating_sub(1)).min(rows.len().saturating_sub(visible));
     let more_above = start > 0;
     let more_below = start + visible < rows.len();
-    let mut lines = vec![Line::from(format!("Track TR{} voice  (l load, s save, k knobs){}{}", editor.track + 1, if more_above { " ↑" } else { "" }, if more_below { " ↓" } else { "" }))];
+    let mut lines = vec![Line::from(format!(" Track TR{} voice  (l load, s save, k knobs){}{}", editor.track + 1, if more_above { " ↑" } else { "" }, if more_below { " ↓" } else { "" }))];
     for (i, row) in rows.iter().enumerate().skip(start).take(visible) {
         let style: Style = if i == editor.row { palette::selected() } else { Style::default() };
         let line = match row {
             EditorRow::Instrument(idx) => {
                 let id = InstrumentId::ALL[(*idx).min(InstrumentId::ALL.len().saturating_sub(1))];
                 let mark = if id == editor.instrument { "●" } else { "○" };
-                Line::from(format!("{mark} {}", id.as_str())).style(style)
+                Line::from(format!(" {mark} {}", id.as_str())).style(style)
             }
-            EditorRow::Note => Line::from(format!("hear (audition only): {}▌", editor.note_text)).style(style),
+            EditorRow::Note => Line::from(format!(" hear (audition only): {}▌", editor.note_text)).style(style),
             EditorRow::Knob(k) => {
                 let value = editor.knobs[*k];
                 let changed = if value == KNOB_DEFAULTS[*k] { " " } else { "*" };
                 let filled = (value as usize * 10) / 100;
-                Line::from(format!("{}{}: {:<10} {:>3}", changed, KNOB_NAMES[*k], "▓".repeat(filled) + &"░".repeat(10 - filled), value)).style(style)
+                Line::from(format!(" {}{}: {:<10} {:>3}", changed, KNOB_NAMES[*k], "▓".repeat(filled) + &"░".repeat(10 - filled), value)).style(style)
             }
         };
         lines.push(line);

@@ -159,7 +159,8 @@ pub fn render(frame: &mut Frame, area: Rect, body: &MelodyBody, selected: usize,
     if !sorted.is_empty() {
         state.select(Some(selected.min(sorted.len() - 1)));
     }
-    frame.render_stateful_widget(table.block(Block::default().borders(Borders::ALL).title(title)), area, &mut state);
+    frame.render_widget(Block::default().borders(Borders::ALL).title(title), area);
+    frame.render_stateful_widget(table, crate::tui::inner_pad(area), &mut state);
     if sorted.is_empty() {
         let hint = Line::from("empty — Ins adds an event at the cursor");
         let y = area.y + area.height / 2;

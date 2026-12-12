@@ -9,7 +9,7 @@ use crate::model::pattern::TRACK_COUNT;
 use crate::model::{MelodyBody, is_valid_name};
 use crate::tui::app::App;
 use crate::tui::palette;
-use crate::tui::popup::{Confirm, ListSelect, Popup, PopupOutcome, PopupValue, TextInput};
+use crate::tui::popup::{Confirm, ListSelect, PaletteSelect, Popup, PopupOutcome, PopupValue, TextInput};
 use crate::tui::steps;
 use crate::tui::tracker::{self, SNAPS};
 use crate::tui::undo::UndoStack;
@@ -289,6 +289,27 @@ fn tracker_delete(app: &mut App) {
     app.create.track_selected = app.create.track_selected.min(len.saturating_sub(1));
 }
 
+pub(crate) fn popup_mouse(app: &mut App, area: ratatui::layout::Rect, col: u16, row: u16) {
+    let Some(popup) = app.create.popup.as_mut() else { return };
+    if !matches!(popup, Popup::Palette(_)) {
+        return;
+    }
+    match popup.handle_mouse(area, col, row) {
+        PopupOutcome::Pending => {}
+        PopupOutcome::Cancelled => {
+            app.create.popup = None;
+            app.create.popup_action = None;
+        }
+        PopupOutcome::Done(value) => {
+            let action = app.create.popup_action.take();
+            app.create.popup = None;
+            if let Some(action) = action {
+                apply_popup(app, action, value);
+            }
+        }
+    }
+}
+
 pub fn handle_release(app: &mut App, key: KeyEvent) {
     if app.view != crate::tui::app::View::Create {
         return;
@@ -419,7 +440,7 @@ pub(crate) fn open_track_menu(app: &mut App, track: usize) {
     let instrument = pattern.as_ref().map(|p| p.tracks[track].instrument.as_str().to_string()).unwrap_or_else(|| "-".to_string());
     let meta = &open.body.track_meta[track];
     let name = meta.label.clone().unwrap_or_else(|| "auto".to_string());
-    let color = meta.color.map(|i| palette::TRACK_COLORS.get(i as usize).map(|(_, n)| n.to_string()).unwrap_or_else(|| "auto".to_string())).unwrap_or_else(|| "auto".to_string());
+    let color = if meta.color.is_some() { "custom" } else { "auto" };
     let items = vec![format!("Instrument: {instrument}"), format!("Name: {name}"), format!("Color: {color}"), format!("Octave down (now {})", app.create.steps_octave[track]), format!("Octave up (now {})", app.create.steps_octave[track]), if app.create.steps_mute[track] { "Unmute track".to_string() } else { "Mute track".to_string() }, "Clear track notes".to_string()];
     app.create.popup = Some(Popup::List(ListSelect::new(&format!("TR{} options", track + 1), items)));
     app.create.popup_action = Some(CreatePopupAction::TrackMenu { track });
@@ -523,9 +544,8 @@ fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
                     app.create.popup_action = Some(CreatePopupAction::TrackName { track });
                 }
                 2 => {
-                    let mut items = vec!["auto (instrument)".to_string()];
-                    items.extend(palette::TRACK_COLORS.iter().map(|(_, name)| name.to_string()));
-                    app.create.popup = Some(Popup::List(ListSelect::new("Track color", items)));
+                    let current = app.create.open.as_ref().and_then(|open| open.body.track_meta[track].color).map(|i| i as usize + 1).unwrap_or(0);
+                    app.create.popup = Some(Popup::Palette(PaletteSelect::new("Track color", current)));
                     app.create.popup_action = Some(CreatePopupAction::TrackColor { track });
                 }
                 3 => {
@@ -596,7 +616,7 @@ fn render_transport(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect)
         _ => "■ stopped".to_string(),
     };
     let fields = [format!("{}BPM", open.body.tempo), format!("vol {}%", (open.body.volume * 100.0) as i32), format!("rpt {}×", open.body.repeat.count), format!("gap {}", open.body.repeat.gap_ms)];
-    let mut spans = vec![ratatui::text::Span::styled(format!("{state}  {}{dirty}  ", open.name), palette::accent())];
+    let mut spans = vec![ratatui::text::Span::raw(" "), ratatui::text::Span::styled(format!("{state}  {}{dirty}  ", open.name), palette::accent())];
     for (i, field) in fields.iter().enumerate() {
         let style = if app.create.focus == CreateFocus::Transport && app.create.transport_field == i { palette::selected() } else { Style::default() };
         spans.push(ratatui::text::Span::styled(format!(" {field} "), style));

@@ -362,7 +362,7 @@ pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) 
 pub fn render_steps(frame: &mut Frame, app: &App, area: Rect) {
     let Some(open) = app.create.open.as_ref() else {
         let block = Block::default().title(" Steps ").borders(Borders::ALL);
-        frame.render_widget(Paragraph::new("no melody open — pick one in the Manager [1]").block(block), area);
+        frame.render_widget(Paragraph::new(" no melody open — pick one in the Manager [1]").block(block), area);
         return;
     };
     let res = resolution_label(app.create.steps_res);
@@ -372,7 +372,7 @@ pub fn render_steps(frame: &mut Frame, app: &App, area: Rect) {
         if focused {
             block = block.border_style(palette::accent());
         }
-        let lines = vec![Line::from("this melody needs off-grid timing or more voices than the grid holds,"), Line::from("edit it in the Tracker below (Tab) — or press g to try another grid.")];
+        let lines = vec![Line::from(" this melody needs off-grid timing or more voices than the grid holds,"), Line::from(" edit it in the Tracker below (Tab) — or press g to try another grid.")];
         frame.render_widget(Paragraph::new(lines).block(block), area);
         return;
     };
@@ -395,7 +395,7 @@ pub fn render_steps(frame: &mut Frame, app: &App, area: Rect) {
         let selected_track = t == app.create.step_track;
         let marker = if selected_track { "▸" } else { " " };
         let mute = if track.muted { "M" } else { " " };
-        let mut spans = vec![Span::styled(format!("{marker}TR{} ", t + 1), if selected_track { palette::accent() } else { Style::default() }), Span::styled(format!("{:<6.6}", track.instrument.as_str()), palette::instrument_style(track.instrument)), Span::raw(format!(" o{} {mute} ", app.create.steps_octave[t]))];
+        let mut spans = vec![Span::raw(" "), Span::styled(format!("{marker}TR{} ", t + 1), if selected_track { palette::accent() } else { Style::default() }), Span::styled(format!("{:<6.6}", track.instrument.as_str()), palette::instrument_style(track.instrument)), Span::raw(format!(" o{} {mute} ", app.create.steps_octave[t]))];
         for (s, step) in track.steps.iter().enumerate() {
             let text = match step {
                 Step::Note(note) => format!("{:<3}", note_name(*note)),
@@ -413,7 +413,7 @@ pub fn render_steps(frame: &mut Frame, app: &App, area: Rect) {
         }
         lines.push(Line::from(spans));
     }
-    lines.push(Line::from(Span::styled("piano a-l write · Shift+key hear only · t tie · m mute · z/x octave · g grid · BKSP clear", palette::dim())));
+    lines.push(Line::from(Span::styled(" piano a-l write · Shift+key hear only · t tie · m mute · z/x octave · g grid · BKSP clear", palette::dim())));
     frame.render_widget(Paragraph::new(lines).block(block), area);
 }
 

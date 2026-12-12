@@ -37,11 +37,37 @@ pub struct Confirm {
     pub message: String,
 }
 
+/// Clickable color grid: cell 0 is auto (follows the instrument),
+/// cells 1..=N are palette colors (index + 1, like the old color list).
+#[derive(Debug, Clone)]
+pub struct PaletteSelect {
+    pub title: String,
+    pub selected: usize,
+}
+
+impl PaletteSelect {
+    pub const COLS: usize = 12;
+    pub const CELL_W: u16 = 4;
+
+    pub fn new(title: &str, selected: usize) -> Self {
+        Self { title: title.to_string(), selected }
+    }
+
+    pub fn cells() -> usize {
+        palette::track_palette().len() + 1
+    }
+
+    pub fn rows() -> usize {
+        Self::cells().div_ceil(Self::COLS)
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum Popup {
     Text(TextInput),
     List(ListSelect),
     Confirm(Confirm),
+    Palette(PaletteSelect),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -64,7 +90,21 @@ impl Popup {
             Popup::Text(input) => text_key(input, key),
             Popup::List(list) => list_key(list, key),
             Popup::Confirm(_) => confirm_key(key),
+            Popup::Palette(grid) => palette_key(grid, key),
         }
+    }
+
+    /// Mouse clicks inside a palette popup pick the cell at once.
+    pub fn handle_mouse(&mut self, area: Rect, col: u16, row: u16) -> PopupOutcome {
+        if !matches!(self, Popup::Palette(_)) {
+            return PopupOutcome::Pending;
+        }
+        let popup = centered(area, 52, self.height());
+        let Some(cell) = palette_cell_hit(popup, col, row) else { return PopupOutcome::Pending };
+        if let Popup::Palette(grid) = self {
+            grid.selected = cell;
+        }
+        PopupOutcome::Done(PopupValue::Index(cell))
     }
 
     pub fn render(&self, frame: &mut Frame, area: Rect) {
@@ -72,7 +112,7 @@ impl Popup {
         frame.render_widget(Clear, popup_area);
         match self {
             Popup::Text(input) => {
-                let text = format!("{}▌", input.value);
+                let text = format!(" {}▌", input.value);
                 let widget = Paragraph::new(text).block(Block::default().title(input.title.as_str()).borders(Borders::ALL).border_style(palette::accent()));
                 frame.render_widget(widget, popup_area);
             }
@@ -86,14 +126,15 @@ impl Popup {
                         ListItem::new(item.as_str()).style(style)
                     })
                     .collect();
-                let widget = List::new(items).block(Block::default().title(list.title.as_str()).borders(Borders::ALL).border_style(palette::accent()));
-                frame.render_widget(widget, popup_area);
+                frame.render_widget(Block::default().title(list.title.as_str()).borders(Borders::ALL).border_style(palette::accent()), popup_area);
+                frame.render_widget(List::new(items), crate::tui::inner_pad(popup_area));
             }
             Popup::Confirm(confirm) => {
-                let text = format!("{}\n\n[y]es / [n]o", confirm.message);
+                let text = format!(" {}\n\n [y]es / [n]o", confirm.message);
                 let widget = Paragraph::new(text).block(Block::default().title("Confirm").borders(Borders::ALL).border_style(palette::warn()));
                 frame.render_widget(widget, popup_area);
             }
+            Popup::Palette(grid) => render_palette(frame, popup_area, grid),
         }
     }
 
@@ -102,8 +143,51 @@ impl Popup {
             Popup::Text(_) => 3,
             Popup::List(list) => (list.items.len() as u16 + 2).clamp(5, 20),
             Popup::Confirm(_) => 6,
+            Popup::Palette(_) => PaletteSelect::rows() as u16 + 4,
         }
     }
+}
+
+fn palette_key(grid: &mut PaletteSelect, key: KeyEvent) -> PopupOutcome {
+    let last = PaletteSelect::cells() - 1;
+    match key.code {
+        KeyCode::Enter => PopupOutcome::Done(PopupValue::Index(grid.selected.min(last))),
+        KeyCode::Esc => PopupOutcome::Cancelled,
+        KeyCode::Left => {
+            grid.selected = grid.selected.saturating_sub(1);
+            PopupOutcome::Pending
+        }
+        KeyCode::Right => {
+            grid.selected = (grid.selected + 1).min(last);
+            PopupOutcome::Pending
+        }
+        KeyCode::Up => {
+            grid.selected = grid.selected.saturating_sub(PaletteSelect::COLS);
+            PopupOutcome::Pending
+        }
+        KeyCode::Down => {
+            grid.selected = (grid.selected + PaletteSelect::COLS).min(last);
+            PopupOutcome::Pending
+        }
+        _ => PopupOutcome::Pending,
+    }
+}
+
+fn palette_cell_hit(popup: Rect, col: u16, row: u16) -> Option<usize> {
+    let y0 = popup.y + 2;
+    if row < y0 || row >= y0 + PaletteSelect::rows() as u16 {
+        return None;
+    }
+    let x0 = popup.x + 2;
+    if col < x0 {
+        return None;
+    }
+    let c = (col - x0) as usize / PaletteSelect::CELL_W as usize;
+    if c >= PaletteSelect::COLS {
+        return None;
+    }
+    let cell = (row - y0) as usize * PaletteSelect::COLS + c;
+    (cell < PaletteSelect::cells()).then_some(cell)
 }
 
 fn text_key(input: &mut TextInput, key: KeyEvent) -> PopupOutcome {
@@ -166,6 +250,40 @@ fn confirm_key(key: KeyEvent) -> PopupOutcome {
     }
 }
 
+fn render_palette(frame: &mut Frame, popup: Rect, grid: &PaletteSelect) {
+    use ratatui::style::{Color, Modifier};
+    use ratatui::text::{Line, Span};
+    let colors = palette::track_palette();
+    let selected = grid.selected.min(PaletteSelect::cells() - 1);
+    let mut lines = Vec::new();
+    let preview = match selected.checked_sub(1).and_then(|i| colors.get(i)) {
+        Some(color) => Span::styled("      ", Style::default().bg(*color)),
+        None => Span::styled(" auto ", palette::dim()),
+    };
+    lines.push(Line::from(vec![Span::raw(" selected: "), preview]));
+    for r in 0..PaletteSelect::rows() {
+        let mut spans = vec![Span::raw(" ")];
+        for c in 0..PaletteSelect::COLS {
+            let cell = r * PaletteSelect::COLS + c;
+            if cell >= PaletteSelect::cells() {
+                break;
+            }
+            let is_sel = cell == selected;
+            if cell == 0 {
+                let style = if is_sel { palette::selected() } else { palette::dim() };
+                spans.push(Span::styled(" -- ", style));
+            } else if let Some(color) = colors.get(cell - 1) {
+                let style = if is_sel { Style::default().bg(*color).fg(Color::White).add_modifier(Modifier::BOLD) } else { Style::default().bg(*color) };
+                spans.push(Span::styled(if is_sel { " >< " } else { "    " }, style));
+            }
+        }
+        lines.push(Line::from(spans));
+    }
+    lines.push(Line::from(Span::styled(" arrows · Enter picks · Esc cancels · click picks", palette::dim())));
+    let widget = Paragraph::new(lines).block(Block::default().title(grid.title.as_str()).borders(Borders::ALL).border_style(palette::accent()));
+    frame.render_widget(widget, popup);
+}
+
 pub fn centered(area: Rect, width: u16, height: u16) -> Rect {
     let width = width.min(area.width);
     let height = height.min(area.height);
@@ -198,6 +316,22 @@ mod tests {
         assert_eq!(popup.handle_key(key(KeyCode::Enter)), PopupOutcome::Done(PopupValue::Index(1)));
         let mut popup = Popup::List(ListSelect::new("Pick", vec![]));
         assert_eq!(popup.handle_key(key(KeyCode::Enter)), PopupOutcome::Cancelled);
+    }
+
+    #[test]
+    fn palette_moves_picks_and_clicks() {
+        assert_eq!(PaletteSelect::cells(), 61);
+        let mut popup = Popup::Palette(PaletteSelect::new("Color", 0));
+        assert_eq!(popup.handle_key(key(KeyCode::Right)), PopupOutcome::Pending);
+        assert_eq!(popup.handle_key(key(KeyCode::Down)), PopupOutcome::Pending);
+        assert_eq!(popup.handle_key(key(KeyCode::Enter)), PopupOutcome::Done(PopupValue::Index(13)));
+        let mut popup = Popup::Palette(PaletteSelect::new("Color", 0));
+        let area = Rect::new(0, 0, 110, 30);
+        let origin = centered(area, 52, popup.height());
+        let hit = popup.handle_mouse(area, origin.x + 2 + 3 * 4 + 1, origin.y + 2 + 1);
+        assert_eq!(hit, PopupOutcome::Done(PopupValue::Index(15)));
+        let mut popup = Popup::Palette(PaletteSelect::new("Color", 0));
+        assert_eq!(popup.handle_mouse(area, 0, 0), PopupOutcome::Pending);
     }
 
     #[test]

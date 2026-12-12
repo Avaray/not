@@ -121,7 +121,13 @@ impl App {
     }
 
     pub fn handle_mouse(&mut self, mouse: crossterm::event::MouseEvent) {
-        if !self.experimental_ui || self.settings_open || self.help_open || self.modal_open() {
+        if !self.experimental_ui || self.settings_open || self.help_open {
+            return;
+        }
+        if self.modal_open() {
+            if self.view == View::Create {
+                crate::tui::create::popup_mouse(self, self.view_area(), mouse.column, mouse.row);
+            }
             return;
         }
         if !matches!(mouse.kind, crossterm::event::MouseEventKind::Down(crossterm::event::MouseButton::Left)) {
@@ -212,8 +218,9 @@ impl App {
 
     fn render_status(&self, frame: &mut Frame, area: Rect, compact: bool) {
         use ratatui::widgets::{Block, Borders};
+        let frame_block = |title| Block::default().borders(Borders::ALL).title(title).border_style(crate::tui::palette::dim()).title_style(crate::tui::palette::dim());
         if let Some((message, _)) = &self.status_msg {
-            let widget = Paragraph::new(Line::from(message.as_str())).block(Block::default().borders(Borders::ALL).title(" Status "));
+            let widget = Paragraph::new(Line::from(format!(" {message}"))).style(crate::tui::palette::dim()).block(frame_block(" Status "));
             frame.render_widget(widget, area);
             return;
         }
@@ -231,7 +238,7 @@ impl App {
             View::Library if compact => "Tab section · Enter open · Space play · ? help · q quit",
             View::Library => "Tab section · Enter open · u use as · a apply · l load · Space play · F2 · ? · q",
         };
-        let widget = Paragraph::new(hints).style(crate::tui::palette::dim()).block(Block::default().borders(Borders::ALL).title(" Keys "));
+        let widget = Paragraph::new(format!(" {hints}")).style(crate::tui::palette::dim()).block(frame_block(" Keys "));
         frame.render_widget(widget, area);
     }
 

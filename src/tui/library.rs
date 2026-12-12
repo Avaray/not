@@ -188,21 +188,24 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
     let strip = tab_strip(area);
     let mut spans = vec![ratatui::text::Span::raw(" ")];
     for (section, _, _) in &strip {
-        let text = format!("[ {} ] ", section_title(*section));
+        let text = format!("[ {} ]", section_title(*section));
         spans.push(if *section == app.library.section { ratatui::text::Span::styled(text, palette::selected()) } else { ratatui::text::Span::styled(text, palette::accent()) });
+        spans.push(ratatui::text::Span::raw(" "));
     }
     let chunks = ratatui::layout::Layout::vertical([Constraint::Length(3), Constraint::Fill(1)]).split(area);
     frame.render_widget(ratatui::widgets::Paragraph::new(ratatui::text::Line::from(spans)).block(Block::default().borders(Borders::ALL).title(" Sections ")), chunks[0]);
     let names = section_names(app);
     if names.is_empty() {
-        let widget = List::new(vec![ListItem::new("(empty)")]).block(Block::default().borders(Borders::ALL).title(" Library "));
-        frame.render_widget(widget, chunks[1]);
+        let widget = List::new(vec![ListItem::new("(empty)")]);
+        frame.render_widget(Block::default().borders(Borders::ALL).title(" Library "), chunks[1]);
+        frame.render_widget(widget, crate::tui::inner_pad(chunks[1]));
     } else {
         let items: Vec<ListItem> = names.iter().map(|name| ListItem::new(name.as_str())).collect();
-        let widget = List::new(items).block(Block::default().borders(Borders::ALL).title(" Library (read-only) ")).highlight_style(palette::selected());
+        let widget = List::new(items).highlight_style(palette::selected());
         let mut state = ListState::default();
         state.select(Some(app.library.selected[section_index(app.library.section)]));
-        frame.render_stateful_widget(widget, chunks[1], &mut state);
+        frame.render_widget(Block::default().borders(Borders::ALL).title(" Library (read-only) "), chunks[1]);
+        frame.render_stateful_widget(widget, crate::tui::inner_pad(chunks[1]), &mut state);
     }
     if let Some(popup) = &app.library.popup {
         popup.render(frame, area);

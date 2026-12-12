@@ -399,8 +399,9 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
     let strip = tab_strip(area);
     let mut spans = vec![ratatui::text::Span::raw(" ")];
     for (tab, _, _) in &strip {
-        let text = format!("[ {} ] ", tab_title(*tab));
+        let text = format!("[ {} ]", tab_title(*tab));
         spans.push(if *tab == app.manager.tab { ratatui::text::Span::styled(text, palette::selected()) } else { ratatui::text::Span::styled(text, palette::accent()) });
+        spans.push(ratatui::text::Span::raw(" "));
     }
     let footer_len = if compact { 2 } else { 7 };
     let chunks = ratatui::layout::Layout::vertical([ratatui::layout::Constraint::Length(3), ratatui::layout::Constraint::Fill(1), ratatui::layout::Constraint::Length(footer_len)]).split(area);
@@ -425,10 +426,11 @@ fn render_waveform(app: &App, frame: &mut Frame, area: Rect) {
     let name = selected_melody(app).unwrap_or_default();
     let empty: &[u64] = &[];
     let widget = match app.manager.wave_cache.get(&name) {
-        Some(data) => ratatui::widgets::Sparkline::default().data(data).style(palette::accent()).block(Block::default().borders(Borders::ALL).title(format!(" Wave: {name} "))),
-        None => ratatui::widgets::Sparkline::default().data(empty).block(Block::default().borders(Borders::ALL).title(format!(" Wave: {name} "))),
+        Some(data) => ratatui::widgets::Sparkline::default().data(data).style(palette::accent()),
+        None => ratatui::widgets::Sparkline::default().data(empty),
     };
-    frame.render_widget(widget, area);
+    frame.render_widget(Block::default().borders(Borders::ALL).title(format!(" Wave: {name} ")), area);
+    frame.render_widget(widget, crate::tui::inner_pad(area));
 }
 
 fn render_commands(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
@@ -448,7 +450,8 @@ fn render_commands(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
     let table = Table::new(rows, widths).header(Row::new(header).style(palette::dim())).row_highlight_style(palette::selected());
     let mut state = TableState::default();
     state.select(Some(app.manager.cmd_selected));
-    frame.render_stateful_widget(table.block(Block::default().borders(Borders::ALL).title(" Commands ")), area, &mut state);
+    frame.render_widget(Block::default().borders(Borders::ALL).title(" Commands "), area);
+    frame.render_stateful_widget(table, crate::tui::inner_pad(area), &mut state);
 }
 
 fn render_melodies(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
@@ -467,7 +470,8 @@ fn render_melodies(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
     let table = Table::new(rows, widths).header(Row::new(header).style(palette::dim())).row_highlight_style(palette::selected());
     let mut state = TableState::default();
     state.select(Some(app.manager.mel_selected));
-    frame.render_stateful_widget(table.block(Block::default().borders(Borders::ALL).title(" Melodies ")), area, &mut state);
+    frame.render_widget(Block::default().borders(Borders::ALL).title(" Melodies "), area);
+    frame.render_stateful_widget(table, crate::tui::inner_pad(area), &mut state);
 }
 
 fn render_footer(app: &App, frame: &mut Frame, area: Rect) {

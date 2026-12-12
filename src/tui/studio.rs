@@ -493,13 +493,13 @@ fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
         if focused {
             block = block.border_style(palette::accent());
         }
-        let lines = vec![Line::from("this melody needs off-grid timing or more voices than the grid holds,"), Line::from("open the Tracker panel (v) — or press g to try another grid.")];
+        let lines = vec![Line::from(" this melody needs off-grid timing or more voices than the grid holds,"), Line::from(" open the Tracker panel (v) — or press g to try another grid.")];
         frame.render_widget(Paragraph::new(lines).block(block), area);
         return;
     };
     let Some(geom) = grid_geom(area) else {
         let block = Block::default().title(" Steps ").borders(Borders::ALL);
-        frame.render_widget(Paragraph::new("too narrow for clips").block(block), area);
+        frame.render_widget(Paragraph::new(" too narrow for clips").block(block), area);
         return;
     };
     let used = pattern::pad_count(&pattern, false);
@@ -600,7 +600,7 @@ fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
             lines.push(Line::from(spans));
         }
     }
-    lines.push(Line::from(Span::styled("piano a-l write · t tie · m mute · z/x octave · g grid · Enter voice · click paints, drag draws/erases", palette::dim())));
+    lines.push(Line::from(Span::styled(" piano a-l write · t tie · m mute · z/x octave · g grid · Enter voice · click paints, drag draws/erases", palette::dim())));
     frame.render_widget(Paragraph::new(lines).block(block), area);
 }
 
@@ -612,8 +612,9 @@ fn render_drawer(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect, ta
     let strip = drawer_strip(area);
     let mut first: Vec<Span> = vec![Span::raw(" ")];
     for (t, _, _) in &strip.tabs {
-        let text = format!("[ {} ] ", t.title());
+        let text = format!("[ {} ]", t.title());
         first.push(if *t == tab { Span::styled(text, palette::selected()) } else { Span::styled(text, palette::accent()) });
+        first.push(Span::raw(" "));
     }
     let content = drawer_content(area);
     let mut lines = vec![Line::from(first)];
@@ -677,7 +678,7 @@ fn render_piano(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
         names.push_str(&center_text(&note_name(midi), PIANO_PITCH as usize));
     }
     lines.push(Line::from(Span::styled(names, palette::dim())));
-    lines.push(Line::from(Span::styled("click a key (or press a-l) to write it at the cursor · Shift+key hears only", palette::dim())));
+    lines.push(Line::from(Span::styled(" click a key (or press a-l) to write it at the cursor · Shift+key hears only", palette::dim())));
     let _ = geom;
 }
 

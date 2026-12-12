@@ -82,8 +82,8 @@ pub fn render(app: &App, frame: &mut Frame, area: Rect) {
             ListItem::new(Line::from(format!("{label:<18}{value}"))).style(style)
         })
         .collect();
-    let widget = List::new(items).block(Block::default().title("Settings").borders(Borders::ALL));
-    frame.render_widget(widget, rows_area[0]);
+    frame.render_widget(Block::default().title("Settings").borders(Borders::ALL), rows_area[0]);
+    frame.render_widget(List::new(items), crate::tui::inner_pad(rows_area[0]));
     let footer = Paragraph::new(Line::from("↑↓ select · -/+ adjust · Esc")).style(palette::dim());
     frame.render_widget(footer, rows_area[1]);
 }

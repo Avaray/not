@@ -435,12 +435,12 @@ fn track_menu_renames_recolors_mutes_and_clears() {
     }
     handle_key(&mut app, key(KeyCode::Enter));
     assert_eq!(app.create.open.clone().unwrap().body.track_meta[0].label.as_deref(), Some("bass"));
-    // Color track 0 red via p -> Color -> down -> Enter.
+    // Color track 0 red via p -> Color -> right -> Enter.
     handle_key(&mut app, key(KeyCode::Char('p')));
     handle_key(&mut app, key(KeyCode::Down));
     handle_key(&mut app, key(KeyCode::Down));
     handle_key(&mut app, key(KeyCode::Enter));
-    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Right));
     handle_key(&mut app, key(KeyCode::Enter));
     assert_eq!(app.create.open.clone().unwrap().body.track_meta[0].color, Some(0));
     // Mute toggle via menu index 5.
@@ -466,6 +466,20 @@ fn track_menu_renames_recolors_mutes_and_clears() {
     handle_key(&mut app, key(KeyCode::Enter));
     let total_after: usize = steps::steps_pattern(&app).unwrap().tracks.iter().map(|t| t.steps.iter().filter(|s| matches!(s, Step::Note(_))).count()).sum();
     assert_eq!(total_after, total_before - track_before);
+}
+
+#[test]
+fn palette_click_picks_color() {
+    let mut app = test_app("palette-click");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Enter));
+    // Palette popup is centered in the 110x30 view: x=29, y=10; grid at +2/+2.
+    app.handle_mouse(click(29 + 2 + 2 * 4 + 1, 10 + 2));
+    assert_eq!(app.create.open.clone().unwrap().body.track_meta[0].color, Some(1));
+    assert!(app.create.popup.is_none());
 }
 
 #[test]

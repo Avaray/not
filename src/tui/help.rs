@@ -49,7 +49,7 @@ pub fn render(frame: &mut Frame, area: Rect, view: View, experimental_ui: bool) 
     let height = (lines.len() + 4) as u16;
     let popup = centered(area, 68, height);
     frame.render_widget(Clear, popup);
-    let text: Vec<Line> = lines.into_iter().map(|(keys, action)| Line::from(vec![ratatui::text::Span::styled(format!("{keys:<14}"), palette::accent()), ratatui::text::Span::raw(action)])).collect();
+    let text: Vec<Line> = lines.into_iter().map(|(keys, action)| Line::from(vec![ratatui::text::Span::raw(" "), ratatui::text::Span::styled(format!("{keys:<14}"), palette::accent()), ratatui::text::Span::raw("  "), ratatui::text::Span::raw(action)])).collect();
     let widget = Paragraph::new(Text::from(text)).block(Block::default().title("Help (?)").borders(Borders::ALL));
     frame.render_widget(widget, popup);
 }

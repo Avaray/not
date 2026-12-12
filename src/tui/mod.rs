@@ -16,8 +16,15 @@ pub mod voice;
 pub use app::{App, View};
 
 use crossterm::event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyEventKind};
+use ratatui::layout::Rect;
 use std::path::Path;
 use std::time::Duration;
+
+/// Content rect inside a bordered block, padded one cell from the frame.
+/// Stateful widgets (List/Table) render without their own block into this.
+pub fn inner_pad(area: Rect) -> Rect {
+    Rect { x: area.x + 2, y: area.y + 1, width: area.width.saturating_sub(4), height: area.height.saturating_sub(2) }
+}
 
 pub fn run(data_dir: &Path, experimental_ui: bool) -> i32 {
     use crate::model::DataError;
