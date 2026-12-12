@@ -443,6 +443,23 @@ fn center_text(text: &str, width: usize) -> String {
     format!("{}{}{}", " ".repeat(pad / 2), text, " ".repeat(pad - pad / 2))
 }
 
+const PLAY_BG: Color = Color::Rgb(0x33, 0x33, 0x46);
+const ALT_BG: Color = Color::Rgb(0x12, 0x12, 0x1A);
+const BEAT_BG: Color = Color::Rgb(0x1C, 0x1C, 0x28);
+const ALT_BEAT_BG: Color = Color::Rgb(0x22, 0x22, 0x32);
+
+fn empty_bg(track: usize, step: usize, playing: bool) -> Option<Color> {
+    if playing {
+        return Some(PLAY_BG);
+    }
+    match (track % 2 == 1, step.is_multiple_of(4)) {
+        (false, false) => None,
+        (true, false) => Some(ALT_BG),
+        (false, true) => Some(BEAT_BG),
+        (true, true) => Some(ALT_BEAT_BG),
+    }
+}
+
 fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
     let res = steps::resolution_label(app.create.steps_res);
     let focused = app.create.studio.drawer.is_none();
@@ -478,7 +495,7 @@ fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
             style = Style::default().add_modifier(Modifier::BOLD);
         }
         if playing == Some(s) {
-            style = style.bg(Color::Rgb(0x28, 0x28, 0x38));
+            style = Style::default().bg(PLAY_BG).add_modifier(Modifier::BOLD | Modifier::REVERSED);
         }
         header.push(Span::styled(center_text(&num, cell), style));
     }
@@ -488,28 +505,49 @@ fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
         let muted = app.create.steps_mute[t];
         let selected = app.create.step_track == t;
         let color = palette::instrument_color(track.instrument);
-        let head = format!(" TR{} {:9.9} {} ", t + 1, track.instrument.as_str(), if muted { "M" } else { " " });
         for line in 0..ROW_H {
             let mut spans = vec![Span::raw(pad.clone())];
-            let head_style = if selected && line == 0 { palette::accent() } else { Style::default() };
-            spans.push(Span::styled(if line == 0 { head.clone() } else { " ".repeat(HEADER_W as usize) }, if muted { head_style.add_modifier(Modifier::DIM) } else { head_style }));
+            if line == 0 {
+                let marker = if selected { ">" } else { " " };
+                let prefix = format!("{marker}TR{} ", t + 1);
+                spans.push(Span::styled(prefix, if selected { palette::accent() } else { Style::default() }));
+                let inst = format!("{:9.9}", track.instrument.as_str());
+                spans.push(Span::styled(inst, if muted { palette::dim() } else { Style::default().fg(color).add_modifier(Modifier::BOLD) }));
+                if muted {
+                    spans.push(Span::styled(" M ", palette::error()));
+                } else {
+                    spans.push(Span::styled("   ", palette::dim()));
+                }
+            } else {
+                spans.push(Span::raw(" ".repeat(HEADER_W as usize)));
+            }
             for (s, cell_step) in track.steps.iter().enumerate() {
                 let cursor = focused && app.create.step_track == t && app.create.step_pos == s;
+                let continues = s + 1 < STEP_COUNT && track.steps[s + 1] == Step::Tie;
+                // Blocks breathe: a gap column after every block end, while
+                // ties stay connected to their head.
+                let gap = !matches!(*cell_step, Step::Empty) && !continues;
+                let main_w = cell - usize::from(gap);
                 let mut style = Style::default();
                 let text = match *cell_step {
                     Step::Note(note) => {
-                        style = Style::default().bg(color).fg(Color::Black);
-                        if line == 0 { center_text(&note_name(note), cell) } else { " ".repeat(cell) }
+                        style = Style::default().bg(color).fg(Color::Black).add_modifier(Modifier::BOLD);
+                        if line == 0 { center_text(&note_name(note), main_w) } else { " ".repeat(main_w) }
                     }
                     Step::Tie => {
                         style = Style::default().bg(color);
-                        " ".repeat(cell)
+                        " ".repeat(main_w)
                     }
                     Step::Empty => {
-                        if playing == Some(s) {
-                            style = style.bg(Color::Rgb(0x28, 0x28, 0x38));
+                        if let Some(bg) = empty_bg(t, s, playing == Some(s)) {
+                            style = style.bg(bg);
                         }
-                        center_text(if s % 4 == 0 { "·" } else { " " }, cell)
+                        if s % 4 == 0 {
+                            style = style.add_modifier(Modifier::DIM);
+                            center_text("·", cell)
+                        } else {
+                            " ".repeat(cell)
+                        }
                     }
                 };
                 if muted {
@@ -519,6 +557,19 @@ fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
                     style = style.add_modifier(Modifier::REVERSED);
                 }
                 spans.push(Span::styled(text, style));
+                if gap {
+                    let mut gap_style = Style::default();
+                    if let Some(bg) = empty_bg(t, s, playing == Some(s)) {
+                        gap_style = gap_style.bg(bg);
+                    }
+                    if muted {
+                        gap_style = gap_style.add_modifier(Modifier::DIM);
+                    }
+                    if cursor {
+                        gap_style = gap_style.add_modifier(Modifier::REVERSED);
+                    }
+                    spans.push(Span::styled(" ", gap_style));
+                }
             }
             lines.push(Line::from(spans));
         }
@@ -563,6 +614,7 @@ fn render_piano(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
     lines.push(Line::from(""));
     let total = PIANO_WHITES.len() * PIANO_PITCH as usize + 2;
     let mut blacks = vec![' '; total];
+    let mut boxes = Vec::new();
     for (key, after) in PIANO_BLACKS {
         let at = (after as u16 + 1) * PIANO_PITCH - 2 + 2;
         let box_text = format!("[{key}]");
@@ -571,8 +623,22 @@ fn render_piano(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
                 blacks[at as usize + i] = ch;
             }
         }
+        boxes.push(at as usize);
     }
-    lines.push(Line::from(blacks.into_iter().collect::<String>()));
+    let black_style = Style::default().fg(Color::Rgb(0xFF, 0xE1, 0x4D)).add_modifier(Modifier::BOLD);
+    let mut spans = Vec::new();
+    let mut i = 0;
+    while i < total {
+        if boxes.contains(&i) {
+            let text: String = blacks[i..(i + 3).min(total)].iter().collect();
+            spans.push(Span::styled(text, black_style));
+            i += 3;
+        } else {
+            spans.push(Span::raw(" "));
+            i += 1;
+        }
+    }
+    lines.push(Line::from(spans));
     let mut whites = String::new();
     whites.push_str("  ");
     for (key, _) in PIANO_WHITES {
@@ -593,20 +659,28 @@ fn render_voice(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
     lines.push(Line::from(Span::styled("  track  instrument  range    mute  knobs (Up/Down select, Enter edits)", palette::dim())));
     let pattern = steps::steps_pattern(app);
     for t in 0..TRACK_COUNT {
-        let (inst, range, knobs) = match &pattern {
+        let (inst, color, range, knobs) = match &pattern {
             Some(p) => {
                 let track = &p.tracks[t];
                 let (lo, hi) = track.instrument.note_range();
                 let k = &track.tweaks;
-                (track.instrument.as_str().to_string(), format!("{}-{}", note_name(lo), note_name(hi)), format!("lvl{} bri{} dec{} det{} gri{} pan{} res{}", k.level, k.brightness, k.decay, k.detune, k.grit, k.pan, k.reso))
+                (track.instrument.as_str().to_string(), palette::instrument_color(track.instrument), format!("{}-{}", note_name(lo), note_name(hi)), format!("lvl{} bri{} dec{} det{} gri{} pan{} res{}", k.level, k.brightness, k.decay, k.detune, k.grit, k.pan, k.reso))
             }
-            None => ("-".to_string(), "-".to_string(), String::new()),
+            None => ("-".to_string(), Color::Reset, "-".to_string(), String::new()),
         };
         let marker = if app.create.studio.voice_row == t { ">" } else { " " };
         let mute = if app.create.steps_mute[t] { "M" } else { " " };
-        let text = format!("{marker} TR{} {inst:10.10}  {range:7.7}  [{mute}]  {knobs}", t + 1);
-        let text = format!("  {text}");
-        lines.push(Line::from(if app.create.studio.voice_row == t { Span::styled(text, palette::selected()) } else { Span::raw(text) }));
+        let row_selected = app.create.studio.voice_row == t;
+        let mut spans = vec![Span::raw(format!("  {marker} TR{} ", t + 1)), Span::styled(format!("{inst:10.10}"), Style::default().fg(color).add_modifier(Modifier::BOLD))];
+        spans.push(Span::raw(format!("  {range:7.7}  ")));
+        spans.push(if app.create.steps_mute[t] { Span::styled(format!("[{mute}]"), palette::error()) } else { Span::raw(format!("[{mute}]")) });
+        spans.push(Span::styled(format!("  {knobs}"), palette::dim()));
+        if row_selected {
+            for span in &mut spans {
+                span.style = span.style.add_modifier(Modifier::REVERSED);
+            }
+        }
+        lines.push(Line::from(spans));
     }
     let _ = content;
 }
