@@ -160,7 +160,7 @@ pub fn load_sound(data_dir: &Path, name: &str) -> Result<(Pad, Vec<String>), Dat
     if file.version > FORMAT_VERSION {
         return Err(DataError::UnsupportedFileVersion { path, found: file.version });
     }
-    let mut pad = Pad { instrument: file.instrument, note: file.note, tweaks: file.tweaks };
+    let mut pad = Pad { instrument: file.instrument, note: file.note, tweaks: file.tweaks, voice: file.voice };
     let mut warnings = Vec::new();
     let (lo, hi) = pad.instrument.note_range();
     if pad.note < lo || pad.note > hi {
@@ -168,13 +168,16 @@ pub fn load_sound(data_dir: &Path, name: &str) -> Result<(Pad, Vec<String>), Dat
         pad.note = pad.note.clamp(lo, hi);
     }
     sanitize_tweaks(&mut pad.tweaks, "sound", &mut warnings);
+    if let Some(voice) = pad.voice.as_mut() {
+        sanitize_voice(voice, "sound voice", &mut warnings);
+    }
     Ok((pad, warnings))
 }
 
 pub fn save_sound(data_dir: &Path, name: &str, pad: &Pad) -> Result<(), DataError> {
     ensure_layout(data_dir)?;
     let path = data_dir.join(SOUNDS_DIR).join(format!("{name}.json"));
-    let file = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: pad.instrument, note: pad.note, tweaks: pad.tweaks };
+    let file = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: pad.instrument, note: pad.note, tweaks: pad.tweaks, voice: pad.voice, notes: None };
     let bytes = serde_json::to_vec_pretty(&file).map_err(|e| DataError::CorruptFile { path: path.clone(), message: e.to_string() })?;
     atomic_write(&path, &bytes)
 }

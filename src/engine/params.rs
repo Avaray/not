@@ -1,6 +1,8 @@
 use crate::model::{InstrumentId, Tweaks};
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum OscKind {
     Sine,
     Tri,
@@ -10,7 +12,8 @@ pub enum OscKind {
 
 /// Noise generator flavor. LFSR modes emulate the NES noise channel
 /// (short = metallic); White is plain white noise.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum NoiseKind {
     #[default]
     White,
@@ -18,7 +21,10 @@ pub enum NoiseKind {
     LfsrShort,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+/// Full voice definition. Files may specify a sparse subset; anything missing
+/// falls back to `Default`, so hand-written presets only carry what matters.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct VoiceParams {
     pub osc_a: OscKind,
     pub osc_b: Option<OscKind>,
@@ -152,18 +158,26 @@ impl Default for VoiceParams {
 }
 
 /// An optional second voice mixed under the main one (snare body + noise,
-/// FM tine under an e-piano, ...). Engine-only: the melody format still
-/// stores a single instrument id per pad.
-#[derive(Debug, Clone, Copy, PartialEq)]
+/// FM tine under an e-piano, ...).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct SubLayer {
     pub params: VoiceParams,
     pub offset_ms: f32,
     pub level: f32,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+impl Default for SubLayer {
+    fn default() -> Self {
+        Self { params: VoiceParams::default(), offset_ms: 0.0, level: 0.5 }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct LayeredVoice {
     pub main: VoiceParams,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sub: Option<SubLayer>,
 }
 

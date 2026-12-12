@@ -1,3 +1,4 @@
+use crate::engine::{LayeredVoice, VoiceParams};
 use crate::model::types::*;
 
 pub const TICKS_PER_QUARTER: u32 = 96;
@@ -27,7 +28,7 @@ pub fn is_valid_name(name: &str) -> bool {
 }
 
 pub fn default_pad() -> Pad {
-    Pad { instrument: InstrumentId::Blip, note: 84, tweaks: Tweaks::default() }
+    Pad { instrument: InstrumentId::Blip, note: 84, tweaks: Tweaks::default(), voice: None }
 }
 
 fn clamped<T: PartialOrd + Copy>(value: T, min: T, max: T, what: &str, warnings: &mut Vec<String>) -> T {
@@ -115,6 +116,26 @@ pub fn sanitize_kit(kit: &mut Kit, warnings: &mut Vec<String>) {
         let note = clamped(pad.note, lo, hi, &format!("pad {i} note"), warnings);
         pad.note = note;
         sanitize_tweaks(&mut pad.tweaks, &format!("pad {i}"), warnings);
+        if let Some(voice) = pad.voice.as_mut() {
+            sanitize_voice(voice, &format!("pad {i} voice"), warnings);
+        }
+    }
+}
+
+/// Clamp the custom-voice fields that can destabilize the render (runaway
+/// resonance, Karplus-Strong growth above unity). JSON already guarantees
+/// finite numbers; the engine clamps the rest defensively at the use site.
+pub fn sanitize_voice(voice: &mut LayeredVoice, what: &str, warnings: &mut Vec<String>) {
+    fn sanitize_params(p: &mut VoiceParams, what: &str, warnings: &mut Vec<String>) {
+        p.sustain_level = clamped(p.sustain_level, 0.0, 1.0, &format!("{what} sustain_level"), warnings);
+        p.resonance = clamped(p.resonance, 0.0, 1.0, &format!("{what} resonance"), warnings);
+        p.fm_sustain = clamped(p.fm_sustain, 0.0, 1.0, &format!("{what} fm_sustain"), warnings);
+        p.noise_sustain = clamped(p.noise_sustain, 0.0, 1.0, &format!("{what} noise_sustain"), warnings);
+        p.karplus_damping = clamped(p.karplus_damping, 0.0, 1.0, &format!("{what} karplus_damping"), warnings);
+    }
+    sanitize_params(&mut voice.main, what, warnings);
+    if let Some(sub) = voice.sub.as_mut() {
+        sanitize_params(&mut sub.params, &format!("{what} sub"), warnings);
     }
 }
 

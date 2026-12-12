@@ -848,7 +848,7 @@ fn pending_voice_sticks_to_empty_track() {
     handle_key(&mut app, key(KeyCode::Esc));
     handle_key(&mut app, key(KeyCode::Esc));
     assert!(app.create.open.as_ref().unwrap().body.events.is_empty());
-    let (instrument, _) = app.create.pending_voice[0].expect("voice must park as pending");
+    let (instrument, _, _) = app.create.pending_voice[0].expect("voice must park as pending");
     assert_eq!(instrument.as_str(), "bell");
     // Reopening the editor shows the parked voice.
     handle_key(&mut app, key(KeyCode::Enter));

@@ -116,7 +116,7 @@ fn preview_selected(app: &mut App) {
         LibrarySection::Sounds => {
             app.audio.stop_preview();
             if let Some(sound) = app.factory.sounds.get(&name) {
-                let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks };
+                let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice };
                 app.audio.play_melody(&sound_body(&pad));
             }
         }

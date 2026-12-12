@@ -241,6 +241,12 @@ another entry is playable.
   100), `brightness`, `decay`, `detune`, `grit`, `pan` (default 50) and
   `reso` (default 0). Range 0–100; a missing key means the default.
   Unknown keys are ignored with a warning, out-of-range values clamped.
+- **Custom voice (`voice`, optional, format v2):** a pad or sound may embed
+  a full `LayeredVoice` (`main` params + optional `sub` layer). Missing keys
+  fall back to engine defaults, so hand-written files stay sparse; when the
+  field is absent the pad renders the baked-in instrument. Tweaks apply on
+  top either way. Sounds may also carry free-form tuning `notes` (JSON has
+  no comments).
 - **Layout fields (optional, display-only):** `tracks_shown` (1–6) fixes
   how many step-grid rows open; omit (or 0) to auto-fit the used tracks.
   `track_meta` holds 6 positional slots with `label` (max 16 chars) and

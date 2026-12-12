@@ -86,9 +86,10 @@ pub fn steps_pattern(app: &App) -> Option<Pattern> {
     }
     for (t, track) in pattern.tracks.iter_mut().enumerate() {
         let empty = !track.steps.iter().any(|s| matches!(s, Step::Note(_)));
-        if empty && let Some((instrument, tweaks)) = app.create.pending_voice[t] {
+        if empty && let Some((instrument, tweaks, voice)) = app.create.pending_voice[t] {
             track.instrument = instrument;
             track.tweaks = tweaks;
+            track.voice = voice;
         }
     }
     Some(pattern)
@@ -152,7 +153,7 @@ fn find_voice_clash(pattern: &Pattern) -> Option<(usize, usize)> {
     for a in 0..TRACK_COUNT {
         for b in (a + 1)..TRACK_COUNT {
             let (ta, tb) = (&pattern.tracks[a], &pattern.tracks[b]);
-            if ta.instrument != tb.instrument || ta.tweaks != tb.tweaks {
+            if ta.instrument != tb.instrument || ta.tweaks != tb.tweaks || ta.voice != tb.voice {
                 continue;
             }
             let (ra, rb) = (track_runs_steps(&ta.steps), track_runs_steps(&tb.steps));
@@ -228,7 +229,7 @@ pub fn piano_press(app: &mut App, key: char) {
     // Audition exactly one step so the preview matches the placed note.
     let gate_ms = app.create.open.as_ref().map(|open| (pattern::step_ticks(app.create.steps_res) as f32 * ms_per_tick(open.body.tempo)) as u32).unwrap_or(120);
     app.audio.release_pad(track_idx);
-    app.audio.tap_pad(track_idx, &Pad { instrument: track.instrument, note: pitch, tweaks: track.tweaks }, gate_ms);
+    app.audio.tap_pad(track_idx, &Pad { instrument: track.instrument, note: pitch, tweaks: track.tweaks, voice: track.voice }, gate_ms);
     if audition_only(key) {
         return;
     }
@@ -394,7 +395,7 @@ pub fn open_track_editor(app: &mut App) {
         Step::Note(note) => note,
         _ => (12 * (app.create.steps_octave[track_idx] as i16 + 1)).clamp(0, 127) as u8,
     };
-    let source = Pad { instrument: track.instrument, note: hear, tweaks: track.tweaks };
+    let source = Pad { instrument: track.instrument, note: hear, tweaks: track.tweaks, voice: track.voice };
     app.create.editor = Some(VoiceEditor::open(track_idx, &source));
 }
 
@@ -408,12 +409,12 @@ pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) 
         return false;
     };
     let track = &pattern.tracks[track_idx];
-    if track.instrument == voice.instrument && track.tweaks == voice.tweaks {
+    if track.instrument == voice.instrument && track.tweaks == voice.tweaks && track.voice == voice.voice {
         return true;
     }
     // Empty tracks have no pads to hold a voice: park it until the first note.
     if !track.steps.iter().any(|s| matches!(s, Step::Note(_))) {
-        app.create.pending_voice[track_idx] = Some((voice.instrument, voice.tweaks));
+        app.create.pending_voice[track_idx] = Some((voice.instrument, voice.tweaks, voice.voice));
         app.status(format!("TR{} voice set — write a note to use it", track_idx + 1));
         return true;
     }
@@ -422,7 +423,7 @@ pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) 
         app.status(format!("track notes out of {} range ({}-{}) — z/x octave first", voice.instrument.as_str(), note_name(lo), note_name(hi)));
         return false;
     }
-    let clash = pattern.tracks.iter().enumerate().position(|(i, t)| i != track_idx && t.steps.iter().any(|s| matches!(s, Step::Note(_))) && t.instrument == voice.instrument && t.tweaks == voice.tweaks);
+    let clash = pattern.tracks.iter().enumerate().position(|(i, t)| i != track_idx && t.steps.iter().any(|s| matches!(s, Step::Note(_))) && t.instrument == voice.instrument && t.tweaks == voice.tweaks && t.voice == voice.voice);
     if let Some(other) = clash {
         app.status(format!("TR{} already uses this voice", other + 1));
         return false;
@@ -430,6 +431,7 @@ pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) 
     let track = &mut pattern.tracks[track_idx];
     track.instrument = voice.instrument;
     track.tweaks = voice.tweaks;
+    track.voice = voice.voice;
     app.create.pending_voice[track_idx] = None;
     if apply_pattern(app, &pattern) {
         app.audio.clear_cache();

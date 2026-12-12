@@ -552,7 +552,7 @@ impl App {
     }
 
     fn load_pad(&self, name: &str, factory: bool) -> Option<Pad> {
-        if factory { self.factory.sounds.get(name).map(|sound| Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks }) } else { load_sound(&self.data_dir, name).map(|(pad, _)| pad).ok() }
+        if factory { self.factory.sounds.get(name).map(|sound| Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice }) } else { load_sound(&self.data_dir, name).map(|(pad, _)| pad).ok() }
     }
 
     pub fn load_sound_into_editor(&mut self, editor: &crate::tui::voice::VoiceEditor, name: &str, factory: bool) {
@@ -596,7 +596,7 @@ impl App {
 
     pub fn copy_factory_sound(&mut self, factory: &str, name: &str) {
         let Some(sound) = self.factory.sounds.get(factory).cloned() else { return };
-        let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks };
+        let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice };
         match save_sound(&self.data_dir, name, &pad) {
             Ok(()) => self.status(format!("sound '{name}' saved")),
             Err(error) => self.status(format!("cannot save: {error}")),

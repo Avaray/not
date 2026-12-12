@@ -74,11 +74,14 @@ pub struct VoiceEditor {
     pub knobs: [u8; 7],
     pub row: usize,
     pub knobs_open: bool,
+    /// Custom voice carried from the edited pad; cleared when the user picks
+    /// a different instrument (the custom params would override it silently).
+    pub voice: Option<crate::engine::LayeredVoice>,
 }
 
 impl VoiceEditor {
     pub fn open(track: usize, source: &Pad) -> Self {
-        Self { track, instrument: source.instrument, note: source.note, note_text: note_name(source.note), knobs: [source.tweaks.level, source.tweaks.brightness, source.tweaks.decay, source.tweaks.detune, source.tweaks.grit, source.tweaks.pan, source.tweaks.reso], row: 0, knobs_open: false }
+        Self { track, instrument: source.instrument, note: source.note, note_text: note_name(source.note), knobs: [source.tweaks.level, source.tweaks.brightness, source.tweaks.decay, source.tweaks.detune, source.tweaks.grit, source.tweaks.pan, source.tweaks.reso], row: 0, knobs_open: false, voice: source.voice }
     }
 
     fn rows(&self) -> Vec<EditorRow> {
@@ -95,7 +98,7 @@ impl VoiceEditor {
     }
 
     pub fn to_pad(&self) -> Pad {
-        Pad { instrument: self.instrument, note: self.note, tweaks: crate::model::Tweaks { level: self.knobs[0], brightness: self.knobs[1], decay: self.knobs[2], detune: self.knobs[3], grit: self.knobs[4], pan: self.knobs[5], reso: self.knobs[6] } }
+        Pad { instrument: self.instrument, note: self.note, tweaks: crate::model::Tweaks { level: self.knobs[0], brightness: self.knobs[1], decay: self.knobs[2], detune: self.knobs[3], grit: self.knobs[4], pan: self.knobs[5], reso: self.knobs[6] }, voice: self.voice }
     }
 }
 
@@ -142,6 +145,7 @@ pub fn handle_editor_key(app: &mut App, editor: &mut VoiceEditor, key: KeyEvent)
         let id = InstrumentId::ALL[i.min(InstrumentId::ALL.len().saturating_sub(1))];
         if id != editor.instrument {
             editor.instrument = id;
+            editor.voice = None;
             apply_live(app, editor);
         }
     }

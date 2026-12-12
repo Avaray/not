@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 2;
 pub const FORMAT_MELODY: &str = "not-melody";
 pub const FORMAT_SOUND: &str = "not-sound";
 pub const FORMAT_BUNDLE: &str = "not-bundle";
@@ -165,12 +165,16 @@ fn default_grid() -> [u32; 2] {
     [3, 4]
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Pad {
     pub instrument: InstrumentId,
     pub note: u8,
     #[serde(default)]
     pub tweaks: Tweaks,
+    /// Full custom voice (format v2). When None, the pad renders the baked-in
+    /// instrument params. Tweaks apply on top either way.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub voice: Option<crate::engine::LayeredVoice>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -336,6 +340,11 @@ pub struct SoundFile {
     pub note: u8,
     #[serde(default)]
     pub tweaks: Tweaks,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub voice: Option<crate::engine::LayeredVoice>,
+    /// Free-form tuning notes (JSON has no comments).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

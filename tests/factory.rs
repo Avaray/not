@@ -26,7 +26,7 @@ fn factory_melodies_strict_valid_and_sized() {
 fn factory_sounds_valid() {
     let factory = Factory::embedded();
     for (name, sound) in &factory.sounds {
-        let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks };
+        let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice };
         assert!(check_pad_strict(name, &pad).is_empty(), "{name} invalid");
     }
 }

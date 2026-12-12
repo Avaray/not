@@ -12,10 +12,11 @@ pub enum Step {
     Tie,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Track {
     pub instrument: InstrumentId,
     pub tweaks: Tweaks,
+    pub voice: Option<crate::engine::LayeredVoice>,
     pub octave: i8,
     pub muted: bool,
     pub steps: [Step; STEP_COUNT],
@@ -23,11 +24,11 @@ pub struct Track {
 
 impl Default for Track {
     fn default() -> Self {
-        Self { instrument: InstrumentId::Blip, tweaks: Tweaks::default(), octave: 4, muted: false, steps: [Step::Empty; STEP_COUNT] }
+        Self { instrument: InstrumentId::Blip, tweaks: Tweaks::default(), voice: None, octave: 4, muted: false, steps: [Step::Empty; STEP_COUNT] }
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Pattern {
     pub tracks: [Track; TRACK_COUNT],
     pub steps_per_beat: u32,
@@ -43,7 +44,7 @@ pub fn step_ticks(steps_per_beat: u32) -> u32 {
     TICKS_PER_BEAT / steps_per_beat.max(1)
 }
 
-type VoiceKey = (InstrumentId, Tweaks);
+type VoiceKey = (InstrumentId, Tweaks, Option<crate::engine::LayeredVoice>);
 type VoiceNote = (u32, u32, u8);
 
 fn track_runs(track: &Track) -> Vec<(usize, usize, u8)> {
@@ -65,11 +66,11 @@ fn track_runs(track: &Track) -> Vec<(usize, usize, u8)> {
     runs
 }
 
-fn collect_combos(pattern: &Pattern, skip_muted: bool) -> Vec<(InstrumentId, Tweaks, u8)> {
+fn collect_combos(pattern: &Pattern, skip_muted: bool) -> Vec<(InstrumentId, Tweaks, Option<crate::engine::LayeredVoice>, u8)> {
     let mut combos = Vec::new();
     for track in pattern.tracks.iter().filter(|t| !skip_muted || !t.muted) {
         for (_, _, note) in track_runs(track) {
-            let combo = (track.instrument, track.tweaks, note);
+            let combo = (track.instrument, track.tweaks, track.voice, note);
             if !combos.contains(&combo) {
                 combos.push(combo);
             }
@@ -90,8 +91,8 @@ pub fn compile(pattern: &Pattern, skip_muted: bool) -> Result<(Kit, Vec<Event>),
     if combos.len() > STEPS_MAX_PADS {
         return Err(combos.len());
     }
-    let mut pads: Vec<Pad> = combos.into_iter().map(|(instrument, tweaks, note)| Pad { instrument, note, tweaks }).collect();
-    let filler = pads.last().cloned().unwrap_or(Pad { instrument: InstrumentId::Blip, note: 60, tweaks: Tweaks::default() });
+    let mut pads: Vec<Pad> = combos.into_iter().map(|(instrument, tweaks, voice, note)| Pad { instrument, note, tweaks, voice }).collect();
+    let filler = pads.last().cloned().unwrap_or(Pad { instrument: InstrumentId::Blip, note: 60, tweaks: Tweaks::default(), voice: None });
     while pads.len() < STEPS_MAX_PADS {
         pads.push(filler);
     }
@@ -99,7 +100,7 @@ pub fn compile(pattern: &Pattern, skip_muted: bool) -> Result<(Kit, Vec<Event>),
     let mut events = Vec::new();
     for track in pattern.tracks.iter().filter(|t| !skip_muted || !t.muted) {
         for (step, len, note) in track_runs(track) {
-            let pad = pads.iter().position(|p| p.instrument == track.instrument && p.tweaks == track.tweaks && p.note == note).unwrap_or(0);
+            let pad = pads.iter().position(|p| p.instrument == track.instrument && p.tweaks == track.tweaks && p.voice == track.voice && p.note == note).unwrap_or(0);
             events.push(Event { start: step as u32 * ticks, len: len as u32 * ticks, pad });
         }
     }
@@ -126,7 +127,7 @@ pub fn decompile_with_spb(kit: &Kit, events: &[Event], steps_per_beat: u32) -> O
     let mut groups: Vec<(VoiceKey, Vec<VoiceNote>)> = Vec::new();
     for event in events {
         let pad = kit.pads.get(event.pad)?;
-        let key = (pad.instrument, pad.tweaks);
+        let key = (pad.instrument, pad.tweaks, pad.voice);
         let slot = match groups.iter().position(|(k, _)| k == &key) {
             Some(i) => i,
             None => {
@@ -141,7 +142,7 @@ pub fn decompile_with_spb(kit: &Kit, events: &[Event], steps_per_beat: u32) -> O
     }
     groups.sort_by_key(|(_, notes)| (notes.iter().map(|n| n.0).min().unwrap_or(u32::MAX), notes.len()));
     let mut pattern = Pattern { tracks: std::array::from_fn(|_| Track::default()), steps_per_beat };
-    for (track, ((instrument, tweaks), mut notes)) in pattern.tracks.iter_mut().zip(groups) {
+    for (track, ((instrument, tweaks, voice), mut notes)) in pattern.tracks.iter_mut().zip(groups) {
         notes.sort_by_key(|n| n.0);
         for pair in notes.windows(2) {
             if pair[1].0 < pair[0].0 + pair[0].1 {
@@ -150,6 +151,7 @@ pub fn decompile_with_spb(kit: &Kit, events: &[Event], steps_per_beat: u32) -> O
         }
         track.instrument = instrument;
         track.tweaks = tweaks;
+        track.voice = voice;
         track.octave = (notes[0].2 / 12) as i8 - 1;
         for (start, len, note) in notes {
             let step = (start / ticks) as usize;
@@ -167,12 +169,12 @@ pub fn decompile_with_spb(kit: &Kit, events: &[Event], steps_per_beat: u32) -> O
 mod tests {
     use super::*;
 
-    fn music(kit: &Kit, events: &[Event]) -> Vec<(u32, u32, InstrumentId, u8, Tweaks)> {
+    fn music(kit: &Kit, events: &[Event]) -> Vec<(u32, u32, InstrumentId, u8, Tweaks, Option<crate::engine::LayeredVoice>)> {
         let mut out: Vec<_> = events
             .iter()
             .map(|e| {
                 let pad = &kit.pads[e.pad];
-                (e.start, e.len, pad.instrument, pad.note, pad.tweaks)
+                (e.start, e.len, pad.instrument, pad.note, pad.tweaks, pad.voice)
             })
             .collect();
         out.sort_by_key(|m| (m.0, m.2 as u8, m.3, m.1));
@@ -229,7 +231,7 @@ mod tests {
 
     #[test]
     fn decompile_rejects_off_grid_overlap_and_overflow() {
-        let kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Blip, note: 80, tweaks: Tweaks::default() }; 12] };
+        let kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Blip, note: 80, tweaks: Tweaks::default(), voice: None }; 12] };
         assert!(decompile(&kit, &[Event { start: 10, len: 24, pad: 0 }]).is_none());
         assert_eq!(decompile(&kit, &[Event { start: 0, len: 12, pad: 0 }]).unwrap().steps_per_beat, 8);
         assert!(decompile(&kit, &[Event { start: 0, len: 24, pad: 0 }, Event { start: 12, len: 24, pad: 0 }]).is_none());
@@ -238,7 +240,7 @@ mod tests {
         assert!(decompile(&kit, &[Event { start: far, len: 24, pad: 0 }]).is_none());
         let mut pads = Vec::new();
         for i in 0..TRACK_COUNT + 1 {
-            pads.push(Pad { instrument: InstrumentId::ALL[i], note: 60, tweaks: Tweaks::default() });
+            pads.push(Pad { instrument: InstrumentId::ALL[i], note: 60, tweaks: Tweaks::default(), voice: None });
         }
         while pads.len() < 12 {
             pads.push(pads[0]);
@@ -249,8 +251,31 @@ mod tests {
     }
 
     #[test]
+    fn custom_voices_survive_compile_round_trip() {
+        use crate::engine::{LayeredVoice, VoiceParams};
+        let mut pattern = Pattern::default();
+        let custom_a = LayeredVoice { main: VoiceParams { fm_ratio: 1.0, fm_index: 2.0, ..VoiceParams::default() }, sub: None };
+        let custom_b = LayeredVoice { main: VoiceParams { fm_ratio: 2.0, fm_index: 3.0, ..VoiceParams::default() }, sub: None };
+        // Same instrument + tweaks on both tracks: only the custom voice differs.
+        pattern.tracks[0].instrument = InstrumentId::Square;
+        pattern.tracks[0].voice = Some(custom_a);
+        pattern.tracks[0].steps[0] = Step::Note(72);
+        pattern.tracks[1].instrument = InstrumentId::Square;
+        pattern.tracks[1].voice = Some(custom_b);
+        pattern.tracks[1].steps[4] = Step::Note(76);
+        let (kit, events) = compile(&pattern, false).unwrap();
+        assert_eq!(pad_count(&pattern, false), 2, "distinct customs must not merge");
+        let back = decompile(&kit, &events).unwrap();
+        let (kit2, events2) = compile(&back, false).unwrap();
+        assert_eq!(music(&kit, &events), music(&kit2, &events2));
+        let voices: Vec<_> = back.tracks.iter().filter(|t| t.steps.iter().any(|s| matches!(s, Step::Note(_)))).map(|t| t.voice).collect();
+        assert_eq!(voices.len(), 2);
+        assert!(voices.contains(&Some(custom_a)) && voices.contains(&Some(custom_b)));
+    }
+
+    #[test]
     fn empty_melody_decompiles_to_default_pattern() {
-        let kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Blip, note: 60, tweaks: Tweaks::default() }; 12] };
+        let kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Blip, note: 60, tweaks: Tweaks::default(), voice: None }; 12] };
         let pattern = decompile(&kit, &[]).unwrap();
         assert_eq!(pattern.steps_per_beat, 4);
         assert!(pattern.tracks.iter().all(|t| t.steps.iter().all(|s| *s == Step::Empty)));

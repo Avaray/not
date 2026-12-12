@@ -47,7 +47,8 @@ fn tweak_warnings(bytes: &[u8]) -> Vec<String> {
 }
 
 fn check_version(version: u32) -> Result<(), ImportError> {
-    if version != FORMAT_VERSION {
+    // Older files stay importable: every newer field is optional with a default.
+    if version == 0 || version > FORMAT_VERSION {
         return Err(ImportError::UnsupportedVersion { found: version });
     }
     Ok(())
@@ -66,7 +67,7 @@ pub fn parse_melody_bytes(bytes: &[u8]) -> Result<(MelodyBody, Vec<String>), Imp
 pub fn parse_sound_bytes(bytes: &[u8]) -> Result<(Pad, Vec<String>), ImportError> {
     let file: SoundFile = serde_json::from_slice(bytes).map_err(|e| ImportError::InvalidJson { message: e.to_string() })?;
     check_version(file.version)?;
-    let pad = Pad { instrument: file.instrument, note: file.note, tweaks: file.tweaks };
+    let pad = Pad { instrument: file.instrument, note: file.note, tweaks: file.tweaks, voice: file.voice };
     let problems = check_pad_strict("(file)", &pad);
     if !problems.is_empty() {
         return Err(ImportError::Validation { name: "(file)".to_string(), problems });

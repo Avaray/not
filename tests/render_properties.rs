@@ -24,7 +24,7 @@ fn every_instrument_and_note_renders_clean_sound() {
     for instrument in InstrumentId::ALL {
         let (lo, hi) = instrument.note_range();
         for note in lo..=hi {
-            let pad = Pad { instrument, note, tweaks: Tweaks::default() };
+            let pad = Pad { instrument, note, tweaks: Tweaks::default(), voice: None };
             let buf = render_pad(&pad, 0.4, RATE);
             let name = format!("{}:{note}", instrument.as_str());
             assert_clean(&name, &buf);
@@ -37,7 +37,7 @@ fn every_instrument_and_note_renders_clean_sound() {
 
 #[test]
 fn render_is_deterministic() {
-    let pad = Pad { instrument: InstrumentId::Kick, note: 36, tweaks: Tweaks { grit: 80, ..Tweaks::default() } };
+    let pad = Pad { instrument: InstrumentId::Kick, note: 36, tweaks: Tweaks { grit: 80, ..Tweaks::default() }, voice: None };
     let a = render_pad(&pad, 0.4, RATE);
     let b = render_pad(&pad, 0.4, RATE);
     assert_eq!(a, b);
@@ -48,7 +48,7 @@ fn knob_extremes_stay_clean() {
     for instrument in InstrumentId::ALL {
         for tweaks in [Tweaks { level: 0, brightness: 0, decay: 0, detune: 0, grit: 0, pan: 0, reso: 0 }, Tweaks { level: 100, brightness: 100, decay: 100, detune: 100, grit: 100, pan: 100, reso: 100 }, Tweaks { level: 100, brightness: 0, decay: 100, detune: 0, grit: 100, pan: 0, reso: 100 }] {
             let (lo, hi) = instrument.note_range();
-            let pad = Pad { instrument, note: (lo + hi) / 2, tweaks };
+            let pad = Pad { instrument, note: (lo + hi) / 2, tweaks, voice: None };
             let buf = render_pad(&pad, 0.4, RATE);
             assert_clean(&format!("{}:{tweaks:?}", instrument.as_str()), &buf);
         }
@@ -57,7 +57,7 @@ fn knob_extremes_stay_clean() {
 
 #[test]
 fn melody_mixes_events_within_limits() {
-    let pads = (0..12).map(|i| Pad { instrument: InstrumentId::ALL[i % InstrumentId::ALL.len()], note: 60 + (i as u8 % 12), tweaks: Tweaks::default() }).collect();
+    let pads = (0..12).map(|i| Pad { instrument: InstrumentId::ALL[i % InstrumentId::ALL.len()], note: 60 + (i as u8 % 12), tweaks: Tweaks::default(), voice: None }).collect();
     let body = MelodyBody { description: String::new(), tempo: 140, volume: 1.0, repeat: Repeat::default(), kit: Kit { grid: [3, 4], pads }, events: vec![Event { start: 0, len: 24, pad: 0 }, Event { start: 12, len: 24, pad: 1 }, Event { start: 48, len: 96, pad: 5 }], track_meta: Default::default(), tracks_shown: 0 };
     let a = render_melody(&body, RATE);
     let b = render_melody(&body, RATE);
@@ -70,7 +70,7 @@ fn melody_mixes_events_within_limits() {
 
 #[test]
 fn wav_output_is_valid_stereo() {
-    let pad = Pad { instrument: InstrumentId::Blip, note: 72, tweaks: Tweaks::default() };
+    let pad = Pad { instrument: InstrumentId::Blip, note: 72, tweaks: Tweaks::default(), voice: None };
     let buf = render_pad(&pad, 0.2, 44_100);
     let bytes = encode_wav_16(&buf, 44_100);
     let mut reader = hound::WavReader::new(std::io::Cursor::new(bytes)).unwrap();
@@ -187,7 +187,7 @@ fn decay_knob_scales_sustain_and_is_neutral_at_50() {
     assert_eq!(neutral.decay_ms, base.decay_ms);
     let plucked = apply_tweaks(&base, &Tweaks { decay: 0, ..Tweaks::default() });
     assert_eq!(plucked.sustain_level, 0.0);
-    let mk = |decay| Pad { instrument: InstrumentId::Square, note: 72, tweaks: Tweaks { decay, ..Tweaks::default() } };
+    let mk = |decay| Pad { instrument: InstrumentId::Square, note: 72, tweaks: Tweaks { decay, ..Tweaks::default() }, voice: None };
     // fixed sustain window: buffers differ in length (release tail scales with decay)
     let sus = |buf: &[[f32; 2]]| {
         let (a, b) = ((0.3 * RATE as f32) as usize, (0.6 * RATE as f32) as usize);
@@ -360,6 +360,18 @@ fn noise_filter_path_bypasses_dark_main_filter() {
     let (s, e) = (0, (0.1 * RATE as f32) as usize);
     assert!(hf_energy(&split[s..e]) > 0.001, "split noise must stay audible");
     assert!(hf_energy(&split[s..e]) > 3.0 * hf_energy(&mixed[s..e]), "split noise must bypass the dark main filter");
+}
+
+#[test]
+fn custom_pad_voice_renders_deterministically() {
+    let classic = Pad { instrument: InstrumentId::Bell, note: 72, tweaks: Tweaks::default(), voice: None };
+    let custom = Pad { instrument: InstrumentId::Bell, note: 72, tweaks: Tweaks::default(), voice: Some(LayeredVoice { main: VoiceParams { fm_ratio: 3.5, fm_index: 2.0, ..VoiceParams::default() }, sub: None }) };
+    let a = render_pad(&classic, 0.4, RATE);
+    let b = render_pad(&custom, 0.4, RATE);
+    assert_ne!(a, b, "custom voice must override the baked-in instrument");
+    assert_eq!(b, render_pad(&custom, 0.4, RATE), "custom render must be deterministic");
+    assert_clean("custom", &b);
+    assert!(rms(&b) > 0.003, "custom voice must be audible");
 }
 
 #[test]

@@ -1,3 +1,4 @@
+use not::engine::{LayeredVoice, VoiceParams};
 use not::model::*;
 
 fn demo_kit() -> Kit {
@@ -5,7 +6,7 @@ fn demo_kit() -> Kit {
         .map(|i| {
             let instrument = InstrumentId::ALL[i % InstrumentId::ALL.len()];
             let (lo, hi) = instrument.note_range();
-            Pad { instrument, note: 60.clamp(lo, hi), tweaks: Tweaks::default() }
+            Pad { instrument, note: 60.clamp(lo, hi), tweaks: Tweaks::default(), voice: None }
         })
         .collect();
     Kit { grid: [3, 4], pads }
@@ -66,7 +67,7 @@ fn bundle_write_and_parse_round_trip() {
 
 #[test]
 fn sound_round_trip() {
-    let sound = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: InstrumentId::Blip, note: 72, tweaks: Tweaks::default() };
+    let sound = SoundFile { format: FORMAT_SOUND.to_string(), version: FORMAT_VERSION, instrument: InstrumentId::Blip, note: 72, tweaks: Tweaks::default(), voice: None, notes: None };
     let json = serde_json::to_string(&sound).unwrap();
     assert_eq!(detect_format(json.as_bytes()).unwrap(), FileKind::Sound);
     let (pad, _) = parse_sound_bytes(json.as_bytes()).unwrap();
@@ -162,6 +163,63 @@ fn legacy_four_slot_track_meta_loads() {
     assert_eq!(file.body.track_meta[3].color, Some(7));
     assert!(file.body.track_meta[4..].iter().all(|m| m.label.is_none() && m.color.is_none()));
     assert_eq!(file.body.tracks_shown, 0, "missing count means auto-fit");
+}
+
+#[test]
+fn sparse_custom_voice_parses_with_defaults() {
+    let json = r#"{"format":"not-sound","version":2,"instrument":"square","note":72,"voice":{"main":{"osc_a":"square","pulse_width":0.25,"fm_ratio":2.0,"fm_index":3.0,"noise_kind":"lfsr_short","noise_mix":0.4},"sub":{"params":{"osc_a":"sine"},"level":0.3}},"notes":"chip lead v1"}"#;
+    let file: SoundFile = serde_json::from_str(json).unwrap();
+    assert_eq!(file.notes.as_deref(), Some("chip lead v1"));
+    let voice = file.voice.expect("voice must parse");
+    assert_eq!(voice.main.osc_a, not::engine::OscKind::Square);
+    assert_eq!(voice.main.pulse_width, 0.25);
+    assert_eq!(voice.main.fm_ratio, 2.0);
+    assert_eq!(voice.main.noise_kind, not::engine::NoiseKind::LfsrShort);
+    // Untouched fields fall back to the engine default voice.
+    let defaults = VoiceParams::default();
+    assert_eq!(voice.main.cutoff_hz, defaults.cutoff_hz);
+    assert_eq!(voice.main.gain, defaults.gain);
+    assert_eq!(voice.main.attack_ms, defaults.attack_ms);
+    let sub = voice.sub.expect("sub must parse");
+    assert_eq!(sub.level, 0.3);
+    assert_eq!(sub.offset_ms, 0.0);
+    assert_eq!(sub.params.osc_a, not::engine::OscKind::Sine);
+}
+
+#[test]
+fn legacy_sound_without_voice_loads_as_classic() {
+    let json = r#"{"format":"not-sound","version":1,"instrument":"snare","note":48,"tweaks":{"level":100}}"#;
+    let file: SoundFile = serde_json::from_str(json).unwrap();
+    assert!(file.voice.is_none());
+    assert!(file.notes.is_none());
+    assert_eq!(file.tweaks.level, 100);
+}
+
+#[test]
+fn custom_voice_survives_save_load() {
+    let dir = std::env::temp_dir().join(format!("not-test-v2-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let voice = LayeredVoice { main: VoiceParams { fm_ratio: 1.5, fm_index: 2.5, ..VoiceParams::default() }, sub: None };
+    let pad = Pad { instrument: InstrumentId::Bell, note: 69, tweaks: Tweaks::default(), voice: Some(voice) };
+    save_sound(&dir, "custom", &pad).unwrap();
+    let (back, warnings) = load_sound(&dir, "custom").unwrap();
+    assert!(warnings.is_empty(), "unexpected warnings: {warnings:?}");
+    assert_eq!(back.voice, Some(voice));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn sanitize_clamps_unstable_custom_voice() {
+    let mut voice = LayeredVoice::default();
+    voice.main.resonance = 5.0;
+    voice.main.karplus_damping = 2.0;
+    voice.main.sustain_level = -1.0;
+    let mut warnings = Vec::new();
+    sanitize_voice(&mut voice, "test", &mut warnings);
+    assert_eq!(warnings.len(), 3);
+    assert_eq!(voice.main.resonance, 1.0);
+    assert_eq!(voice.main.karplus_damping, 1.0);
+    assert_eq!(voice.main.sustain_level, 0.0);
 }
 
 #[test]
