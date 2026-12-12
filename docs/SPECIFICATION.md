@@ -56,8 +56,8 @@ melody.
 
 | Call | Action |
 | --- | --- |
-| `not` (no args) | Prints user commands, one per line: `name` or `name – description`. Exit 0. |
-| `not info` | Queues the command and returns immediately. **Silence on success.** |
+| `not` (no args) | Prints user commands, one per line: `name`, or `name – [missing melody 'x']` for broken ones. Exit 0. |
+| `not done` | Queues the command and returns immediately. **Silence on success.** |
 | `not done question` | Several names = several queue entries in that order. |
 | `--repeat N`, `--gap MS`, `--volume 0..1` | Per-call overrides (chain: melody ← command ← flag). |
 | `--wait` | Waits until the entry has fully played (with repeats). |
@@ -74,7 +74,7 @@ does that.
 
 **Errors** (stderr, short English message so an agent knows what to do):
 
-- Unknown name: `unknown command or melody 'foo'. available: info, warning, error, …`, exit **1**.
+- Unknown name: `unknown command or melody 'foo'. available: done, error, question, …` (the user command names), exit **1**.
 - Command without a melody: `command 'x' points to missing melody 'y'`, exit **1**.
 - Bad argument or usage: exit **1**.
 - No audio device or the daemon failed to start: exit **2** (`audio device unavailable`).
@@ -84,7 +84,7 @@ does that.
 The binary is named `not` (a single `[[bin]]`). In the **fish** shell `not`
 is a builtin command, so the README documents the workaround
 (`command not ...`). If the data directory does not exist, the first call
-(CLI or TUI) creates it with the default command set (§9), so `not info`
+(CLI or TUI) creates it with the default command set (§9), so `not start`
 works right after install.
 
 ## 4. Daemon and protocol
@@ -177,7 +177,7 @@ another entry is playable.
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "settings": {
     "master_volume": 1.0,
     "max_queue": 10,
@@ -197,7 +197,7 @@ another entry is playable.
 ```json
 {
   "format": "not-melody",
-  "version": 1,
+  "version": 2,
   "description": "Something needs attention",
   "tempo": 140,
   "volume": 1.0,
@@ -223,7 +223,7 @@ another entry is playable.
 (A real file has exactly `rows × cols` kit entries; shortened here.)
 
 **Sound** (`sounds/<name>.json`):
-`{ "format": "not-sound", "version": 1, "instrument": "blip", "note": 96,
+`{ "format": "not-sound", "version": 2, "instrument": "blip", "note": 96,
 "tweaks": { "decay": 80 } }`.
 
 - **The object name is the file name** without `.json`; any name field in
@@ -236,7 +236,9 @@ another entry is playable.
   are ticks, `pad` is the voice index in the kit (0–11, the field keeps its
   historic name).
 - **Notes:** MIDI numbers (60 = C4). Each instrument has an allowed range;
-  values outside are clamped.
+  values outside are clamped — except on voices with a custom `voice`
+  block, which play the full MIDI range (the instrument id is only a
+  fallback label then).
 - **Macro-knobs (`tweaks`, optional):** `level` (voice loudness, default
   100), `brightness`, `decay`, `detune`, `grit`, `pan` (default 50) and
   `reso` (default 0). Range 0–100; a missing key means the default.
@@ -262,9 +264,10 @@ another entry is playable.
 
 ## 7. Audio engine
 
-- **Offline rendering:** `render(melody, sample_rate) -> Vec<[f32; 2]>`
-  (stereo, so instruments can do a "wide" wow effect). A pure function, no
-  I/O. The same function serves the daemon, the TUI and WAV export.
+- **Offline rendering:** `render_melody(body, sample_rate) ->
+  Vec<[f32; 2]>` (stereo, so instruments can do a "wide" wow effect). A
+  pure function, no I/O. The same function serves the daemon, the TUI
+  and WAV export.
 - **Determinism:** noise comes from a seeded generator (the seed depends on
   the melody, voice and event). Two renders of the same melody are
   bit-identical.
@@ -337,8 +340,9 @@ playback progress bar with a beat ruler. Actions: Enter edits the melody
 duplicates a command, Delete removes a command (the melody file stays).
 Melodies: user melodies (edit, duplicate, delete files, export).
 `e` exports JSON, `r` exports WAV, `i` imports (a dialog with a path and a
-current-directory hint). Names validate live. Rows select on mouse click.
-The factory library lives in the Library view, not the Manager.
+current-directory hint). Names validate live. Rows select on mouse click,
+the wheel scrolls the tables. The factory library lives in the Library
+view, not the Manager.
 
 **Step sequencer in Create mode (6 tracks × 16 steps):**
 
@@ -405,10 +409,10 @@ clear all notes (`c`, undoable). Tab cycles steps/tracker/transport focus.
 Settings: master volume, `max_queue`, `max_queue_seconds`, `idle_timeout_s`,
 `lead_in_ms`. Esc goes back to the Manager.
 
-**Library (view 3):** two sections (Tab): Melodies (31) and Sounds (14),
+**Library (view 3):** two sections (Tab): Melodies (220) and Sounds (203),
 all read-only. Melody: `u` "Use as…" copies to the user library and adds a
 free command. Sound: `u` copies to user sounds, Enter/Space plays a
-preview.
+preview. The mouse wheel scrolls the list.
 
 **Studio view (the default Create skin):** a transport bar (clickable
 play/stop-with-time, loop toggle, melody name with rename, tempo −/+,
@@ -417,9 +421,10 @@ grid (step-number header, track rows with names and mute flags, note
 blocks with note names, connected ties, playhead, a clickable `[+] add
 track` row under the last track) and a bottom drawer with Piano / Voice /
 Song / Tracker tabs. Mouse: click paints a note, drag draws/erases, track
-headers mute or open the track menu, transport and panels are clickable.
-Keyboard stays complete and reuses the classic bindings. Terminals below
-100×28 fall back to the classic view with classic keys.
+headers mute or open the track menu, transport and panels are clickable,
+the wheel scrolls list popups. Keyboard stays complete and reuses the
+classic bindings. Terminals below 100×28 fall back to the classic view
+with classic keys.
 
 **Colors (the "wow" factor):** each of the 24 instruments has its own
 color; truecolor with a 16-color ANSI fallback, `NO_COLOR` respected, the
@@ -451,14 +456,16 @@ conhost colors drop to 16.
 Built into the binary (`include_str!` from
 `assets/factory/{melodies,sounds}/*.json`), read-only.
 
-**Melodies (31):** 6 agent categories: `done` (a–c), `error` (a–d),
-`question` (a–g), `start` (a–e), `step` (a–d), `warning` (a–h), 1–3 s long.
-They may use macro-knobs for variety. Each category's `-a` variant is the
-default sound of the seeded command.
+**Melodies (220):** the original 31 agent-category melodies plus retro
+game-style packs. The 6 agent categories (`done`, `error`, `question`,
+`start`, `step`, `warning`) keep `<category>-<letter>` naming and stay
+1–3 s long; each category's `-a` variant is the default sound of the
+seeded command. Pack melodies group by filename prefix (`mario-`,
+`zelda-`, `megaman-`, …), one prefix per game/style.
 
-**Sounds (14):** one per classic instrument (`bell`, `blip`, `brass`,
-`chirp`, `click`, `fmbass`, `glitch`, `hat`, `kick`, `snare`, `square`,
-`static`, `triangle`, `zap`), for composing own melodies.
+**Sounds (203):** single-voice presets for composing, mostly custom
+format-v2 voices in the same pack prefixes. Melodies that use them
+store their own copy (never a reference).
 
 **Semantic rules** (after a second you hear what happened): rising notes =
 connect, start, success; falling = disconnect, shutdown, error; one
@@ -474,7 +481,7 @@ recognizable by rhythm and melody direction, not just timbre.
 
 - **File formats:** `not-melody` (one melody), `not-sound` (one sound),
   `not-bundle` (a melody pack:
-  `{ "format": "not-bundle", "version": 1, "melodies": [ { "name": …, … }
+  `{ "format": "not-bundle", "version": 2, "melodies": [ { "name": …, … }
   ] }`). CLI `--export` always writes a bundle; the TUI exports single
   files. `--import` detects the format by the `format` field.
 - **Import is distrustful:** schema validation plus every §2 limit,
