@@ -63,7 +63,7 @@ CLI nie ma flag do dodawania ani usuwania komend i dźwięków; to robi TUI.
 - Uszkodzony `config.json`: kod **3** (komunikat ze ścieżką pliku i miejscem błędu; plik nie jest nadpisywany).
 - Kolejka pełna: dźwięk pominięty, ostrzeżenie na stderr, kod **0**.
 
-Plik binarny nazywa się `not`. W powłoce **fish** `not` to wbudowane polecenie, więc dodaj drugi `[[bin]]` o tej samej treści (np. `notsound`) i opisz to w README. Nazwa `not` na crates.io jest wolna (sprawdzone 11 grudnia 2026).
+Plik binarny nazywa się `not` (jeden `[[bin]]`, bez drugiej binarki). W powłoce **fish** `not` to wbudowane polecenie, więc README dokumentuje obejście (`command not ...`). Nazwa `not` na crates.io jest wolna (sprawdzone 11 grudnia 2026).
 
 Jeśli katalog danych nie istnieje, pierwsze wywołanie (CLI lub TUI) tworzy go z domyślnym zestawem komend (patrz sekcja 9), więc `not info` działa od razu po instalacji.
 

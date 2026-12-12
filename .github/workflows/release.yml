@@ -100,21 +100,18 @@ jobs:
       - name: Install ALSA headers
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
 
-      - name: Build binaries
+      - name: Build binary
         run: cargo build --release --target x86_64-unknown-linux-gnu
 
-      - name: Rename binaries for upload
+      - name: Rename binary for upload
         run: |
           mv target/x86_64-unknown-linux-gnu/release/not target/x86_64-unknown-linux-gnu/release/not-linux-amd64
-          mv target/x86_64-unknown-linux-gnu/release/notsound target/x86_64-unknown-linux-gnu/release/notsound-linux-amd64
 
-      - name: Upload binary artifacts
+      - name: Upload binary artifact
         uses: actions/upload-artifact@v7
         with:
           name: not-linux-amd64
-          path: |
-            target/x86_64-unknown-linux-gnu/release/not-linux-amd64
-            target/x86_64-unknown-linux-gnu/release/notsound-linux-amd64
+          path: target/x86_64-unknown-linux-gnu/release/not-linux-amd64
 
   build-macos:
     name: Build macOS (${{ matrix.target }})
@@ -127,11 +124,9 @@ jobs:
           # Apple Silicon (M1 and newer)
           - target: aarch64-apple-darwin
             artifact: not-macos-arm64
-            plain: notsound-macos-arm64
           # Intel Macs
           - target: x86_64-apple-darwin
             artifact: not-macos-amd64
-            plain: notsound-macos-amd64
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -146,21 +141,18 @@ jobs:
         with:
           key: ${{ matrix.target }}
 
-      - name: Build binaries
+      - name: Build binary
         run: cargo build --release --target ${{ matrix.target }}
 
-      - name: Rename binaries for upload
+      - name: Rename binary for upload
         run: |
           mv target/${{ matrix.target }}/release/not target/${{ matrix.target }}/release/${{ matrix.artifact }}
-          mv target/${{ matrix.target }}/release/notsound target/${{ matrix.target }}/release/${{ matrix.plain }}
 
-      - name: Upload binary artifacts
+      - name: Upload binary artifact
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
-          path: |
-            target/${{ matrix.target }}/release/${{ matrix.artifact }}
-            target/${{ matrix.target }}/release/${{ matrix.plain }}
+          path: target/${{ matrix.target }}/release/${{ matrix.artifact }}
 
   build-windows:
     name: Build Windows (x86_64-msvc)
@@ -181,23 +173,20 @@ jobs:
         with:
           key: x86_64-pc-windows-msvc
 
-      - name: Build binaries
+      - name: Build binary
         shell: bash
         run: cargo build --release --target x86_64-pc-windows-msvc
 
-      - name: Rename binaries for upload
+      - name: Rename binary for upload
         shell: bash
         run: |
           mv target/x86_64-pc-windows-msvc/release/not.exe target/x86_64-pc-windows-msvc/release/not-windows-amd64.exe
-          mv target/x86_64-pc-windows-msvc/release/notsound.exe target/x86_64-pc-windows-msvc/release/notsound-windows-amd64.exe
 
-      - name: Upload binary artifacts
+      - name: Upload binary artifact
         uses: actions/upload-artifact@v7
         with:
           name: not-windows-amd64.exe
-          path: |
-            target/x86_64-pc-windows-msvc/release/not-windows-amd64.exe
-            target/x86_64-pc-windows-msvc/release/notsound-windows-amd64.exe
+          path: target/x86_64-pc-windows-msvc/release/not-windows-amd64.exe
 
 
 # ---------------------------------------------------------------------------

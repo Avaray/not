@@ -36,10 +36,6 @@ path = "src/lib.rs"
 name = "not"
 path = "src/main.rs"
 
-[[bin]]
-name = "notsound"
-path = "src/notsound.rs"
-
 [profile.release]
 codegen-units = 1
 lto = "fat"

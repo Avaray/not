@@ -28,7 +28,7 @@ Linux needs ALSA headers to compile:
 sudo apt-get install libasound2-dev pkg-config
 ```
 
-> **fish shell:** `not` is a fish builtin, so this package also installs an identical `notsound` binary. In fish, use `notsound done` (or `command not done`).
+> **fish shell:** `not` is a fish builtin (it negates exit statuses), so a bare `not done` never reaches this tool. In fish, run `command not done` — or add `abbr --add not command not` to your `config.fish` to keep typing `not`.
 
 ## Supported platforms
 
@@ -58,7 +58,7 @@ Rules:
 4. Use `step` for neutral progress pings, at most a few per task.
 5. Add `--wait` when the sound must finish before you continue (right before asking me a question).
 6. Run `not --stop` to silence all queued sounds.
-7. In fish shell the binary is `notsound` (`not` is a fish builtin).
+7. In fish shell run `command not <name>` instead of `not <name>` (`not` is a fish builtin).
 
 Never:
 - Play more than one sound per step; never spam after every command.
