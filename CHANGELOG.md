@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - The `-o` short flag for `--output` (it was the only short flag and broke `--help` alignment).
 
+### Changed
+- Raised composition limits: melodies up to 90 s (was 10 s), notes up to 15 s (was 3 s), 1024 events per melody (was 128). The TUI tracker and its limit line follow the new cap.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added

@@ -67,8 +67,9 @@ README; for the behavior contract see `SPECIFICATION.md`.
 
 One file = one melody. File name (without `.json`) is the melody name:
 `[a-z0-9_-]`, max 32 chars. Time unit is the tick: 96 ticks = one beat,
-so a 1/16 note = 24 ticks. Keep melodies short (factory takes 1-3 s,
-never over ~10 s). Tempo 60-200. Max 128 events.
+so a 1/16 note = 24 ticks. Keep notification melodies short (factory
+takes 1-3 s); longer songs up to ~90 s are allowed. Tempo 60-200.
+Max 1024 events.
 
 ```json
 {

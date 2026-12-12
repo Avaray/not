@@ -31,11 +31,11 @@ files, OS notifications, tray icon, endless alarms, source routing
 | Parameter | Value |
 | --- | --- |
 | Single sound (note with release and effect tails) | 25 ms – 3 s |
-| Whole melody (with tails) | max 10 s; default factory melodies 1–3 s |
+| Whole melody (with tails) | max 90 s; default factory melodies 1–3 s |
 | Repeats (`repeat.count`, melody and command) | 1–10 |
 | Gap between repeats (`gap_ms`) | 0–5000, counted from the end of one play to the start of the next |
 | Tempo | 60–200 BPM |
-| Events per melody | max 128 |
+| Events per melody | max 1024 |
 | Queue (`max_queue` setting) | default 10, range 1–100 |
 | Total queue time (`max_queue_seconds`) | default 120 s |
 | Name (command, melody, sound) | `[a-z0-9_-]`, 1–32 chars, must not start with `-` |
@@ -274,7 +274,7 @@ another entry is playable.
 - **Polyphony:** events may overlap. A note lasts as long as its event
   (`len`), then rings out per the instrument release. Every note has a
   minimal attack and release (a few ms) so there are no clicks.
-- **Time cap:** rendering cuts at 3 s per note and 10 s per melody, with a
+- **Time cap:** rendering cuts at 15 s per note and 90 s per melody, with a
   fade-out tail.
 - **Mixer (cpal):** small and custom. Holds active buffers with positions,
   supports a fast fade-out on `--stop` and a limiter on the output. No
@@ -391,14 +391,14 @@ view, not the Manager.
 
 - A time-sorted event table with columns: No., time (bars + ms), voice
   (`vox`), instrument (colored), note, length. Snap grid: 1/4, 1/8, 1/16,
-  1/32, off (`g` switches). A summary row shows total time and the 10 s
+  1/32, off (`g` switches). A summary row shows total time and the 90 s
   limit line.
 - Shortcuts: `Insert` adds an event at the time cursor, arrows navigate,
   `[`/`]` moves in time by one snap step, `+`/`-` changes length, `,`/`.`
   (or `PgUp`/`PgDn`) changes the voice, Delete removes, Ctrl+D
   duplicates, `v` multi-selects rows (Space plays and stops in every
   view). **Undo/redo** (Ctrl+Z / Ctrl+Y) is mandatory.
-- An event cannot pass the 10 s limit or overlap the same voice in the
+- An event cannot pass the 90 s limit or overlap the same voice in the
   same place. The playback cursor highlights current rows.
 
 **Transport and melody fields (Create mode):** ▶/■ (Space), preview loop
@@ -524,8 +524,8 @@ gating audition).
   fake clock. Plus: a new entry mid-play, a single entry with a gap, the
   queue limit, coalescing, `--stop`.
 - **Render:** no NaN or infinities, peak ≤ 1.0 after the limiter, first and
-  last samples near zero (no clicks), length within 25 ms–10 s (a single
-  note ≤ 3 s), determinism, no silence (RMS above a threshold) for every
+  last samples near zero (no clicks), length within 25 ms–90 s (a single
+  note ≤ 15 s), determinism, no silence (RMS above a threshold) for every
   instrument and every in-range note; extreme knobs (0 and 100) give no
   NaN and no clipping.
 - **Data:** JSON round-trips, migrations, value clamping, name validation,

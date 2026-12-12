@@ -4,8 +4,8 @@ use crate::engine::params::{LayeredVoice, NoiseKind, OscKind, VoiceParams, apply
 use crate::engine::voice::render_layered;
 use crate::model::{MelodyBody, Pad, TICKS_PER_QUARTER};
 
-pub const NOTE_MAX_SEC: f32 = 3.0;
-pub const MELODY_MAX_SEC: f32 = 10.0;
+pub const NOTE_MAX_SEC: f32 = 15.0;
+pub const MELODY_MAX_SEC: f32 = 90.0;
 pub const RENDER_RATE: u32 = 44_100;
 
 pub fn tick_to_sec(ticks: u32, tempo: u32) -> f32 {

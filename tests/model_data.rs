@@ -90,7 +90,7 @@ fn sanitize_clamps_with_warnings() {
     body.tempo = 500;
     body.volume = 5.0;
     body.repeat.count = 99;
-    body.events = (0..200).map(|i| Event { start: i * 24, len: 24, pad: 0 }).collect();
+    body.events = (0..1100).map(|i| Event { start: i * 24, len: 24, pad: 0 }).collect();
     body.events.push(Event { start: 0, len: 24, pad: 99 });
     body.events.push(Event { start: 0, len: 0, pad: 0 });
     body.kit.pads[0].note = 200;
@@ -100,7 +100,7 @@ fn sanitize_clamps_with_warnings() {
     assert_eq!(body.tempo, 200);
     assert_eq!(body.volume, 1.0);
     assert_eq!(body.repeat.count, 10);
-    assert_eq!(body.events.len(), 128);
+    assert_eq!(body.events.len(), 1024);
     assert!(body.events.iter().all(|e| e.len > 0 && e.pad < 12));
     let (lo, hi) = body.kit.pads[0].instrument.note_range();
     assert!(body.kit.pads[0].note >= lo && body.kit.pads[0].note <= hi);

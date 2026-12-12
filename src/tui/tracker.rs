@@ -11,7 +11,7 @@ use crate::tui::voice::{ms_per_tick, note_name};
 pub const SNAPS: [(&str, u32); 5] = [("1/4", 96), ("1/8", 48), ("1/16", 24), ("1/32", 12), ("off", 1)];
 
 pub fn max_tick(tempo: u32) -> u32 {
-    tempo.max(1) * 96 * 10 / 60
+    (tempo.max(1) as f32 * 96.0 * crate::engine::render::MELODY_MAX_SEC / 60.0) as u32
 }
 
 pub fn fmt_time(ticks: u32, tempo: u32) -> String {
@@ -154,7 +154,7 @@ pub fn render(frame: &mut Frame, area: Rect, body: &MelodyBody, selected: usize,
         vec![ratatui::layout::Constraint::Length(4), ratatui::layout::Constraint::Length(8), ratatui::layout::Constraint::Length(5), ratatui::layout::Constraint::Fill(1), ratatui::layout::Constraint::Length(6), ratatui::layout::Constraint::Length(8)]
     };
     let total_ms = end_tick(body) as f32 * ms_per_tick(body.tempo);
-    let title = format!(" Tracker [snap {}] cursor {} total {:.1}s/10s ", SNAPS[snap_idx.min(4)].0, fmt_time(time_cursor, body.tempo), total_ms / 1000.0);
+    let title = format!(" Tracker [snap {}] cursor {} total {:.1}s/{:.0}s ", SNAPS[snap_idx.min(4)].0, fmt_time(time_cursor, body.tempo), total_ms / 1000.0, crate::engine::render::MELODY_MAX_SEC);
     let table = Table::new(rows, widths).header(Row::new(header).style(palette::dim())).row_highlight_style(palette::selected());
     let mut state = TableState::default();
     if !sorted.is_empty() {
