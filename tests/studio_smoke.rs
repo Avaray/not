@@ -1,4 +1,6 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use not::engine::{LayeredVoice, VoiceParams};
+use not::model::InstrumentId;
 use not::model::pattern::{Step, TRACK_COUNT};
 use not::tui::popup::Popup;
 use not::tui::steps;
@@ -39,6 +41,22 @@ fn status(app: &App) -> String {
 
 fn has_note(app: &App, track: usize) -> bool {
     steps::steps_pattern(app).unwrap().tracks[track].steps.iter().any(|s| matches!(s, Step::Note(_)))
+}
+
+fn track_notes(app: &App, track: usize) -> Vec<(usize, u8)> {
+    steps::steps_pattern(app).unwrap().tracks[track]
+        .steps
+        .iter()
+        .enumerate()
+        .filter_map(|(s, step)| match step {
+            Step::Note(n) => Some((s, *n)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn ctrl(code: KeyCode) -> KeyEvent {
+    KeyEvent::new(code, KeyModifiers::CONTROL)
 }
 
 fn key(code: KeyCode) -> KeyEvent {
@@ -473,7 +491,7 @@ fn track_menu_renames_recolors_mutes_and_clears() {
     handle_key(&mut app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL));
     handle_key(&mut app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL));
     assert_eq!(app.create.open.clone().unwrap().body.track_meta[0].label, None);
-    // Clear track notes via menu index 7 (voices may shift up after).
+    // Clear track notes via menu index 7 (other rows keep their slots).
     assert!(!app.create.open.clone().unwrap().body.events.is_empty());
     let total_before: usize = steps::steps_pattern(&app).unwrap().tracks.iter().map(|t| t.steps.iter().filter(|s| matches!(s, Step::Note(_))).count()).sum();
     let track_before = steps::steps_pattern(&app).unwrap().tracks[0].steps.iter().filter(|s| matches!(s, Step::Note(_))).count();
@@ -1138,4 +1156,98 @@ fn manager_popup_click_picks_melody() {
     app.handle_mouse(click(35, 6));
     assert!(app.manager.popup.is_none());
     assert_eq!(app.config.commands.get("x").unwrap().melody, first);
+}
+
+#[test]
+fn grid_write_on_empty_row_keeps_track_slots() {
+    // User repro: notes on TR1, write on TR3 step 1 — rows must not permute.
+    let mut app = test_app("grid-slots");
+    open_new(&mut app, "slots");
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Char('s')));
+    assert_eq!(track_notes(&app, 0), vec![(0, 60)]);
+    assert_eq!(track_notes(&app, 1), vec![]);
+    assert_eq!(track_notes(&app, 2), vec![(1, 62)]);
+}
+
+#[test]
+fn grid_late_voice_edit_keeps_track_slots() {
+    // A new voice starting earlier must not sort above the existing rows.
+    let mut app = test_app("grid-voice-slots");
+    open_new(&mut app, "vslots");
+    app.create.step_pos = 4;
+    handle_key(&mut app, key(KeyCode::Char('k')));
+    let mut pattern = steps::steps_pattern(&app).unwrap();
+    pattern.tracks[1].instrument = InstrumentId::Bell;
+    pattern.tracks[1].steps[0] = Step::Note(72);
+    assert!(steps::apply_pattern(&mut app, &pattern));
+    assert_eq!(track_notes(&app, 0), vec![(4, 72)]);
+    assert_eq!(track_notes(&app, 1), vec![(0, 72)]);
+    assert_eq!(steps::steps_pattern(&app).unwrap().tracks[1].instrument, InstrumentId::Bell);
+}
+
+#[test]
+fn grid_clear_track_keeps_other_rows() {
+    let mut app = test_app("grid-clear-slots");
+    open_step_a(&mut app);
+    let row1_before = track_notes(&app, 1);
+    assert!(!track_notes(&app, 0).is_empty());
+    assert!(!row1_before.is_empty());
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    for _ in 0..7 {
+        handle_key(&mut app, key(KeyCode::Down));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert_eq!(track_notes(&app, 0), vec![]);
+    assert_eq!(track_notes(&app, 1), row1_before);
+}
+
+#[test]
+fn grid_undo_redo_keeps_track_slots() {
+    let mut app = test_app("grid-undo-slots");
+    open_new(&mut app, "uslots");
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Char('s')));
+    handle_key(&mut app, ctrl(KeyCode::Char('z')));
+    assert_eq!(track_notes(&app, 0), vec![(0, 60)]);
+    assert_eq!(track_notes(&app, 2), vec![]);
+    handle_key(&mut app, ctrl(KeyCode::Char('y')));
+    assert_eq!(track_notes(&app, 0), vec![(0, 60)]);
+    assert_eq!(track_notes(&app, 2), vec![(1, 62)]);
+}
+
+#[test]
+fn grid_transpose_keeps_track_slots() {
+    let mut app = test_app("grid-transpose-slots");
+    open_new(&mut app, "tslots");
+    app.create.step_pos = 4;
+    handle_key(&mut app, key(KeyCode::Char('k')));
+    handle_key(&mut app, key(KeyCode::Down));
+    app.create.step_pos = 0;
+    handle_key(&mut app, key(KeyCode::Char('j')));
+    handle_key(&mut app, key(KeyCode::Char('-')));
+    assert_eq!(track_notes(&app, 0), vec![(4, 71)]);
+    assert_eq!(track_notes(&app, 1), vec![(0, 70)]);
+    handle_key(&mut app, ctrl(KeyCode::Char('z')));
+    assert_eq!(track_notes(&app, 0), vec![(4, 72)]);
+    assert_eq!(track_notes(&app, 1), vec![(0, 71)]);
+}
+
+#[test]
+fn grid_transpose_keeps_custom_voice_range() {
+    // Custom voices play below/above the stock range; transpose must shift,
+    // not clamp them into it.
+    let mut app = test_app("grid-transpose-custom");
+    open_new(&mut app, "tcustom");
+    let custom = LayeredVoice { main: VoiceParams { fm_ratio: 3.5, fm_index: 2.0, ..VoiceParams::default() }, sub: None };
+    let mut pattern = steps::steps_pattern(&app).unwrap();
+    pattern.tracks[0].voice = Some(custom);
+    pattern.tracks[0].steps[0] = Step::Note(40);
+    assert!(steps::apply_pattern(&mut app, &pattern));
+    handle_key(&mut app, key(KeyCode::Char('_')));
+    assert_eq!(track_notes(&app, 0), vec![(0, 28)]);
 }

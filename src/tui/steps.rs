@@ -1,11 +1,13 @@
 //! Step-sequencer grid: 6 mono tracks x 16 steps.
 //!
-//! The grid is a live view over the stored kit + events music: every action
-//! decompiles the open melody at the chosen resolution, edits the pattern
-//! and compiles it back, so tracker edits stay visible with no extra sync.
+//! The grid is a live view over the stored kit + events music, with the last
+//! decompiled pattern cached: grid edits mutate the cached rows and compile
+//! them back, so track rows never permute. The cache is keyed by the exact
+//! music + grid resolution, so tracker edits, resolution switches and file
+//! opens transparently fall back to a fresh decompile with no extra sync.
 
 use crate::model::pattern::{self, Pattern, STEP_COUNT, STEPS_MAX_PADS, Step, TRACK_COUNT};
-use crate::model::{InstrumentId, MelodyBody, Pad, Tweaks};
+use crate::model::{Event, InstrumentId, Kit, MelodyBody, Pad, Tweaks};
 use crate::tui::app::App;
 use crate::tui::create::CreateFocus;
 use crate::tui::palette;
@@ -76,11 +78,62 @@ pub fn open_state_for(body: &MelodyBody) -> Option<(u32, [i8; TRACK_COUNT])> {
     None
 }
 
-/// Decompile the open melody at the user-chosen grid, with mute flags overlaid
-/// (mute lives in the editor state because kit + events cannot store it).
+/// Cached decompile of the open melody: grid edits mutate these rows instead
+/// of re-decompiling, so tracks keep their slots. The cached pattern never
+/// carries pending voices (stripped on store); mute and pending voices are
+/// re-overlaid from the live editor state on every read.
+#[derive(Debug, Clone)]
+pub struct StepsCache {
+    kit: Kit,
+    events: Vec<Event>,
+    res: u32,
+    pattern: Pattern,
+}
+
+/// One undo entry: the music plus the exact grid rows it was shown with, so
+/// undo/redo restores row order instead of re-sorting voices.
+#[derive(Debug, Clone)]
+pub struct UndoEntry {
+    pub body: MelodyBody,
+    pub pattern: Option<Pattern>,
+    pub res: u32,
+}
+
+/// Snapshot the open melody for the undo stack, capturing the cached grid
+/// rows when they still describe this exact music.
+pub(crate) fn snapshot(app: &App) -> Option<UndoEntry> {
+    let open = app.create.open.as_ref()?;
+    let pattern = match app.create.steps_cache.as_ref() {
+        Some(cache) if cache.kit == open.body.kit && cache.events == open.body.events && cache.res == app.create.steps_res => Some(cache.pattern.clone()),
+        _ => None,
+    };
+    Some(UndoEntry { body: open.body.clone(), pattern, res: app.create.steps_res })
+}
+
+/// Restore the grid cache from an undo entry. A resolution switch since the
+/// snapshot leaves the cache empty, forcing a fresh decompile.
+pub(crate) fn restore_cache(app: &mut App, entry: &UndoEntry) {
+    if entry.res != app.create.steps_res {
+        return;
+    }
+    if let Some(pattern) = entry.pattern.clone() {
+        app.create.steps_cache = Some(StepsCache { kit: entry.body.kit.clone(), events: entry.body.events.clone(), res: entry.res, pattern });
+    }
+}
+
+/// The open melody at the user-chosen grid: the cached rows when they still
+/// describe the music, else a fresh decompile. Mute flags and pending voices
+/// are overlaid from the live editor state (kit + events cannot store them).
 pub fn steps_pattern(app: &App) -> Option<Pattern> {
     let open = app.create.open.as_ref()?;
-    let mut pattern = pattern::decompile_with_spb(&open.body.kit, &open.body.events, app.create.steps_res)?;
+    let cached = match app.create.steps_cache.as_ref() {
+        Some(cache) if cache.kit == open.body.kit && cache.events == open.body.events && cache.res == app.create.steps_res => Some(cache.pattern.clone()),
+        _ => None,
+    };
+    let mut pattern = match cached {
+        Some(pattern) => pattern,
+        None => pattern::decompile_with_spb(&open.body.kit, &open.body.events, app.create.steps_res)?,
+    };
     for (track, muted) in pattern.tracks.iter_mut().zip(app.create.steps_mute.iter()) {
         track.muted = *muted;
     }
@@ -116,8 +169,9 @@ pub fn apply_pattern(app: &mut App, pattern: &Pattern) -> bool {
         }
         return false;
     }
+    let Some(snapshot) = snapshot(app) else { return false };
     let Some(open) = app.create.open.as_mut() else { return false };
-    app.create.undo.push(open.body.clone());
+    app.create.undo.push(snapshot);
     open.body.kit = kit;
     open.body.events = events;
     open.dirty = true;
@@ -127,7 +181,26 @@ pub fn apply_pattern(app: &mut App, pattern: &Pattern) -> bool {
             app.create.tracks_visible = app.create.tracks_visible.max(t + 1);
         }
     }
+    store_cache(app, pattern);
     true
+}
+
+/// Cache the applied pattern as the grid's row order. Pending voices are
+/// stripped before storing: they live in the editor state and are overlaid
+/// on every read, so a stored overlay would go stale on voice changes.
+fn store_cache(app: &mut App, pattern: &Pattern) {
+    let Some(open) = app.create.open.as_ref() else { return };
+    let mut pattern = pattern.clone();
+    let blank = pattern::Track::default();
+    for track in pattern.tracks.iter_mut() {
+        if !track.steps.iter().any(|s| matches!(s, Step::Note(_))) {
+            track.instrument = blank.instrument;
+            track.tweaks = blank.tweaks;
+            track.voice = blank.voice;
+            track.sound = blank.sound.clone();
+        }
+    }
+    app.create.steps_cache = Some(StepsCache { kit: open.body.kit.clone(), events: open.body.events.clone(), res: pattern.steps_per_beat, pattern });
 }
 
 /// Sounding runs (start, end-exclusive) of one step row, ties included.
@@ -239,7 +312,8 @@ pub fn piano_press(app: &mut App, key: char) {
     if apply_pattern(app, &edited) {
         let written = app.create.step_pos;
         app.create.step_pos = (written + 1).min(STEP_COUNT - 1);
-        // Same-voice tracks merge on re-decompile: follow the note to its track.
+        // Rows are stable, so the note lands where it was written; follow it
+        // defensively in case a future edit path ever moves notes between rows.
         if let Some(landed) = steps_pattern(app)
             && let Some(found) = landed.tracks.iter().position(|t| t.steps[written] == Step::Note(pitch))
         {
@@ -354,22 +428,31 @@ fn cycle_resolution(app: &mut App) {
     }
 }
 
-/// Transpose every note of the open melody, clamping at instrument ranges.
+/// Transpose every grid note, clamping at instrument ranges (custom voices
+/// keep their extended 0-127 range). Goes through the cached pattern so rows
+/// keep their slots, exactly like any other grid edit.
 fn transpose_all(app: &mut App, semitones: i32) {
-    let Some(open) = app.create.open.as_mut() else { return };
-    let snapshot = open.body.clone();
+    let Some(mut pattern) = steps_pattern(app) else { return };
     let mut clamped = 0;
-    for pad in &mut open.body.kit.pads {
-        let (lo, hi) = pad.instrument.note_range();
-        let next = (pad.note as i32 + semitones).clamp(lo as i32, hi as i32) as u8;
-        if next as i32 != pad.note as i32 + semitones {
-            clamped += 1;
+    for track in pattern.tracks.iter_mut() {
+        for step in track.steps.iter_mut() {
+            if let Step::Note(note) = step {
+                let shifted = *note as i32 + semitones;
+                let next = if track.voice.is_none() {
+                    let (lo, hi) = track.instrument.note_range();
+                    shifted.clamp(lo as i32, hi as i32) as u8
+                } else {
+                    shifted.clamp(0, 127) as u8
+                };
+                if next as i32 != shifted {
+                    clamped += 1;
+                }
+                *note = next;
+            }
         }
-        pad.note = next;
     }
-    app.create.undo.push(snapshot);
-    if let Some(open) = app.create.open.as_mut() {
-        open.dirty = true;
+    if !apply_pattern(app, &pattern) {
+        return;
     }
     app.audio.clear_cache();
     if clamped > 0 {

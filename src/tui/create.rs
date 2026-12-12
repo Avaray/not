@@ -45,7 +45,7 @@ pub struct CreateState {
     pub popup: Option<Popup>,
     pub popup_action: Option<CreatePopupAction>,
     pub editor: Option<VoiceEditor>,
-    pub undo: UndoStack<MelodyBody>,
+    pub undo: UndoStack<steps::UndoEntry>,
     pub step_track: usize,
     pub step_pos: usize,
     pub steps_res: u32,
@@ -56,9 +56,11 @@ pub struct CreateState {
     pub tracks_visible: usize,
     /// Voice picked for an empty track, until its first note lands in the kit.
     pub pending_voice: [Option<crate::model::Pad>; TRACK_COUNT],
+    /// Cached grid rows for the open melody (see steps::StepsCache).
+    pub steps_cache: Option<steps::StepsCache>,
 }
 
-impl Default for UndoStack<MelodyBody> {
+impl Default for UndoStack<steps::UndoEntry> {
     fn default() -> Self {
         UndoStack::new(100)
     }
@@ -90,6 +92,7 @@ impl Default for CreateState {
             last_piano: None,
             tracks_visible: TRACK_COUNT,
             pending_voice: std::array::from_fn(|_| None),
+            steps_cache: None,
         }
     }
 }
@@ -368,8 +371,8 @@ struct OpenMut<'a> {
 }
 
 fn mutate(app: &mut App, op: impl FnOnce(OpenMut) -> bool) {
+    let Some(snapshot) = steps::snapshot(app) else { return };
     let Some(open) = app.create.open.as_mut() else { return };
-    let snapshot = open.body.clone();
     let result = op(OpenMut { body: &mut open.body, voice_selected: app.create.voice_selected, time_cursor: app.create.time_cursor, snap_idx: app.create.snap_idx, track_selected: app.create.track_selected });
     if result {
         app.create.undo.push(snapshot);
@@ -383,8 +386,8 @@ fn mutate(app: &mut App, op: impl FnOnce(OpenMut) -> bool) {
 }
 
 fn mutate_always(app: &mut App, op: impl FnOnce(OpenMut)) {
+    let Some(snapshot) = steps::snapshot(app) else { return };
     let Some(open) = app.create.open.as_mut() else { return };
-    let snapshot = open.body.clone();
     op(OpenMut { body: &mut open.body, voice_selected: app.create.voice_selected, time_cursor: app.create.time_cursor, snap_idx: app.create.snap_idx, track_selected: app.create.track_selected });
     app.create.undo.push(snapshot);
     if let Some(open) = app.create.open.as_mut() {
@@ -430,27 +433,31 @@ fn save_open(app: &mut App) {
 }
 
 fn undo(app: &mut App) {
-    let Some(open) = app.create.open.as_mut() else { return };
-    if let Some(previous) = app.create.undo.undo(open.body.clone()) {
-        open.body = previous;
-        open.dirty = true;
-        app.audio.clear_cache();
-        steps::fit_tracks_visible(app);
-    } else {
+    let Some(current) = steps::snapshot(app) else { return };
+    let Some(previous) = app.create.undo.undo(current) else {
         app.status("nothing to undo");
-    }
+        return;
+    };
+    steps::restore_cache(app, &previous);
+    let Some(open) = app.create.open.as_mut() else { return };
+    open.body = previous.body;
+    open.dirty = true;
+    app.audio.clear_cache();
+    steps::fit_tracks_visible(app);
 }
 
 fn redo(app: &mut App) {
-    let Some(open) = app.create.open.as_mut() else { return };
-    if let Some(next) = app.create.undo.redo(open.body.clone()) {
-        open.body = next;
-        open.dirty = true;
-        app.audio.clear_cache();
-        steps::fit_tracks_visible(app);
-    } else {
+    let Some(current) = steps::snapshot(app) else { return };
+    let Some(next) = app.create.undo.redo(current) else {
         app.status("nothing to redo");
-    }
+        return;
+    };
+    steps::restore_cache(app, &next);
+    let Some(open) = app.create.open.as_mut() else { return };
+    open.body = next.body;
+    open.dirty = true;
+    app.audio.clear_cache();
+    steps::fit_tracks_visible(app);
 }
 
 pub(crate) fn open_track_menu(app: &mut App, track: usize) {
@@ -486,8 +493,8 @@ pub(crate) fn open_track_menu(app: &mut App, track: usize) {
 
 fn set_track_label(app: &mut App, track: usize, label: Option<String>) {
     let label = label.map(|l| l.trim().chars().take(16).collect::<String>()).filter(|l| !l.is_empty());
-    let Some(snapshot) = app.create.open.as_ref().map(|open| open.body.clone()) else { return };
-    if snapshot.track_meta[track].label == label {
+    let Some(snapshot) = steps::snapshot(app) else { return };
+    if snapshot.body.track_meta[track].label == label {
         return;
     }
     app.create.undo.push(snapshot);
@@ -499,8 +506,8 @@ fn set_track_label(app: &mut App, track: usize, label: Option<String>) {
 }
 
 fn set_track_color(app: &mut App, track: usize, color: Option<u8>) {
-    let Some(snapshot) = app.create.open.as_ref().map(|open| open.body.clone()) else { return };
-    if snapshot.track_meta[track].color == color {
+    let Some(snapshot) = steps::snapshot(app) else { return };
+    if snapshot.body.track_meta[track].color == color {
         return;
     }
     app.create.undo.push(snapshot);
@@ -586,13 +593,14 @@ fn finish_remove_track(app: &mut App, track: usize) {
 }
 
 pub(crate) fn clear_melody(app: &mut App) {
+    let Some(snapshot) = steps::snapshot(app) else { return };
     let Some(open) = app.create.open.as_mut() else { return };
     if open.body.events.is_empty() {
         app.status("melody is already empty");
         return;
     }
     let dropped = open.body.events.len();
-    app.create.undo.push(open.body.clone());
+    app.create.undo.push(snapshot);
     open.body.events.clear();
     open.dirty = true;
     app.audio.clear_cache();

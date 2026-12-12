@@ -252,8 +252,9 @@ another entry is playable.
 - **Layout fields (optional, display-only):** `tracks_shown` (1–6) fixes
   how many step-grid rows open; omit (or 0) to auto-fit the used tracks.
   `track_meta` holds 6 positional slots with `label` (max 16 chars) and
-  `color` (palette index); omitted when empty. Slots follow positions, so
-  heavy edits that reorder voices can shift names with their slots.
+  `color` (palette index); omitted when empty. Grid edits keep rows in
+  their slots, so names stay put; only Tracker edits (which reshape the
+  music freely) can re-sort voices into new slots.
 - **Kit grid** is a parameter (`grid`); the format allows 2×3 … 3×5, while
   the factory and the TUI use 3×4.
 - **`version`** field + a migration function. An unknown newer version is

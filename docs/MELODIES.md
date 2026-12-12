@@ -142,8 +142,9 @@ omit it (or 0) to auto-fit the used tracks — factory files do this.
 `track_meta` holds 6 positional slots with an optional `label` (track
 name, max 16 chars) and an optional `color` (studio palette index);
 empty slots are `{}` and the whole field is omitted when empty. Both
-are display-only: slots follow track positions, so heavy edits that
-reorder voices can shift names with their slots.
+are display-only: grid edits keep rows in their slots, so names stay
+put; only Tracker edits (which reshape the music freely) can re-sort
+voices into new slots.
 
 ## Custom voices (format v2)
 

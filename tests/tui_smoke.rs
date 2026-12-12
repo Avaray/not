@@ -1,5 +1,7 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use not::model::pattern::Step;
 use not::tui::create::CreateFocus;
+use not::tui::steps;
 use not::tui::{App, View};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -225,19 +227,33 @@ fn steps_audition_gates_until_release() {
     assert!(!app.audio.pad_held(0), "leaving Create must stop audition");
 }
 
+fn grid_notes(app: &App) -> Vec<(usize, usize, u8)> {
+    let pattern = steps::steps_pattern(app).unwrap();
+    let mut notes = Vec::new();
+    for (t, track) in pattern.tracks.iter().enumerate() {
+        for (s, step) in track.steps.iter().enumerate() {
+            if let Step::Note(n) = step {
+                notes.push((t, s, *n));
+            }
+        }
+    }
+    notes
+}
+
 #[test]
 fn steps_transpose_changes_notes() {
     let (mut app, dir) = test_app("mood");
     seed_demo(&dir);
     app.open_melody_by_name("demo");
+    assert_eq!(grid_notes(&app), vec![(0, 0, 88), (1, 2, 96), (2, 4, 72)]);
     app.handle_key(key(KeyCode::Char('=')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 97);
+    assert_eq!(grid_notes(&app), vec![(0, 0, 89), (1, 2, 97), (2, 4, 73)]);
     app.handle_key(key(KeyCode::Char('+')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 108, "blip clamps at 108");
+    assert_eq!(grid_notes(&app), vec![(0, 0, 101), (1, 2, 108), (2, 4, 85)], "blip clamps at 108");
     app.handle_key(key(KeyCode::Char('_')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 96);
+    assert_eq!(grid_notes(&app), vec![(0, 0, 89), (1, 2, 96), (2, 4, 73)]);
     app.handle_key(key(KeyCode::Char('-')));
-    assert_eq!(app.create.open.as_ref().unwrap().body.kit.pads[0].note, 95);
+    assert_eq!(grid_notes(&app), vec![(0, 0, 88), (1, 2, 95), (2, 4, 72)]);
 }
 
 #[test]
@@ -400,7 +416,7 @@ fn steps_entry_writes_advances_and_suppresses_repeat() {
 }
 
 #[test]
-fn steps_write_to_same_voice_merges_and_follows() {
+fn steps_write_to_same_voice_stays_on_row() {
     let (mut app, dir) = test_app("stepsmerge");
     seed_demo(&dir);
     app.open_melody_by_name("demo");
@@ -409,9 +425,11 @@ fn steps_write_to_same_voice_merges_and_follows() {
     }
     app.handle_key(key(KeyCode::Char('a')));
     app.handle_release(key(KeyCode::Char('a')));
-    assert_eq!(app.create.step_track, 1, "cursor must follow the note into the merged Blip track");
+    // Demo auto-fits 3 rows, so Down clamps at row 2 (the Static row).
+    assert_eq!(app.create.step_track, 2, "cursor must stay on the written row");
+    assert_eq!(grid_notes(&app), vec![(0, 0, 88), (1, 2, 96), (2, 0, 72), (2, 4, 72)]);
     let message = app.status_msg.as_ref().map(|(m, _)| m.clone()).unwrap_or_default();
-    assert!(message.contains("merged"), "got: {message}");
+    assert!(!message.contains("merged"), "got: {message}");
 }
 
 #[test]
