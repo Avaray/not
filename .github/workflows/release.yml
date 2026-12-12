@@ -248,8 +248,9 @@ jobs:
         run: |
           TARGET_TAG="${{ needs.check-version.outputs.version }}"
 
-          # Find previous tag matching strictly "vX.Y.Z" format (e.g. v1.0.0), ignoring suffixes like v1.0.0-test
-          PREV_TAG=$(git tag -l --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -v "^${TARGET_TAG}$" | head -n 1)
+          # Find previous tag matching strictly "vX.Y.Z" format (e.g. v1.0.0), ignoring suffixes like v1.0.0-test.
+          # The "|| true" keeps "set -e -o pipefail" alive when no tag matches (first release).
+          PREV_TAG=$(git tag -l --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -v "^${TARGET_TAG}$" | head -n 1 || true)
 
           if [ -n "$PREV_TAG" ]; then
             echo "Fetching commits between $PREV_TAG and HEAD"
@@ -309,4 +310,13 @@ jobs:
       - name: Publish to crates.io
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: cargo publish
+        run: |
+          # Idempotent: a re-run after a half-finished release must not fail
+          # on the already-published version.
+          NAME=$(grep '^name = ' Cargo.toml | head -1 | awk -F '"' '{print $2}')
+          VERSION=$(grep '^version = ' Cargo.toml | head -1 | awk -F '"' '{print $2}')
+          if curl -sf "https://crates.io/api/v1/crates/${NAME}/${VERSION}" > /dev/null; then
+            echo "v${VERSION} is already on crates.io, skipping publish"
+          else
+            cargo publish
+          fi
