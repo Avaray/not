@@ -20,6 +20,8 @@ Technically, `not` is a command-line tool with a terminal UI, written in Rust. N
 
 ## Install
 
+Download a ready binary from [GitHub Releases](https://github.com/Avaray/not/releases) (`not-linux-amd64`, `not-macos-arm64`, `not-macos-amd64`, `not-windows-amd64.exe`), `chmod +x` on Linux/macOS, run — or install from source:
+
 ```sh
 cargo install not
 ```
