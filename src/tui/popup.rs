@@ -115,6 +115,20 @@ impl Popup {
                 list.selected = i;
                 PopupOutcome::Done(PopupValue::Index(i))
             }
+            Popup::Confirm(_) => {
+                // " [y]es / [n]o" sits on the third content row.
+                if row != popup.y + 3 {
+                    return PopupOutcome::Pending;
+                }
+                let dx = col.saturating_sub(popup.x + 1);
+                if (1..=5).contains(&dx) {
+                    PopupOutcome::Done(PopupValue::Yes)
+                } else if (9..=12).contains(&dx) {
+                    PopupOutcome::Cancelled
+                } else {
+                    PopupOutcome::Pending
+                }
+            }
             _ => PopupOutcome::Pending,
         }
     }
@@ -352,5 +366,20 @@ mod tests {
         assert_eq!(popup.handle_key(key(KeyCode::Char('y'))), PopupOutcome::Done(PopupValue::Yes));
         let mut popup = Popup::Confirm(Confirm { message: "sure?".to_string() });
         assert_eq!(popup.handle_key(key(KeyCode::Esc)), PopupOutcome::Cancelled);
+    }
+
+    #[test]
+    fn confirm_clicks_hit_yes_and_no() {
+        let area = Rect::new(0, 0, 110, 30);
+        let origin = centered(area, 52, 6);
+        let row = origin.y + 3;
+        let mut popup = Popup::Confirm(Confirm { message: "sure?".to_string() });
+        assert_eq!(popup.handle_mouse(area, origin.x + 3, row), PopupOutcome::Done(PopupValue::Yes));
+        let mut popup = Popup::Confirm(Confirm { message: "sure?".to_string() });
+        assert_eq!(popup.handle_mouse(area, origin.x + 11, row), PopupOutcome::Cancelled);
+        let mut popup = Popup::Confirm(Confirm { message: "sure?".to_string() });
+        assert_eq!(popup.handle_mouse(area, origin.x + 8, row), PopupOutcome::Pending);
+        let mut popup = Popup::Confirm(Confirm { message: "sure?".to_string() });
+        assert_eq!(popup.handle_mouse(area, origin.x + 3, row + 1), PopupOutcome::Pending);
     }
 }

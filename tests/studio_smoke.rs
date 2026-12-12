@@ -698,9 +698,9 @@ fn add_and_remove_track_via_menu() {
 }
 
 #[test]
-fn remove_refuses_last_track_and_note_tracks() {
-    let mut app = test_app("remove-guard");
-    open_new(&mut app, "guards");
+fn remove_asks_before_dropping_note_track() {
+    let mut app = test_app("remove-confirm");
+    open_new(&mut app, "confirm");
     // Last track cannot go.
     handle_key(&mut app, key(KeyCode::Char('p')));
     for _ in 0..8 {
@@ -709,8 +709,7 @@ fn remove_refuses_last_track_and_note_tracks() {
     handle_key(&mut app, key(KeyCode::Enter));
     assert_eq!(app.create.tracks_visible, 1);
     assert!(status(&app).contains("at least 1"), "unexpected status: {}", status(&app));
-    // Track with notes cannot go: a note on TR1 (decompile packs from TR1),
-    // then a new voice plus a note on TR2.
+    // A note on TR1 (decompile packs from TR1), then a new voice plus a note on TR2.
     handle_key(&mut app, key(KeyCode::Char('a')));
     app.handle_release(key(KeyCode::Char('a')));
     handle_key(&mut app, key(KeyCode::Char('p')));
@@ -728,13 +727,54 @@ fn remove_refuses_last_track_and_note_tracks() {
     handle_key(&mut app, key(KeyCode::Char('a')));
     app.handle_release(key(KeyCode::Char('a')));
     assert!(has_note(&app, 1));
+    // Remove opens a confirm dialog; 'n' keeps the track.
     handle_key(&mut app, key(KeyCode::Char('p')));
     for _ in 0..8 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
+    match &app.create.popup {
+        Some(Popup::Confirm(confirm)) => assert!(confirm.message.contains("TR2 with its 1 note"), "unexpected dialog: {}", confirm.message),
+        other => panic!("expected a remove confirm, got {other:?}"),
+    }
+    handle_key(&mut app, key(KeyCode::Char('n')));
+    assert!(app.create.popup.is_none());
     assert_eq!(app.create.tracks_visible, 2);
-    assert!(status(&app).contains("notes"), "unexpected status: {}", status(&app));
+    assert!(has_note(&app, 1));
+    // 'y' removes the track with its notes; undo restores both.
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    for _ in 0..8 {
+        handle_key(&mut app, key(KeyCode::Down));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Char('y')));
+    assert_eq!(app.create.tracks_visible, 1);
+    assert!(has_note(&app, 0));
+    handle_key(&mut app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL));
+    assert!(has_note(&app, 1));
+    assert_eq!(app.create.tracks_visible, 2);
+}
+
+#[test]
+fn add_row_click_adds_track() {
+    let mut app = test_app("add-row");
+    open_new(&mut app, "addrow");
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, false);
+    let geom = grid_geom(layout.grid).unwrap();
+    // Clicking the add row under the last track adds one, up to 4.
+    for visible in 1..TRACK_COUNT {
+        assert_eq!(app.create.tracks_visible, visible);
+        let col = geom.inner.x + geom.pad_x + 2;
+        let row = geom.inner.y + 1 + visible as u16 * 2;
+        handle_mouse(&mut app, click(col, row));
+        assert_eq!(app.create.tracks_visible, visible + 1);
+    }
+    // At 4 tracks the add row is gone: the click lands nowhere.
+    let col = geom.inner.x + geom.pad_x + 2;
+    let row = geom.inner.y + 1 + TRACK_COUNT as u16 * 2;
+    handle_mouse(&mut app, click(col, row));
+    assert_eq!(app.create.tracks_visible, TRACK_COUNT);
 }
 
 #[test]

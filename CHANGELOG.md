@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Grid title and grid-switch message show beats in view (the grid always has 16 columns; resolution changes step length). Popups react to clicks only, never hover. All lists are mouse-selectable: popup lists pick on click, Manager/Library/Tracker/Settings rows select on click.
 - Add/remove tracks in the track menu (`p`): the grid shows only used tracks (auto-fit on open, grow on write), so single-voice melodies open as one row; the last track and tracks with notes cannot be removed.
 - Same-voice overlaps are refused with guidance ("change a voice (p) or move the notes") instead of stranding the grid on the off-grid screen; empty tracks park their voice until the first note.
+- Studio transport melody name lost its underline (still clickable for rename; accent color marks it). Clickable "[+] add track" row under the last grid track. Removing a track with notes asks for confirmation (clickable yes/no, undoable); the menu shows the note count.
 
 ### Removed
 - Pads, live recording, keymap and mouse settings, metronome, mood scales and kit presets (model, factory assets, exchange import, library tab); the kit+events format, engine and 31 factory melodies are unchanged.

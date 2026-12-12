@@ -109,6 +109,7 @@ pub enum CreatePopupAction {
     TrackMenu { track: usize },
     TrackName { track: usize },
     TrackColor { track: usize },
+    TrackRemoveConfirm { track: usize },
 }
 
 pub fn handle_key(app: &mut App, key: KeyEvent) {
@@ -460,7 +461,7 @@ pub(crate) fn open_track_menu(app: &mut App, track: usize) {
         if app.create.steps_mute[track] { "Unmute track".to_string() } else { "Mute track".to_string() },
         "Clear track notes".to_string(),
         if visible >= TRACK_COUNT { "Add track (max 4)".to_string() } else { "Add track".to_string() },
-        format!("Remove TR{visible}"),
+        remove_track_label(&pattern, visible),
     ];
     app.create.popup = Some(Popup::List(ListSelect::new(&format!("TR{} options", track + 1), items)));
     app.create.popup_action = Some(CreatePopupAction::TrackMenu { track });
@@ -507,7 +508,18 @@ fn clear_track_notes(app: &mut App, track: usize) {
     }
 }
 
-fn add_track(app: &mut App) {
+fn remove_track_label(pattern: &Option<crate::model::pattern::Pattern>, visible: usize) -> String {
+    let notes = pattern.as_ref().map(|p| p.tracks[visible.saturating_sub(1)].steps.iter().filter(|s| matches!(s, crate::model::pattern::Step::Note(_))).count()).unwrap_or(0);
+    if notes == 0 {
+        format!("Remove TR{visible}")
+    } else if notes == 1 {
+        format!("Remove TR{visible} (1 note)")
+    } else {
+        format!("Remove TR{visible} ({notes} notes)")
+    }
+}
+
+pub(crate) fn add_track(app: &mut App) {
     if app.create.tracks_visible >= TRACK_COUNT {
         app.status("already 4 tracks (max)");
     } else {
@@ -526,15 +538,34 @@ fn remove_track(app: &mut App) {
         app.status("off-grid content — Tracker only");
         return;
     };
-    if pattern.tracks[visible - 1].steps.iter().any(|s| matches!(s, crate::model::pattern::Step::Note(_))) {
-        app.status(format!("TR{visible} has notes — clear it first (menu)"));
+    let notes = pattern.tracks[visible - 1].steps.iter().filter(|s| matches!(s, crate::model::pattern::Step::Note(_))).count();
+    if notes > 0 {
+        let plural = if notes == 1 { "note" } else { "notes" };
+        app.create.popup = Some(Popup::Confirm(Confirm { message: format!("Remove TR{visible} with its {notes} {plural}?") }));
+        app.create.popup_action = Some(CreatePopupAction::TrackRemoveConfirm { track: visible - 1 });
         return;
     }
+    finish_remove_track(app, visible - 1);
+}
+
+fn finish_remove_track(app: &mut App, track: usize) {
+    let visible = app.create.tracks_visible;
+    if visible <= 1 || track != visible - 1 {
+        return;
+    }
+    let Some(mut pattern) = steps::steps_pattern(app) else { return };
+    let had_notes = pattern.tracks[track].steps.iter().any(|s| matches!(s, crate::model::pattern::Step::Note(_)));
+    if had_notes {
+        pattern.tracks[track].steps = [crate::model::pattern::Step::Empty; crate::model::pattern::STEP_COUNT];
+        if !steps::apply_pattern(app, &pattern) {
+            return;
+        }
+    }
     app.create.tracks_visible = visible - 1;
-    app.create.pending_voice[visible - 1] = None;
+    app.create.pending_voice[track] = None;
     app.create.step_track = app.create.step_track.min(visible - 2);
     app.create.studio.voice_row = app.create.studio.voice_row.min(visible - 2);
-    app.status(format!("TR{visible} removed"));
+    app.status(if had_notes { format!("TR{visible} removed with its notes (^Z to undo)") } else { format!("TR{visible} removed") });
 }
 
 pub(crate) fn clear_melody(app: &mut App) {
@@ -621,6 +652,7 @@ fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
             let color = if i == 0 { None } else { u8::try_from(i - 1).ok() };
             set_track_color(app, track.min(TRACK_COUNT - 1), color);
         }
+        (CreatePopupAction::TrackRemoveConfirm { track }, PopupValue::Yes) => finish_remove_track(app, track.min(TRACK_COUNT - 1)),
         (CreatePopupAction::LoadSound { editor, options, factory }, PopupValue::Index(i)) => {
             let (Some(name), Some(is_factory)) = (options.get(i), factory.get(i)) else {
                 app.create.editor = Some(editor);

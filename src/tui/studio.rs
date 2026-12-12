@@ -436,7 +436,7 @@ fn render_transport(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect)
             }
             BarItem::Label { x0, text, .. } => {
                 // The melody name is clickable (rename); other labels are not.
-                let style = if Some(*x0) == name_x0 { Style::default().add_modifier(Modifier::BOLD | Modifier::UNDERLINED) } else { Style::default().add_modifier(Modifier::BOLD) };
+                let style = if Some(*x0) == name_x0 { palette::accent().add_modifier(Modifier::BOLD) } else { Style::default().add_modifier(Modifier::BOLD) };
                 spans.push(Span::styled(format!("{text} "), style));
             }
         }
@@ -600,6 +600,15 @@ fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
             }
             lines.push(Line::from(spans));
         }
+    }
+    if visible < TRACK_COUNT {
+        // Clickable add-track row in the header column, under the last track.
+        let mut spans = vec![Span::raw(pad.clone())];
+        spans.push(Span::styled(" [+] ", palette::accent().add_modifier(Modifier::BOLD)));
+        spans.push(Span::styled(fit_label("add track", 9), palette::dim()));
+        spans.push(Span::raw("   "));
+        lines.push(Line::from(spans));
+        lines.push(Line::from(Span::raw(" ".repeat(geom.pad_x as usize + HEADER_W as usize))));
     }
     lines.push(Line::from(Span::styled(" piano a-l write · t tie · m mute · z/x octave · g grid · Enter voice · click paints, drag draws/erases", palette::dim())));
     frame.render_widget(Paragraph::new(lines).block(block), area);
@@ -931,6 +940,9 @@ fn mouse_down(app: &mut App, area: Rect, col: u16, row: u16) {
     let Some(geom) = grid_geom(layout.grid) else { return };
     let visible = app.create.tracks_visible.min(TRACK_COUNT);
     match grid_hit(&geom, col, row) {
+        Some(GridHit::Header { track, .. }) if track == visible && visible < TRACK_COUNT => {
+            crate::tui::create::add_track(app);
+        }
         Some(GridHit::Header { track, .. }) | Some(GridHit::Cell { track, .. }) if track >= visible => {}
         Some(GridHit::Header { track, mute }) => {
             if mute {
