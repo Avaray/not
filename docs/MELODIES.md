@@ -36,16 +36,25 @@ never over ~10 s). Tempo 60-200. Max 128 events.
     ]
   },
   "events": [
-    {"start": 0, "len": 10, "pad": 0},
-    {"start": 12, "len": 24, "pad": 1}
+    {"start": 0, "len": 24, "pad": 0},
+    {"start": 24, "len": 24, "pad": 1}
   ]
 }
 ```
 
-Rules: `grid` is always `[3, 4]` with exactly 12 pads. Each pad needs
-`instrument`, `note` (MIDI number, 60 = C4, inside the instrument range)
-and `tweaks`. Events point at pads by index (`pad`). Events on the same
-pad must not overlap. Unused pads still need valid entries (fillers).
+Rules: `grid` is always `[3, 4]` with exactly 12 voice slots. Each voice
+needs `instrument`, `note` (MIDI number, 60 = C4, inside the instrument
+range) and `tweaks`. Events point at voices by index. Events of the same
+voice must not overlap. Unused slots still need valid filler entries.
+Note: the JSON fields are still named `pads`/`pad` for format stability —
+in the app these are called voices, and the text below says voices.
+
+Step grid: the TUI composes on a 4-track x 16-step grid. A melody opens
+there (instead of the legacy tracker) when every event starts and ends on
+the 1/16 grid (multiples of 24 ticks), the music fits in 16 steps
+(384 ticks), uses at most 4 different voices and 12 different
+(voice, note) pairs, and no voice plays two notes at once. The example
+above meets all of this.
 
 ## Instruments
 
