@@ -1,13 +1,67 @@
 # Writing melodies for `not`
 
-This guide is for AI agents that compose melodies and retro game sounds.
-Follow the taste rules: melodies that break them get deleted.
+This guide is for AI agents. It teaches the file formats and how to
+compose sounds and melodies with them, mainly in retro game styles.
+Sounds are single voices saved as files; melodies combine up to 12
+voices over time. For app usage (install, CLI, TUI keys) see the
+README; for the behavior contract see `SPECIFICATION.md`.
 
-The factory library (around 200 melodies and 200 sounds under
-`assets/factory/`) is the style reference — browse it before composing.
-Sounds are single voices saved as files; melodies combine up to 12 of
-them over time. The second half of this file is the full retro
-sound-design reference (sets, recipes, translation tables).
+## Contents
+
+- [Start here](#start-here)
+- [Part I: File format](#part-i-file-format)
+  - [Melody JSON](#melody-json)
+  - [Custom voices (format v2)](#custom-voices-format-v2)
+  - [Instruments](#instruments)
+  - [Knobs (`tweaks`)](#knobs-tweaks)
+- [Part II: Retro sound design](#part-ii-retro-sound-design)
+  - [What to expect](#what-to-expect)
+  - [Engine mechanics for authors](#engine-mechanics-for-authors)
+  - [Recipe notation](#recipe-notation)
+  - [Original test phrases](#original-test-phrases)
+  - [Recipe value translation](#recipe-value-translation-measured-sample-rate-44100)
+  - [Grid timing cookbook](#grid-timing-cookbook)
+  - [Pack authoring rules](#pack-authoring-rules)
+  - [A. 8-bit (NES style)](#a-8-bit-nes-style)
+  - [B. Handheld (GBA style)](#b-handheld-gba-style)
+  - [C. 32-bit JRPG (PS1 style)](#c-32-bit-jrpg-ps1-style)
+  - [D. Fantasy adventure](#d-fantasy-adventure)
+  - [Drums](#drums)
+  - [1. Super Mario Bros.](#1-super-mario-bros-nes-1985)
+  - [2. The Legend of Zelda](#2-the-legend-of-zelda-nes-1986)
+  - [3. Mega Man 2](#3-mega-man-2-nes)
+  - [4. Streets of Rage 2](#4-streets-of-rage-2-mega-drive-1992)
+  - [5. Donkey Kong Country 2](#5-donkey-kong-country-2-snes-1995)
+  - [6. Super Metroid](#6-super-metroid-snes-1994)
+  - [7. Chrono Trigger](#7-chrono-trigger-snes-1995)
+  - [8. Final Fantasy VI](#8-final-fantasy-vi-snes-1994)
+  - [9. Final Fantasy VII, VIII, IX](#9-final-fantasy-vii-viii-ix-ps1)
+  - [10. Undertale](#10-undertale-2015)
+  - [11. NieR: Automata](#11-nier-automata-2017)
+  - [12. Journey](#12-journey-2012)
+  - [13. Golden Sun and The Lost Age](#13-golden-sun-and-the-lost-age-gba)
+  - [14. Mother 3](#14-mother-3-gba-2006)
+  - [15. Castlevania: Aria of Sorrow](#15-castlevania-aria-of-sorrow-gba-2003)
+  - [16. Metroid Fusion and Zero Mission](#16-metroid-fusion-and-zero-mission-gba)
+  - [17. Mario & Luigi: Superstar Saga](#17-mario--luigi-superstar-saga-gba-2003)
+  - [18. The Legend of Zelda: The Minish Cap](#18-the-legend-of-zelda-the-minish-cap-gba-2004)
+  - [19. Pokémon Ruby and Sapphire](#19-pokémon-ruby-and-sapphire-gba-2002)
+  - [Tuning order](#tuning-order)
+- [Check your work](#check-your-work)
+
+## Start here
+
+1. Read Part I once: one melody file, 12 voices, events on a tick
+   grid, sparse custom `voice` blocks.
+2. Pick a set in Part II (start with A) and a recipe section for it.
+3. Translate recipe values to engine fields (FM index ×1.59, filter
+   warping table, KS damping table) — never use recipe filter values
+   raw.
+4. Fit note timing to the step grid with the timing cookbook, or write
+   exact ticks for the tracker.
+5. Import, render, listen, iterate (see Check your work).
+
+# Part I: File format
 
 ## Melody JSON
 
@@ -129,10 +183,10 @@ non-default fields are written). The same block appears in sound files
 Rules: `instrument` stays as the fallback id (editor row, label when
 the sound name is missing) — pick the closest match. Knob `tweaks`
 apply on top of the custom patch either way. An optional `sub` layer
-adds a second full voice with its own time offset and level; look at
-the factory sounds for working
-patches and copy their blocks rather than inventing params from
-scratch. Out-of-range params are clamped with a warning, never fatal.
+adds a second full voice with its own time offset and level; start
+from the recipes in Part II and copy their blocks rather than
+inventing params from scratch. Out-of-range params are clamped with a
+warning, never fatal.
 
 ## Instruments
 
@@ -154,9 +208,6 @@ has a custom `voice` block — see above).
 | snare | 36-84 | fmbass | 24-60 |
 | brass | 48-96 | squelch | 48-108 |
 
-Most used: Blip, Tick, Shimmer, Riser. Never use Chirp, Dub, Pulse or
-Static as the lead voice (see taste rules).
-
 ## Knobs (`tweaks`)
 
 All knobs take 0-100. Missing keys fall back to defaults.
@@ -171,47 +222,7 @@ All knobs take 0-100. Missing keys fall back to defaults.
 | pan | 50 | stereo, 50 = center |
 | reso | 0 | filter resonance, 0 = off |
 
-## Taste rules
-
-Six agent categories: `start`, `step`, `done`, `question`, `warning`,
-`error`. Shapes that survive review:
-
-- `step`: ascending Blip climbs, 2-4 notes, high (72-91), tempo 150-165.
-- `start`: short high 2-note up-chirps (Tick 85-95) or 4-note climbs,
-  tempo 145-165. Tick is start-only, never use it elsewhere.
-- `done`: ascending lines with variety — Brass groove with low bass,
-  minimal 2-note Square pair, or Brass arp + bass. Tempo 120-140.
-- `question`: stutter and jumps, never smooth climbs. Same-note beeps
-  (Click 70x4), alternating pairs (Blip 84-87), big 2-note jumps
-  (Riser 84-91), short arps. Tempo 140-150.
-- `warning`: 2-note pairs in any direction and any interval (even a
-  semitone), plus stacked hits: two notes at the same `start`, e.g. a
-  Snare low+high stack or a Blip dyad stabbed 3 times. Tempo 130-150.
-- `error`: ALWAYS descending, tempo 120-130. Narrow Robot descends
-  (67-65-62) or low legato FmBass triads (down to note 34). FmBass
-  owns the deep lows.
-
-Never generate: Chirp leads; smooth stepwise question climbs; Dub or
-Static leads for error; 3-note start chirps; 5-note Square step climbs;
-composed Brass dones (all were cut); the same motif in several
-instruments (only one version survives — pick the best instrument).
-Positives live at notes 70-97, errors at 34-70.
-
-## Check your work
-
-Validate strictness and render a preview (name = file stem).
-`--import` takes a melody, a sound, or a bundle file:
-
-```sh
-NOT_DATA_DIR=/tmp/not-check not --import mymelody.json
-NOT_DATA_DIR=/tmp/not-check not --render mymelody -o mymelody.wav
-```
-
-Import rejects bad files with the reason. Keep the WAV out of the repo.
-
----
-
-# Retro sound design
+# Part II: Retro sound design
 
 ## What to expect
 
@@ -346,10 +357,9 @@ shorter than the step, gating a hit to the full step sounds identical.
 
 ## Pack authoring rules
 
-Packs are themed preset sets (one game/style each) plus playable
-melodies. Files live flat in `assets/factory/sounds` and
-`assets/factory/melodies`; the pack is the filename prefix (`mario-`,
-`zelda-`, `megaman-`, …).
+Packs are themed preset sets (one game or style each) plus playable
+melodies. Sound and melody files live flat in their directories; the
+pack is the filename prefix (one prefix per pack).
 
 - Sounds carry the preset (`voice` with full params + `notes` citing
   the recipe). Melodies are self-contained copies for notification use
@@ -364,6 +374,11 @@ melodies. Files live flat in `assets/factory/sounds` and
 - Guesses (values the recipe omits) go in the sound `notes` and are
   listed in the pack report for the audition.
 
+Engine support for retro: LFSR noise (`lfsr_long`, `lfsr_short`) and
+bitcrusher downsampling (`crush_rate_hz`) are available. There is no
+shared per-pack effect bus and no wavetable oscillator — write the
+shared settings (crush, LP, reverb) into every preset instead.
+
 ---
 
 ## A. 8-bit (NES style)
@@ -375,26 +390,8 @@ wide open (at least 12 kHz) unless a recipe says otherwise.
 ring-out too. At 4–5 bits you get stair-stepped loudness like on the
 console.
 
-| Preset | Recipe |
-|---|---|
-| Lead | square PW 25%, ADSR 1/120/0.6/20, 6 Hz vibrato ±0.2 st after 200 ms, 5-bit crush |
-| Harmony | square PW 12.5%, ADSR 1/80/0.4/20, level 0.6 of the lead |
-| Bass | triangle, ADSR 1/1/1/5, 4-bit crush |
-| Kick | triangle A1, drop +24 st over 40 ms, ADSR 1/90/0/90 |
-| Snare | noise only, HP 500 Hz, LP 8 kHz, ADSR 1/110/0/110, 4-bit crush |
-| Hat | noise only, HP 7 kHz, ADSR 1/30/0/30 |
-
-### Effects
-
-| Effect | Sound | Notes |
-|---|---|---|
-| Jump | PW 25%, rise from −12 st over 150 ms, ADSR 1/200/0/200 | A4 |
-| Point | PW 50% | G5 (60 ms), then D6 (300 ms) |
-| Power-up | PW 25% | D4 A4 E5 D5 A5 E6, every 45 ms |
-| Damage | PW 50% + noise 0.4, drop +12 st over 200 ms | C3 |
-| Shot | PW 12.5%, drop +36 st over 120 ms | C4 |
-| Explosion | noise, LP with envelope 3 kHz → 200 Hz, D 600 ms, 4-bit crush | any |
-| Cursor | PW 12.5%, D 30 ms | A5 |
+Presets and effects live in sections 1–3 (single source); rows marked
+"(8-bit set)" are extra takes from this set.
 
 ### Arrangement rules
 
@@ -414,24 +411,10 @@ squares.
 **Shared (in every preset):** 8-bit crush, downsampling to about
 13 kHz (`crush_rate_hz`), LP at most 7 kHz, short reverb 0.12.
 
-| Preset | Recipe |
-|---|---|
-| Trumpet | sine, FM ratio 1, index 2.5, ADSR 20/150/0.8/80, rise from −0.5 st over 30 ms, 5.5 Hz vibrato after 250 ms |
-| Flute | triangle, noise 0.05, LP 4 kHz, ADSR 40/100/0.85/100, vibrato after 300 ms |
-| Strings | 2× saw with stereo detune, LP 4 kHz, ADSR 70/200/0.8/200 |
-| Pizzicato | Karplus-Strong, ring-out about 250 ms, LP 3 kHz |
-| Bells | sine, FM ratio 3.5, index 1.5, ADSR 1/600/0/600 |
-| PSG pulse | square PW 12.5%, ADSR 1/100/0.5/30, doubles the melody at level 0.4 |
-| Bass | sine, FM ratio 1, index 2, LP 2 kHz, ADSR 2/200/0.5/50 |
-| Drums | 909 kick (D 180 ms), snare (D 130 ms), closed hat (D 40 ms) — see Drums below |
-
-### Effects
-
-| Effect | Sound | Notes |
-|---|---|---|
-| Creature cry | PW 25%, FM ratio 1.5, index 3, drop +7 st over 250 ms, 18 Hz vibrato ±1 st, ADSR 5/300/0/100 | C3–C6 |
-| Impact hit | noise LP 2.5 kHz (D 120 ms) + sine with drop +12 st | C2 |
-| Confirm | PW 50% | C6, E6, 50 ms each |
+Presets and effects live in section 19 (single source); rows marked
+"(handheld set)" are extra takes from this set. Drums are the 909
+kick (D 180 ms), snare (D 130 ms) and closed hat (D 40 ms) from the
+Drums section.
 
 Creature voices can be generated procedurally: randomize note, ratio,
 index and drop depth from a fixed seed. Every species then gets its own
@@ -447,19 +430,8 @@ reproducible voice.
 preset (about 0.3, less on bass and drums), wide panorama, long
 releases.
 
-| Preset | Recipe |
-|---|---|
-| Harp | Karplus-Strong, 2 s ring-out, LP 5 kHz, reverb 0.35 |
-| Strings | 2× saw with stereo detune, chorus, LP 3 kHz, HP 150 Hz, ADSR 350/500/0.8/1200 |
-| "Aah" choir | two saw layers: LP 750 Hz and 1150 Hz, both Q 5 and keytrack 0; HP 300 Hz, chorus, 5 Hz vibrato, ADSR 300/300/0.85/900 |
-| Oboe | square PW 15%, LP 3 kHz Q 2, HP 400 Hz, ADSR 40/100/0.8/150, vibrato after 300 ms |
-| Horn | sine, FM ratio 1, index 1.5, LP 1.8 kHz, ADSR 90/300/0.7/300 |
-| Piano | FM ratio 1, index 1.8, ADSR 2/2000/0/300 + Karplus-Strong layer at 0.4 |
-| Celesta / crystal | sine, FM ratio 4, index 0.6, ADSR 1/1500/0/1500, reverb 0.45 |
-| Timpani | sine D2, drop +2 st over 60 ms, D 900 ms, LP 600 Hz, short noise; second layer a fifth up at 0.35 |
-| Soft bass | triangle + sub, LP 800 Hz, ADSR 10/300/0.7/200 |
-| Industrial bass | saw, drive 0.5, LP 500 Hz → 2 kHz, Q 4 |
-| Industrial metal | sine, FM ratio 1.41, index 8, D 200 ms, 8-bit crush |
+Presets live in section 9 (single source); rows marked "(JRPG set)"
+are extra takes from this set. The oboe is the section 8 one.
 
 Resonance with keytrack 0 fakes a formant in the choir: a fixed band
 boost like in the human voice. Piano and choir will be the weakest
@@ -473,7 +445,8 @@ F3 A3 D4 F4 A4.
 ## D. Fantasy adventure
 
 For the vibe of the first, 8-bit Zelda use set A. This set aims at a
-warmer, "forest" sound.
+warmer, "forest" sound. It is standalone — no recipe section covers
+it, so the tables below are its single source.
 
 | Preset | Recipe |
 |---|---|
@@ -526,7 +499,7 @@ Chip: two pulse channels, one triangle, one noise, one sample channel. Mono.
 | Sound | Settings | Play |
 |---|---|---|
 | Bouncy lead | sq50, E 1/90/0.4/20, crush 5 | T1 |
-| Harmony | sq25, E 1/80/0.4/20, level .6 | T1 one octave down |
+| Harmony | sq25, E 1/80/0.4/20, level .6. Alt take (8-bit set): sq12 | T1 one octave down |
 | Triangle bass | tri, E 1/1/1/5, crush 4 | T2 |
 | Chip snare | noise, HP 500, LP 8k, E 1/110/0/110, crush 4 | T7 |
 | Chip hat | noise, HP 7k, E 1/30/0/30 | T7 |
@@ -540,6 +513,11 @@ Chip: two pulse channels, one triangle, one noise, one sample channel. Mono.
 | Stomp | sq50 + noise .3, drop 10/50, E 1/70/0/70 | G3 |
 | Warp | sq25, drop 12/60, E 1/70/0/70 | A3 three times, 80 ms |
 | Fail | sq50, E 2/160/0.5/40 | A4 F4 D4 A#3, 180 ms |
+| Chip kick (8-bit set) | tri A1, drop 24/40, E 1/90/0/90 | T7 |
+| Damage (8-bit set) | sq50 + noise .4, drop 12/200 | C3 |
+| Shot (8-bit set) | sq12, drop 36/120 | C4 |
+| Explosion (8-bit set) | noise, LP envelope 3 kHz → 200 Hz, D 600 ms, crush 4 | any |
+| Cursor (8-bit set) | sq12, D 30 ms | A5 |
 
 ## 2. The Legend of Zelda (NES, 1986)
 The Japanese original ran on the Famicom Disk System, which added a wavetable channel.
@@ -564,7 +542,7 @@ Same chip. The style leans on fast arpeggios, echo and vibrato.
 
 | Sound | Settings | Play |
 |---|---|---|
-| Driving lead | sq25, E 1/150/0.7/20, vib 7/0.25/180 | T1 at 120 ms |
+| Driving lead | sq25, E 1/150/0.7/20, vib 7/0.25/180. Alt take (8-bit set): E 1/120/0.6/20, vib 6/0.2/200, crush 5 | T1 at 120 ms |
 | Lead echo | same, level .3, 180 ms late | T1 |
 | Arpeggio chords | sq12, E 1/30/0.6/5 | T3 at 33 ms |
 | Octave bass | tri, E 1/90/0.8/5 | D2 D3 alternating, 110 ms |
@@ -653,14 +631,15 @@ Sound unit: 24 sample voices (ADPCM) with hardware reverb. Use `rev .3` and LP 1
 
 | Sound | Settings | Play |
 |---|---|---|
-| Harp | KS 2000, LP 5k | T5 |
+| Harp | KS 2000, LP 5k. Alt take (JRPG set): rev .35 | T5 |
 | Strings | saw + saw, st, cho, LP 3k, HP 150, E 350/500/0.8/1200 | T4 |
-| Choir | saw, LP 750 Q5. Layer: saw, LP 1150 Q5. Keytrack 0, HP 300, E 300/300/0.85/900 | T4 |
+| Choir | saw, LP 750 Q5. Layer: saw, LP 1150 Q5. Keytrack 0, HP 300, E 300/300/0.85/900. Alt take (JRPG set): cho, vib 5 | T4 |
 | French horn | sin, FM r1 i1.5, LP 1.8k, E 90/300/0.7/300 | T1 at 500 ms |
 | Piano | sin, FM r1 i1.8, E 2/2000/0/300. Layer: KS 1500, level .4 | T4 |
 | Celesta | sin, FM r4 i0.6, rev .45, E 1/1500/0/1500 | T6 |
-| Timpani | sin D2, drop 2/60, E 2/900/0/900. Layer: a fifth up, level .35 | D2 |
-| Industrial bass | saw, drive .5, LP 2k>500 (150) Q4, E 2/200/0.6/40 | T2 |
+| Timpani | sin D2, drop 2/60, E 2/900/0/900. Layer: a fifth up, level .35. Alt take (JRPG set): LP 600, short noise | D2 |
+| Industrial bass | saw, drive .5, LP 2k>500 (150) Q4, E 2/200/0.6/40. Alt take (JRPG set): rising sweep LP 500 → 2k | T2 |
+| Soft bass (JRPG set) | tri + sub, LP 800, E 10/300/0.7/200 | T2 |
 | Metal clank | sin, FM r1.41 i8, E 1/200/0/200, crush 8 | D4 D4 A3 |
 | Crystal | sin, FM r5.4 i1, E 2/1800/0/1000, dly 260 | D6 A6 |
 | Menu move | sin + osc2 +1 oct, E 1/45/0/20 | E6 |
@@ -803,8 +782,8 @@ Sampled instruments plus the Game Boy channels. All: crush 8, LP 7k, rev .12.
 | Sound | Settings | Play |
 |---|---|---|
 | Trumpet | sin, FM r1 i2.5, rise 0.5/30, vib 5.5/0.2/250, E 20/150/0.8/80 | T1 |
-| Flute | tri + noise .05, E 40/100/0.85/100 | T1 |
-| Strings | saw + saw, st, E 70/200/0.8/200 | T4 |
+| Flute | tri + noise .05, E 40/100/0.85/100. Alt take (handheld set): LP 4k, vib after 300 ms | T1 |
+| Strings | saw + saw, st, E 70/200/0.8/200. Alt take (handheld set): LP 4k | T4 |
 | Pizzicato | KS 250, LP 3k | T5 |
 | Glockenspiel | sin, FM r3.5 i1.5, E 1/600/0/600 | T6 |
 | Pulse double | sq12, E 1/100/0.5/30, level .4 | T1 |
@@ -818,6 +797,7 @@ Sampled instruments plus the Game Boy channels. All: crush 8, LP 7k, rev .12.
 | Bubble creature | sin, rise 12/60, E 2/80/0/30 | D4 F4 A4, 90 ms |
 | Level gain | sq25, E 1/70/0.7/30 | G4 B4 E5 F#5, 70 ms |
 | Tall grass | noise, HP 2.5k, E 30/90/0/60 | two hits, 120 ms |
+| Creature cry (handheld set) | sq25, FM r1.5 i3, drop 7/250, vib 18/1/0, E 5/300/0/100 | C3–C6 |
 
 ---
 
@@ -829,3 +809,19 @@ Sampled instruments plus the Game Boy channels. All: crush 8, LP 7k, rev .12.
    filter, then FM index.
 3. Compare by ear with the original, and save each version that works
    with its noise seed.
+
+---
+
+## Check your work
+
+Validate strictness and render a preview (name = file stem).
+`--import` takes a melody, a sound, or a bundle file:
+
+```sh
+NOT_DATA_DIR=/tmp/not-check not --import mymelody.json
+NOT_DATA_DIR=/tmp/not-check not --render mymelody -o mymelody.wav
+```
+
+Import rejects bad files with the reason. Audition the result in the
+TUI (Library view for factory files, Manager for your own). Keep the
+WAV out of the repo.
