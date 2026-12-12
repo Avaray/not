@@ -12,7 +12,7 @@ fn demo_kit() -> Kit {
 }
 
 fn demo_body() -> MelodyBody {
-    MelodyBody { description: "demo".to_string(), tempo: 140, volume: 1.0, repeat: Repeat { count: 2, gap_ms: 300 }, kit: demo_kit(), events: vec![Event { start: 0, len: 24, pad: 2 }, Event { start: 48, len: 48, pad: 0 }] }
+    MelodyBody { description: "demo".to_string(), tempo: 140, volume: 1.0, repeat: Repeat { count: 2, gap_ms: 300 }, kit: demo_kit(), events: vec![Event { start: 0, len: 24, pad: 2 }, Event { start: 48, len: 48, pad: 0 }], track_meta: Default::default() }
 }
 
 #[test]

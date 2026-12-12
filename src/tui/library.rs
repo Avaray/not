@@ -132,7 +132,7 @@ fn open_selected(app: &mut App) {
 }
 
 fn sound_body(pad: &Pad) -> MelodyBody {
-    MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit: crate::model::Kit { grid: [3, 4], pads: vec![*pad] }, events: vec![Event { start: 0, len: 48, pad: 0 }] }
+    MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit: crate::model::Kit { grid: [3, 4], pads: vec![*pad] }, events: vec![Event { start: 0, len: 48, pad: 0 }], track_meta: Default::default() }
 }
 
 fn apply_popup(app: &mut App, action: LibraryPopupAction, value: PopupValue) {
@@ -148,11 +148,51 @@ fn apply_popup(app: &mut App, action: LibraryPopupAction, value: PopupValue) {
     app.refresh_manager();
 }
 
+pub const LIBRARY_SECTIONS: [LibrarySection; 2] = [LibrarySection::Melodies, LibrarySection::Sounds];
+
+pub fn section_title(section: LibrarySection) -> &'static str {
+    match section {
+        LibrarySection::Melodies => "Melodies",
+        LibrarySection::Sounds => "Sounds",
+    }
+}
+
+/// Tab strip geometry on row `area.y + 1`, shared by render and mouse.
+pub fn tab_strip(area: Rect) -> Vec<(LibrarySection, u16, u16)> {
+    let mut x = area.x + 2;
+    let mut out = Vec::new();
+    for section in LIBRARY_SECTIONS {
+        let text = format!("[ {} ]", section_title(section));
+        let x0 = x;
+        x += text.len() as u16 + 1;
+        out.push((section, x0, x - 1));
+    }
+    out
+}
+
+pub fn tab_hit(strip: &[(LibrarySection, u16, u16)], y: u16, col: u16, row: u16) -> Option<LibrarySection> {
+    if row != y {
+        return None;
+    }
+    strip.iter().find(|(_, x0, x1)| col >= *x0 && col < *x1).map(|(section, _, _)| *section)
+}
+
+pub fn handle_mouse(app: &mut App, area: Rect, col: u16, row: u16) {
+    let strip = tab_strip(Rect { x: area.x, y: area.y, width: area.width, height: 3 });
+    if let Some(section) = tab_hit(&strip, area.y + 1, col, row) {
+        app.library.section = section;
+    }
+}
+
 pub fn render(app: &App, frame: &mut Frame, area: Rect) {
-    let tabs = [" Melodies ", " Sounds "];
-    let tabs_widget = ratatui::widgets::Tabs::new(tabs).select(section_index(app.library.section)).style(palette::dim()).highlight_style(palette::accent());
-    let chunks = ratatui::layout::Layout::vertical([Constraint::Length(1), Constraint::Fill(1)]).split(area);
-    frame.render_widget(tabs_widget, chunks[0]);
+    let strip = tab_strip(area);
+    let mut spans = vec![ratatui::text::Span::raw(" ")];
+    for (section, _, _) in &strip {
+        let text = format!("[ {} ] ", section_title(*section));
+        spans.push(if *section == app.library.section { ratatui::text::Span::styled(text, palette::selected()) } else { ratatui::text::Span::styled(text, palette::accent()) });
+    }
+    let chunks = ratatui::layout::Layout::vertical([Constraint::Length(3), Constraint::Fill(1)]).split(area);
+    frame.render_widget(ratatui::widgets::Paragraph::new(ratatui::text::Line::from(spans)).block(Block::default().borders(Borders::ALL).title(" Sections ")), chunks[0]);
     let names = section_names(app);
     if names.is_empty() {
         let widget = List::new(vec![ListItem::new("(empty)")]).block(Block::default().borders(Borders::ALL).title(" Library "));

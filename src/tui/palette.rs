@@ -57,3 +57,10 @@ pub fn error() -> Style {
 pub fn ok() -> Style {
     Style::default().fg(Color::Rgb(0x7D, 0xE8, 0x6B)).add_modifier(Modifier::BOLD)
 }
+
+/// Custom track accent colors, picked by index in the track menu.
+pub const TRACK_COLORS: [(Color, &str); 8] = [(Color::Rgb(0xFF, 0x5A, 0x5A), "red"), (Color::Rgb(0xFF, 0x9E, 0x2E), "orange"), (Color::Rgb(0xFF, 0xE1, 0x4D), "yellow"), (Color::Rgb(0x7D, 0xE8, 0x6B), "green"), (Color::Rgb(0x53, 0xE0, 0xFF), "cyan"), (Color::Rgb(0x5A, 0x8D, 0xFF), "blue"), (Color::Rgb(0xC7, 0x7D, 0xFF), "purple"), (Color::Rgb(0xFF, 0x7A, 0xD9), "pink")];
+
+pub fn track_color(index: u8) -> Color {
+    TRACK_COLORS.get(index as usize).map(|(color, _)| *color).unwrap_or(Color::Reset)
+}

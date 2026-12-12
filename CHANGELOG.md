@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Esc` in Create goes back to the Manager (studio: closes the drawer first); undo/redo (`Ctrl+Z`/`Ctrl+Y`) is now advertised in the Create footer hints.
 - Piano `g`/`t` keys play notes in the Piano panel instead of switching the grid/tying; key-repeat suppression is now per-key, so fast runs with different keys always sound.
 - Studio transport: clickable melody name (rename dialog), undo/redo buttons; `c` clears all notes (undoable); duplicate/rename refuse existing names.
+- Track options menu (`p` or click the track header): instrument, custom name (max 16), accent color (8 + auto), octave, mute and per-track clear; names/colors persist in the melody file.
+- Framed footer with key hints in every view; framed clickable tabs in Manager and Library; help popup widened.
 
 ### Removed
 - Pads, live recording, keymap and mouse settings, metronome, mood scales and kit presets (model, factory assets, exchange import, library tab); the kit+events format, engine and 31 factory melodies are unchanged.

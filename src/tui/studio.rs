@@ -12,7 +12,7 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Paragraph};
 
 use crate::model::pattern::{self, STEP_COUNT, STEPS_MAX_PADS, Step, TRACK_COUNT, step_ticks};
-use crate::tui::app::App;
+use crate::tui::app::{App, FOOTER_H};
 use crate::tui::create::{CreateFocus, OpenMelody};
 use crate::tui::palette;
 use crate::tui::steps;
@@ -358,7 +358,7 @@ pub struct VoiceGeom {
 }
 
 pub fn voice_geom(content: Rect) -> VoiceGeom {
-    VoiceGeom { first_y: content.y + 1, mute_x0: content.x + 29, row_x1: content.x + content.width.saturating_sub(2) }
+    VoiceGeom { first_y: content.y + 1, mute_x0: content.x + 33, row_x1: content.x + content.width.saturating_sub(2) }
 }
 
 pub struct VoiceHit {
@@ -367,7 +367,7 @@ pub struct VoiceHit {
 }
 
 pub fn voice_hit(geom: &VoiceGeom, col: u16, row: u16) -> Option<VoiceHit> {
-    if row < geom.first_y || col < geom.mute_x0.saturating_sub(27) || col >= geom.row_x1 {
+    if row < geom.first_y || col < geom.mute_x0.saturating_sub(31) || col >= geom.row_x1 {
         return None;
     }
     let track = (row - geom.first_y) as usize;
@@ -381,9 +381,9 @@ pub fn voice_hit(geom: &VoiceGeom, col: u16, row: u16) -> Option<VoiceHit> {
 
 pub fn status_hints(app: &App) -> &'static str {
     match app.create.studio.drawer {
-        None => "a-l write · t tie · m mute · z/x oct · g grid · Enter · Tab panels · Space ^S ^Z ^Y · v tracker · Esc back · ?",
+        None => "a-l write · t tie · m mute · z/x · g grid · Enter · Tab · p options · Space ^S ^Z ^Y · Esc back · ?",
         Some(DrawerTab::Piano) => "click/keys play+write · z/x octave · Tab next · Esc grid · Space ^Z ^Y",
-        Some(DrawerTab::Voice) => "Up/Down track · Enter edit · Tab next · Esc grid · ^Z ^Y",
+        Some(DrawerTab::Voice) => "Up/Down track · Enter edit · p options · Tab next · Esc grid · ^Z ^Y",
         Some(DrawerTab::Song) => "← → field · - + adjust · D text · Tab next · Esc grid · ^Z ^Y",
         Some(DrawerTab::Tracker) => "Ins add · Del · [ ] move · + - len · Tab next · Esc grid · ^Z ^Y",
     }
@@ -450,6 +450,13 @@ fn play_step(app: &App, open: &OpenMelody) -> Option<usize> {
     let tick = (pos.as_secs_f32() * 1000.0 / ms_per_tick(open.body.tempo)) as u32;
     let step = tick / step_ticks(app.create.steps_res);
     (step < STEP_COUNT as u32).then_some(step as usize)
+}
+
+/// Truncate to `width` chars (never splitting UTF-8) and pad with spaces.
+fn fit_label(text: &str, width: usize) -> String {
+    let taken: String = text.chars().take(width).collect();
+    let wide = Line::from(taken.as_str()).width();
+    format!("{taken}{}", " ".repeat(width.saturating_sub(wide)))
 }
 
 fn center_text(text: &str, width: usize) -> String {
@@ -522,15 +529,16 @@ fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
         let track = &pattern.tracks[t];
         let muted = app.create.steps_mute[t];
         let selected = app.create.step_track == t;
-        let color = palette::instrument_color(track.instrument);
+        let meta = &open.body.track_meta[t];
+        let color = meta.color.map(palette::track_color).unwrap_or_else(|| palette::instrument_color(track.instrument));
+        let name = meta.label.clone().unwrap_or_else(|| track.instrument.as_str().to_string());
         for line in 0..ROW_H {
             let mut spans = vec![Span::raw(pad.clone())];
             if line == 0 {
                 let marker = if selected { ">" } else { " " };
                 let prefix = format!("{marker}TR{} ", t + 1);
                 spans.push(Span::styled(prefix, if selected { palette::accent() } else { Style::default() }));
-                let inst = format!("{:9.9}", track.instrument.as_str());
-                spans.push(Span::styled(inst, if muted { palette::dim() } else { Style::default().fg(color).add_modifier(Modifier::BOLD) }));
+                spans.push(Span::styled(fit_label(&name, 9), if muted { palette::dim() } else { Style::default().fg(color).add_modifier(Modifier::BOLD) }));
                 if muted {
                     spans.push(Span::styled(" M ", palette::error()));
                 } else {
@@ -674,25 +682,28 @@ fn render_piano(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
 }
 
 fn render_voice(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
-    lines.push(Line::from(Span::styled("  track  instrument  range    mute  knobs (Up/Down select, Enter edits)", palette::dim())));
+    lines.push(Line::from(Span::styled("  track  name          instrument  mute  range    knobs (Up/Down select, Enter edits, p options)", palette::dim())));
     let pattern = steps::steps_pattern(app);
     for t in 0..TRACK_COUNT {
-        let (inst, color, range, knobs) = match &pattern {
+        let (inst, name, color, range, knobs) = match &pattern {
             Some(p) => {
                 let track = &p.tracks[t];
                 let (lo, hi) = track.instrument.note_range();
                 let k = &track.tweaks;
-                (track.instrument.as_str().to_string(), palette::instrument_color(track.instrument), format!("{}-{}", note_name(lo), note_name(hi)), format!("lvl{} bri{} dec{} det{} gri{} pan{} res{}", k.level, k.brightness, k.decay, k.detune, k.grit, k.pan, k.reso))
+                let meta = app.create.open.as_ref().map(|open| open.body.track_meta[t].clone()).unwrap_or_default();
+                let color = meta.color.map(palette::track_color).unwrap_or_else(|| palette::instrument_color(track.instrument));
+                (track.instrument.as_str().to_string(), meta.label.unwrap_or_default(), color, format!("{}-{}", note_name(lo), note_name(hi)), format!("lvl{} bri{} dec{} det{} gri{} pan{} res{}", k.level, k.brightness, k.decay, k.detune, k.grit, k.pan, k.reso))
             }
-            None => ("-".to_string(), Color::Reset, "-".to_string(), String::new()),
+            None => ("-".to_string(), String::new(), Color::Reset, "-".to_string(), String::new()),
         };
         let marker = if app.create.studio.voice_row == t { ">" } else { " " };
         let mute = if app.create.steps_mute[t] { "M" } else { " " };
         let row_selected = app.create.studio.voice_row == t;
-        let mut spans = vec![Span::raw(format!("  {marker} TR{} ", t + 1)), Span::styled(format!("{inst:10.10}"), Style::default().fg(color).add_modifier(Modifier::BOLD))];
-        spans.push(Span::raw(format!("  {range:7.7}  ")));
+        let mut spans = vec![Span::raw(format!("  {marker} TR{} ", t + 1)), Span::styled(fit_label(&name, 12), Style::default().fg(color).add_modifier(Modifier::BOLD))];
+        spans.push(Span::raw(format!(" {}", fit_label(&inst, 10))));
+        spans.push(Span::raw("  ".to_string()));
         spans.push(if app.create.steps_mute[t] { Span::styled(format!("[{mute}]"), palette::error()) } else { Span::raw(format!("[{mute}]")) });
-        spans.push(Span::styled(format!("  {knobs}"), palette::dim()));
+        spans.push(Span::styled(format!("  {range:7.7}  {knobs}"), palette::dim()));
         if row_selected {
             for span in &mut spans {
                 span.style = span.style.add_modifier(Modifier::REVERSED);
@@ -762,6 +773,9 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
             }
         }
         KeyCode::Char('v') if drawer != Some(DrawerTab::Tracker) => open_tab(app, DrawerTab::Tracker),
+        KeyCode::Char('p') if drawer == Some(DrawerTab::Voice) => {
+            crate::tui::create::open_track_menu(app, app.create.studio.voice_row.min(TRACK_COUNT - 1));
+        }
         // In the Piano tab the 'g'/'t' piano keys play notes instead of
         // switching the grid / tying; Esc returns to grid commands.
         KeyCode::Char(c) if drawer == Some(DrawerTab::Piano) && (c == 'g' || c == 't') => {
@@ -847,7 +861,7 @@ pub fn handle_mouse(app: &mut App, mouse: MouseEvent) {
     if term.height == 0 {
         return;
     }
-    let area = Rect { x: term.x, y: term.y, width: term.width, height: term.height.saturating_sub(1) };
+    let area = Rect { x: term.x, y: term.y, width: term.width, height: term.height.saturating_sub(FOOTER_H) };
     if !studio_active(area) || app.create.open.is_none() {
         app.create.studio.paint = None;
         app.create.studio.paint_anchor = None;
@@ -914,6 +928,7 @@ fn mouse_down(app: &mut App, area: Rect, col: u16, row: u16) {
                 toggle_mute(app, track);
             } else {
                 app.create.step_track = track;
+                crate::tui::create::open_track_menu(app, track);
             }
         }
         Some(GridHit::Cell { track, step }) => {

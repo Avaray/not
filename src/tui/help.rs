@@ -25,6 +25,7 @@ pub fn help_lines(view: View, experimental_ui: bool) -> Vec<(&'static str, &'sta
             ("Space / l", "play-stop / loop"),
             ("^S ^Z ^Y", "save / undo / redo"),
             ("c", "clear all notes (undoable)"),
+            ("p", "track options (name, color, octave, mute, clear)"),
             ("Esc", "back to Manager"),
             ("n / N / D", "rename / new melody / edit description"),
         ]),
@@ -46,7 +47,7 @@ pub fn help_lines(view: View, experimental_ui: bool) -> Vec<(&'static str, &'sta
 pub fn render(frame: &mut Frame, area: Rect, view: View, experimental_ui: bool) {
     let lines = help_lines(view, experimental_ui);
     let height = (lines.len() + 4) as u16;
-    let popup = centered(area, 54, height);
+    let popup = centered(area, 68, height);
     frame.render_widget(Clear, popup);
     let text: Vec<Line> = lines.into_iter().map(|(keys, action)| Line::from(vec![ratatui::text::Span::styled(format!("{keys:<14}"), palette::accent()), ratatui::text::Span::raw(action)])).collect();
     let widget = Paragraph::new(Text::from(text)).block(Block::default().title("Help (?)").borders(Borders::ALL));

@@ -24,7 +24,7 @@ fn open_step_a(app: &mut App) {
     app.view = View::Create;
     app.experimental_ui = true;
     app.open_melody("step-a".to_string(), body);
-    app.term_area.set(Rect { x: 0, y: 0, width: 110, height: 31 });
+    app.term_area.set(Rect { x: 0, y: 0, width: 110, height: 33 });
 }
 
 fn key(code: KeyCode) -> KeyEvent {
@@ -420,6 +420,80 @@ fn duplicate_onto_existing_name_is_blocked() {
     assert!(app.status_msg.as_ref().is_some_and(|(m, _)| m.contains("already exists")));
     app.duplicate_melody("step-a", "copycat");
     assert!(app.status_msg.as_ref().is_some_and(|(m, _)| m.contains("already exists")));
+}
+
+#[test]
+fn track_menu_renames_recolors_mutes_and_clears() {
+    let mut app = test_app("track-menu");
+    open_step_a(&mut app);
+    // Name track 0 via p -> Name -> type -> Enter.
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Enter));
+    for c in ['b', 'a', 's', 's'] {
+        handle_key(&mut app, key(KeyCode::Char(c)));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert_eq!(app.create.open.clone().unwrap().body.track_meta[0].label.as_deref(), Some("bass"));
+    // Color track 0 red via p -> Color -> down -> Enter.
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert_eq!(app.create.open.clone().unwrap().body.track_meta[0].color, Some(0));
+    // Mute toggle via menu index 5.
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    for _ in 0..5 {
+        handle_key(&mut app, key(KeyCode::Down));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    assert!(app.create.steps_mute[0]);
+    // Undo restores the pre-menu label.
+    handle_key(&mut app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL));
+    handle_key(&mut app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL));
+    assert_eq!(app.create.open.clone().unwrap().body.track_meta[0].label, None);
+    // Clear track notes via menu index 6 (voices may shift up after).
+    assert!(!app.create.open.clone().unwrap().body.events.is_empty());
+    let total_before: usize = steps::steps_pattern(&app).unwrap().tracks.iter().map(|t| t.steps.iter().filter(|s| matches!(s, Step::Note(_))).count()).sum();
+    let track_before = steps::steps_pattern(&app).unwrap().tracks[0].steps.iter().filter(|s| matches!(s, Step::Note(_))).count();
+    assert!(track_before > 0);
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    for _ in 0..6 {
+        handle_key(&mut app, key(KeyCode::Down));
+    }
+    handle_key(&mut app, key(KeyCode::Enter));
+    let total_after: usize = steps::steps_pattern(&app).unwrap().tracks.iter().map(|t| t.steps.iter().filter(|s| matches!(s, Step::Note(_))).count()).sum();
+    assert_eq!(total_after, total_before - track_before);
+}
+
+#[test]
+fn header_click_opens_track_menu() {
+    let mut app = test_app("header-menu");
+    open_step_a(&mut app);
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let layout = studio_layout(area, false);
+    let geom = grid_geom(layout.grid).unwrap();
+    handle_mouse(&mut app, click(geom.inner.x + geom.pad_x + 4, geom.inner.y + 5));
+    assert_eq!(app.create.step_track, 2);
+    assert!(app.create.popup.is_some());
+}
+
+#[test]
+fn manager_and_library_tabs_click() {
+    let mut app = test_app("tab-clicks");
+    open_step_a(&mut app);
+    app.view = View::Manager;
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let strip = not::tui::manager::tab_strip(area);
+    assert_eq!(strip.len(), 2);
+    app.handle_mouse(click(strip[1].1 + 1, 1));
+    assert_eq!(app.manager.tab, not::tui::manager::ManagerTab::Melodies);
+    app.view = View::Library;
+    let strip = not::tui::library::tab_strip(area);
+    app.handle_mouse(click(strip[1].1 + 1, 1));
+    assert_eq!(app.library.section, not::tui::library::LibrarySection::Sounds);
 }
 
 #[test]

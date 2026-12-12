@@ -58,7 +58,7 @@ fn knob_extremes_stay_clean() {
 #[test]
 fn melody_mixes_events_within_limits() {
     let pads = (0..12).map(|i| Pad { instrument: InstrumentId::ALL[i % InstrumentId::ALL.len()], note: 60 + (i as u8 % 12), tweaks: Tweaks::default() }).collect();
-    let body = MelodyBody { description: String::new(), tempo: 140, volume: 1.0, repeat: Repeat::default(), kit: Kit { grid: [3, 4], pads }, events: vec![Event { start: 0, len: 24, pad: 0 }, Event { start: 12, len: 24, pad: 1 }, Event { start: 48, len: 96, pad: 5 }] };
+    let body = MelodyBody { description: String::new(), tempo: 140, volume: 1.0, repeat: Repeat::default(), kit: Kit { grid: [3, 4], pads }, events: vec![Event { start: 0, len: 24, pad: 0 }, Event { start: 12, len: 24, pad: 1 }, Event { start: 48, len: 96, pad: 5 }], track_meta: Default::default() };
     let a = render_melody(&body, RATE);
     let b = render_melody(&body, RATE);
     assert_eq!(a, b);

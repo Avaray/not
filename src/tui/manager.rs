@@ -359,19 +359,52 @@ fn apply_popup(app: &mut App, action: ManagerPopupAction, value: PopupValue) {
     }
 }
 
+pub const MANAGER_TABS: [ManagerTab; 2] = [ManagerTab::Commands, ManagerTab::Melodies];
+
+pub fn tab_title(tab: ManagerTab) -> &'static str {
+    match tab {
+        ManagerTab::Commands => "Commands",
+        ManagerTab::Melodies => "Melodies",
+    }
+}
+
+/// Tab strip geometry on row `area.y + 1`, shared by render and mouse.
+pub fn tab_strip(area: Rect) -> Vec<(ManagerTab, u16, u16)> {
+    let mut x = area.x + 2;
+    let mut out = Vec::new();
+    for tab in MANAGER_TABS {
+        let text = format!("[ {} ]", tab_title(tab));
+        let x0 = x;
+        x += text.len() as u16 + 1;
+        out.push((tab, x0, x - 1));
+    }
+    out
+}
+
+pub fn tab_hit(strip: &[(ManagerTab, u16, u16)], y: u16, col: u16, row: u16) -> Option<ManagerTab> {
+    if row != y {
+        return None;
+    }
+    strip.iter().find(|(_, x0, x1)| col >= *x0 && col < *x1).map(|(tab, _, _)| *tab)
+}
+
+pub fn handle_mouse(app: &mut App, area: Rect, col: u16, row: u16) {
+    let strip = tab_strip(Rect { x: area.x, y: area.y, width: area.width, height: 3 });
+    if let Some(tab) = tab_hit(&strip, area.y + 1, col, row) {
+        app.manager.tab = tab;
+    }
+}
+
 pub fn render(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
-    let tabs = match app.manager.tab {
-        ManagerTab::Commands => vec![" Commands ", " Melodies "],
-        ManagerTab::Melodies => vec![" Commands ", " Melodies "],
-    };
-    let selected_tab = match app.manager.tab {
-        ManagerTab::Commands => 0,
-        ManagerTab::Melodies => 1,
-    };
-    let tabs_widget = ratatui::widgets::Tabs::new(tabs).select(selected_tab).style(palette::dim()).highlight_style(palette::accent());
+    let strip = tab_strip(area);
+    let mut spans = vec![ratatui::text::Span::raw(" ")];
+    for (tab, _, _) in &strip {
+        let text = format!("[ {} ] ", tab_title(*tab));
+        spans.push(if *tab == app.manager.tab { ratatui::text::Span::styled(text, palette::selected()) } else { ratatui::text::Span::styled(text, palette::accent()) });
+    }
     let footer_len = if compact { 2 } else { 7 };
-    let chunks = ratatui::layout::Layout::vertical([ratatui::layout::Constraint::Length(1), ratatui::layout::Constraint::Fill(1), ratatui::layout::Constraint::Length(footer_len)]).split(area);
-    frame.render_widget(tabs_widget, chunks[0]);
+    let chunks = ratatui::layout::Layout::vertical([ratatui::layout::Constraint::Length(3), ratatui::layout::Constraint::Fill(1), ratatui::layout::Constraint::Length(footer_len)]).split(area);
+    frame.render_widget(Paragraph::new(Line::from(spans)).block(Block::default().borders(Borders::ALL).title(" Manager ")), chunks[0]);
     match app.manager.tab {
         ManagerTab::Commands => render_commands(app, frame, chunks[1], compact),
         ManagerTab::Melodies => render_melodies(app, frame, chunks[1], compact),

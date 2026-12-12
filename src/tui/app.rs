@@ -26,6 +26,8 @@ pub enum AppStartError {
     Audio(String),
 }
 
+pub const FOOTER_H: u16 = 3;
+
 pub struct App {
     pub data_dir: PathBuf,
     pub config: ConfigFile,
@@ -122,9 +124,22 @@ impl App {
         if !self.experimental_ui || self.settings_open || self.help_open || self.modal_open() {
             return;
         }
-        if self.view == View::Create {
-            crate::tui::studio::handle_mouse(self, mouse);
+        if !matches!(mouse.kind, crossterm::event::MouseEventKind::Down(crossterm::event::MouseButton::Left)) {
+            if self.view == View::Create {
+                crate::tui::studio::handle_mouse(self, mouse);
+            }
+            return;
         }
+        match self.view {
+            View::Create => crate::tui::studio::handle_mouse(self, mouse),
+            View::Manager => crate::tui::manager::handle_mouse(self, self.view_area(), mouse.column, mouse.row),
+            View::Library => crate::tui::library::handle_mouse(self, self.view_area(), mouse.column, mouse.row),
+        }
+    }
+
+    pub(crate) fn view_area(&self) -> ratatui::layout::Rect {
+        let term = self.term_area.get();
+        ratatui::layout::Rect { x: term.x, y: term.y, width: term.width, height: term.height.saturating_sub(FOOTER_H) }
     }
 
     fn switch_view(&mut self, view: View) {
@@ -179,7 +194,7 @@ impl App {
             return;
         }
         let compact = area.width < 100;
-        let chunks = ratatui::layout::Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).split(area);
+        let chunks = ratatui::layout::Layout::vertical([Constraint::Fill(1), Constraint::Length(FOOTER_H)]).split(area);
         match self.view {
             View::Manager => crate::tui::manager::render(self, frame, chunks[0], compact),
             View::Create if self.experimental_ui => crate::tui::studio::render(self, frame, chunks[0]),
@@ -196,8 +211,10 @@ impl App {
     }
 
     fn render_status(&self, frame: &mut Frame, area: Rect, compact: bool) {
+        use ratatui::widgets::{Block, Borders};
         if let Some((message, _)) = &self.status_msg {
-            frame.render_widget(Paragraph::new(Line::from(message.as_str())), area);
+            let widget = Paragraph::new(Line::from(message.as_str())).block(Block::default().borders(Borders::ALL).title(" Status "));
+            frame.render_widget(widget, area);
             return;
         }
         let hints = match self.view {
@@ -214,7 +231,8 @@ impl App {
             View::Library if compact => "Tab section · Enter open · Space play · ? help · q quit",
             View::Library => "Tab section · Enter open · u use as · a apply · l load · Space play · F2 · ? · q",
         };
-        frame.render_widget(Paragraph::new(hints).style(crate::tui::palette::dim()), area);
+        let widget = Paragraph::new(hints).style(crate::tui::palette::dim()).block(Block::default().borders(Borders::ALL).title(" Keys "));
+        frame.render_widget(widget, area);
     }
 
     pub fn save_config(&mut self) {
@@ -324,7 +342,7 @@ impl App {
             return;
         }
         let kit = Kit { grid: [3, 4], pads: vec![default_pad(); 12] };
-        let body = MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit, events: Vec::new() };
+        let body = MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit, events: Vec::new(), track_meta: Default::default() };
         self.create.open = Some(OpenMelody { name: name.to_string(), body, dirty: true });
         self.create.undo.clear();
         self.create.focus = crate::tui::create::CreateFocus::Steps;

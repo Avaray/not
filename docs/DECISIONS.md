@@ -49,3 +49,7 @@ Date: 2026-12-11 · Context: kit presets, live recording, configurable keymap, m
 ### DEC-012 — Experimental DAW-style Create view
 
 Date: 2026-12-12 · Context: the dotted Steps grid looks poor and the always-visible tracker wastes space. Decision: an experimental Create view behind `--experimental-ui` (transport bar, DAW clip grid, bottom drawer with Piano/Voice/Song/Tracker tabs, mouse support); it reuses all classic key handling and music logic, only redraws and adds mouse. Terminals below 100x28 fall back to the classic view with classic keys. Consequences: one music core, two skins; mouse is an add-on, keyboard stays complete; the experiment can be dropped or promoted without touching the model.
+
+### DEC-013 — Positional per-track display metadata
+
+Date: 2026-12-12 · Context: tracks needed custom names and accent colors. Decision: `MelodyBody.track_meta` (4 slots, serde-defaulted, omitted when empty) stores label + palette index per track position — same positional semantics as step mutes/octaves, so heavy edits that reorder voices can shift labels with their slots. Consequences: old files load unchanged; empty tracks keep their names; voice edits never drop labels.

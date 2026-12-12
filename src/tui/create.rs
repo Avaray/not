@@ -101,6 +101,9 @@ pub enum CreatePopupAction {
     NewMelody,
     LoadSound { editor: VoiceEditor, options: Vec<String>, factory: Vec<bool> },
     SaveSound { editor: VoiceEditor },
+    TrackMenu { track: usize },
+    TrackName { track: usize },
+    TrackColor { track: usize },
 }
 
 pub fn handle_key(app: &mut App, key: KeyEvent) {
@@ -170,6 +173,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         KeyCode::Char('z') if key.modifiers.contains(KeyModifiers::CONTROL) => undo(app),
         KeyCode::Char('y') if key.modifiers.contains(KeyModifiers::CONTROL) => redo(app),
         KeyCode::Char('c') => clear_melody(app),
+        KeyCode::Char('p') => open_track_menu(app, app.create.step_track),
         KeyCode::Char('n') => {
             app.create.popup = Some(Popup::Text(TextInput::new("Rename melody", "")));
             app.create.popup_action = Some(CreatePopupAction::Rename);
@@ -408,6 +412,60 @@ fn redo(app: &mut App) {
     }
 }
 
+pub(crate) fn open_track_menu(app: &mut App, track: usize) {
+    let track = track.min(TRACK_COUNT - 1);
+    let Some(open) = app.create.open.as_ref() else { return };
+    let pattern = steps::steps_pattern(app);
+    let instrument = pattern.as_ref().map(|p| p.tracks[track].instrument.as_str().to_string()).unwrap_or_else(|| "-".to_string());
+    let meta = &open.body.track_meta[track];
+    let name = meta.label.clone().unwrap_or_else(|| "auto".to_string());
+    let color = meta.color.map(|i| palette::TRACK_COLORS.get(i as usize).map(|(_, n)| n.to_string()).unwrap_or_else(|| "auto".to_string())).unwrap_or_else(|| "auto".to_string());
+    let items = vec![format!("Instrument: {instrument}"), format!("Name: {name}"), format!("Color: {color}"), format!("Octave down (now {})", app.create.steps_octave[track]), format!("Octave up (now {})", app.create.steps_octave[track]), if app.create.steps_mute[track] { "Unmute track".to_string() } else { "Mute track".to_string() }, "Clear track notes".to_string()];
+    app.create.popup = Some(Popup::List(ListSelect::new(&format!("TR{} options", track + 1), items)));
+    app.create.popup_action = Some(CreatePopupAction::TrackMenu { track });
+}
+
+fn set_track_label(app: &mut App, track: usize, label: Option<String>) {
+    let label = label.map(|l| l.trim().chars().take(16).collect::<String>()).filter(|l| !l.is_empty());
+    let Some(snapshot) = app.create.open.as_ref().map(|open| open.body.clone()) else { return };
+    if snapshot.track_meta[track].label == label {
+        return;
+    }
+    app.create.undo.push(snapshot);
+    if let Some(open) = app.create.open.as_mut() {
+        open.body.track_meta[track].label = label;
+        open.dirty = true;
+    }
+    app.status(format!("TR{} renamed (Ctrl+S to save)", track + 1));
+}
+
+fn set_track_color(app: &mut App, track: usize, color: Option<u8>) {
+    let Some(snapshot) = app.create.open.as_ref().map(|open| open.body.clone()) else { return };
+    if snapshot.track_meta[track].color == color {
+        return;
+    }
+    app.create.undo.push(snapshot);
+    if let Some(open) = app.create.open.as_mut() {
+        open.body.track_meta[track].color = color;
+        open.dirty = true;
+    }
+}
+
+fn clear_track_notes(app: &mut App, track: usize) {
+    let Some(mut pattern) = steps::steps_pattern(app) else {
+        app.status("off-grid content — clear notes in the Tracker");
+        return;
+    };
+    if pattern.tracks[track].steps.iter().all(|s| matches!(s, crate::model::pattern::Step::Empty)) {
+        app.status(format!("TR{} is already empty", track + 1));
+        return;
+    }
+    pattern.tracks[track].steps = [crate::model::pattern::Step::Empty; crate::model::pattern::STEP_COUNT];
+    if steps::apply_pattern(app, &pattern) {
+        app.status(format!("TR{} cleared (^Z to undo)", track + 1));
+    }
+}
+
 pub(crate) fn clear_melody(app: &mut App) {
     let Some(open) = app.create.open.as_mut() else { return };
     if open.body.events.is_empty() {
@@ -452,6 +510,44 @@ fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
             app.refresh_manager();
         }
         (CreatePopupAction::NewMelody, PopupValue::Text(name)) => app.new_melody(&name),
+        (CreatePopupAction::TrackMenu { track }, PopupValue::Index(i)) => {
+            let track = track.min(TRACK_COUNT - 1);
+            match i {
+                0 => {
+                    app.create.step_track = track;
+                    steps::open_track_editor(app);
+                }
+                1 => {
+                    let current = app.create.open.as_ref().and_then(|open| open.body.track_meta[track].label.clone()).unwrap_or_default();
+                    app.create.popup = Some(Popup::Text(TextInput::new("Track name (empty = auto)", &current)));
+                    app.create.popup_action = Some(CreatePopupAction::TrackName { track });
+                }
+                2 => {
+                    let mut items = vec!["auto (instrument)".to_string()];
+                    items.extend(palette::TRACK_COLORS.iter().map(|(_, name)| name.to_string()));
+                    app.create.popup = Some(Popup::List(ListSelect::new("Track color", items)));
+                    app.create.popup_action = Some(CreatePopupAction::TrackColor { track });
+                }
+                3 => {
+                    app.create.step_track = track;
+                    steps::steps_key(app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::empty()));
+                }
+                4 => {
+                    app.create.step_track = track;
+                    steps::steps_key(app, KeyEvent::new(KeyCode::Char('x'), KeyModifiers::empty()));
+                }
+                5 => {
+                    app.create.steps_mute[track] = !app.create.steps_mute[track];
+                    app.status(if app.create.steps_mute[track] { format!("TR{} muted (preview only)", track + 1) } else { format!("TR{} unmuted", track + 1) });
+                }
+                _ => clear_track_notes(app, track),
+            }
+        }
+        (CreatePopupAction::TrackName { track }, PopupValue::Text(name)) => set_track_label(app, track.min(TRACK_COUNT - 1), Some(name)),
+        (CreatePopupAction::TrackColor { track }, PopupValue::Index(i)) => {
+            let color = if i == 0 { None } else { u8::try_from(i - 1).ok() };
+            set_track_color(app, track.min(TRACK_COUNT - 1), color);
+        }
         (CreatePopupAction::LoadSound { editor, options, factory }, PopupValue::Index(i)) => {
             let (Some(name), Some(is_factory)) = (options.get(i), factory.get(i)) else {
                 app.create.editor = Some(editor);

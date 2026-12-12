@@ -93,6 +93,21 @@ pub struct NamedMelody {
     pub body: MelodyBody,
 }
 
+/// Per-track display metadata, positional like step mutes/octaves:
+/// decompile sorts voices by first note, so heavy edits can shift tracks.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct TrackMeta {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    /// Index into the studio track palette; None follows the instrument.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<u8>,
+}
+
+fn track_meta_is_default(meta: &[TrackMeta; 4]) -> bool {
+    meta.iter().all(|m| m.label.is_none() && m.color.is_none())
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MelodyBody {
     #[serde(default)]
@@ -106,6 +121,8 @@ pub struct MelodyBody {
     pub kit: Kit,
     #[serde(default)]
     pub events: Vec<Event>,
+    #[serde(default, skip_serializing_if = "track_meta_is_default")]
+    pub track_meta: [TrackMeta; 4],
 }
 
 fn default_tempo() -> u32 {
