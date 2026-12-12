@@ -14,7 +14,7 @@ pub fn run(data_dir: &Path, cli: &Cli) -> i32 {
 
 fn export_bundle(data_dir: &Path, names: &[String], output: Option<&Path>) -> i32 {
     let Some(output) = output else {
-        eprintln!("missing -o FILE for --export");
+        eprintln!("missing --output FILE for --export");
         return 1;
     };
     let factory = Factory::embedded();

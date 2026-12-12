@@ -88,20 +88,20 @@ Arguments:
   [NAME]...  Command or melody names to play
 
 Options:
-      --repeat <REPEAT>     Repeat count for this call (1-10)
-      --gap <GAP>           Gap between repeats in ms for this call (0-5000)
-      --volume <VOLUME>     Volume for this call (0-1)
-      --wait                Wait until the entry has fully played
-      --stop                Clear the queue and silence the current sound
-      --tui                 Run the terminal interface
-      --render <NAME>       Render a melody to WAV without playing it
-  -o, --output <FILE>       Output file for --render and --export
-      --export [<NAME>...]  Export melodies to an exchange file (no names: all user melodies)
-      --import <FILE>       Import an exchange file (melody, sound or bundle)
-      --overwrite           Overwrite on name collisions during import
-      --data-dir <DIR>      Use this data directory instead of the default
-      --config-path         Print resolved data paths and exit
-      --list-json           List commands as JSON and exit
+  --repeat <REPEAT>     Repeat count for this call (1-10)
+  --gap <GAP>           Gap between repeats in ms for this call (0-5000)
+  --volume <VOLUME>     Volume for this call (0-1)
+  --wait                Wait until the entry has fully played
+  --stop                Clear the queue and silence the current sound
+  --tui                 Run the terminal interface
+  --render <NAME>       Render a melody to WAV without playing it
+  --output <FILE>       Output file for --render and --export
+  --export [<NAME>...]  Export melodies to an exchange file (no names: all user melodies)
+  --import <FILE>       Import an exchange file (melody, sound or bundle)
+  --overwrite           Overwrite on name collisions during import
+  --data-dir <DIR>      Use this data directory instead of the default
+  --config-path         Print resolved data paths and exit
+  --list-json           List commands as JSON and exit
 ```
 
 Names resolve in order: your command → your melody → factory melody. Exit code is 0 on success, 1 on unknown name or bad usage, 2 when audio is unavailable, 3 on corrupt `config.json`.

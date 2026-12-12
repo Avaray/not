@@ -63,8 +63,8 @@ melody.
 | `--wait` | Waits until the entry has fully played (with repeats). |
 | `--stop` | Clears the queue and silences the current sound (~20 ms fade-out). |
 | `--tui` | Runs the TUI in the foreground in the current terminal (blocks until exit). Create uses the studio view on terminals 100×28 and larger, the classic view below that. |
-| `--render NAME -o file.wav` | Renders a melody to WAV without playing. |
-| `--export [NAME...] -o file.json` | Exports melodies to a bundle (no names: all user melodies). |
+| `--render NAME --output file.wav` | Renders a melody to WAV without playing. |
+| `--export [NAME...] --output file.json` | Exports melodies to a bundle (no names: all user melodies). |
 | `--import file.json [--overwrite]` | Imports a file (melody, sound or bundle, by its `format` field). Name collisions get `_2`, `_3` suffixes unless `--overwrite`. Importing melodies adds same-named commands when the name is free. |
 | `--data-dir DIR` | Uses the given data directory (`NOT_DATA_DIR` does the same; the flag wins). |
 | `--config-path`, `--list-json`, `--help`, `--version` | Helpers (`--config-path` prints resolved paths). |

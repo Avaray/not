@@ -19,7 +19,7 @@ fn export_all_then_import_round_trip() {
     let dir = workdir("exall");
     std::fs::copy("tests/fixtures/demo-melody.json", dir.join("melodies").join("demo.json")).unwrap();
     let bundle = dir.join("bundle.json");
-    let output = cmd(&dir).arg("--export").arg("-o").arg(&bundle).output().unwrap();
+    let output = cmd(&dir).arg("--export").arg("--output").arg(&bundle).output().unwrap();
     assert!(output.status.success(), "stderr: {}", String::from_utf8_lossy(&output.stderr));
     let text = std::fs::read_to_string(&bundle).unwrap();
     assert!(text.contains("not-bundle") && text.contains("\"demo\""));
@@ -37,7 +37,7 @@ fn export_names_skips_factory_with_warning() {
     let dir = workdir("exnames");
     std::fs::copy("tests/fixtures/demo-melody.json", dir.join("melodies").join("demo.json")).unwrap();
     let bundle = dir.join("bundle.json");
-    let output = cmd(&dir).args(["--export", "demo", "done-a", "-o"]).arg(&bundle).output().unwrap();
+    let output = cmd(&dir).args(["--export", "demo", "done-a", "--output"]).arg(&bundle).output().unwrap();
     assert!(output.status.success());
     let text = String::from_utf8(output.stderr).unwrap();
     assert!(text.contains("factory melody"), "got: {text}");
@@ -48,7 +48,7 @@ fn export_names_skips_factory_with_warning() {
 #[test]
 fn export_errors() {
     let dir = workdir("exerr");
-    let missing = cmd(&dir).args(["--export", "nope", "-o", "x.json"]).output().unwrap();
+    let missing = cmd(&dir).args(["--export", "nope", "--output", "x.json"]).output().unwrap();
     assert_eq!(missing.status.code(), Some(1));
     let no_output = cmd(&dir).arg("--export").output().unwrap();
     assert_eq!(no_output.status.code(), Some(1));
@@ -77,7 +77,7 @@ fn import_collision_suffixes_unless_overwrite() {
     let dir = workdir("excollide");
     std::fs::copy("tests/fixtures/demo-melody.json", dir.join("melodies").join("demo.json")).unwrap();
     let bundle = dir.join("bundle.json");
-    assert!(cmd(&dir).arg("--export").arg("-o").arg(&bundle).output().unwrap().status.success());
+    assert!(cmd(&dir).arg("--export").arg("--output").arg(&bundle).output().unwrap().status.success());
     let again = cmd(&dir).arg("--import").arg(&bundle).output().unwrap();
     assert!(again.status.success());
     assert!(dir.join("melodies").join("demo_2.json").exists());

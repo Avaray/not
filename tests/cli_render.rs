@@ -11,7 +11,7 @@ fn workdir(test: &str) -> PathBuf {
 fn render_fixture_to_wav() {
     let dir = workdir("render");
     let out = dir.join("demo.wav");
-    let status = Command::new(env!("CARGO_BIN_EXE_not")).args(["--render", "tests/fixtures/demo-melody.json", "-o"]).arg(&out).status().unwrap();
+    let status = Command::new(env!("CARGO_BIN_EXE_not")).args(["--render", "tests/fixtures/demo-melody.json", "--output"]).arg(&out).status().unwrap();
     assert!(status.success());
     let reader = hound::WavReader::open(&out).unwrap();
     let spec = reader.spec();
@@ -22,7 +22,7 @@ fn render_fixture_to_wav() {
 #[test]
 fn render_unknown_name_fails_with_code_1() {
     let dir = workdir("unknown");
-    let status = Command::new(env!("CARGO_BIN_EXE_not")).args(["--data-dir"]).arg(&dir).args(["--render", "nope-missing", "-o", "x.wav"]).status().unwrap();
+    let status = Command::new(env!("CARGO_BIN_EXE_not")).args(["--data-dir"]).arg(&dir).args(["--render", "nope-missing", "--output", "x.wav"]).status().unwrap();
     assert_eq!(status.code(), Some(1));
 }
 

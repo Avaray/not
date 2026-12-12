@@ -32,7 +32,7 @@ pub struct Cli {
     #[arg(long, value_name = "NAME")]
     pub render: Option<String>,
     /// Output file for --render and --export.
-    #[arg(long, short = 'o', value_name = "FILE")]
+    #[arg(long, value_name = "FILE")]
     pub output: Option<PathBuf>,
     /// Export melodies to an exchange file (no names: all user melodies).
     #[arg(long, num_args = 0.., value_name = "NAME")]
@@ -235,7 +235,7 @@ fn play_command(data_dir: &std::path::Path, cli: &Cli) -> i32 {
 
 fn render_command(data_dir: &std::path::Path, name: &str, output: Option<&std::path::Path>) -> i32 {
     let Some(output) = output else {
-        eprintln!("missing -o FILE for --render");
+        eprintln!("missing --output FILE for --render");
         return 1;
     };
     let factory = crate::model::Factory::embedded();

@@ -819,7 +819,7 @@ Validate strictness and render a preview (name = file stem).
 
 ```sh
 NOT_DATA_DIR=/tmp/not-check not --import mymelody.json
-NOT_DATA_DIR=/tmp/not-check not --render mymelody -o mymelody.wav
+NOT_DATA_DIR=/tmp/not-check not --render mymelody --output mymelody.wav
 ```
 
 Import rejects bad files with the reason. Audition the result in the
