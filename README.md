@@ -53,20 +53,21 @@ Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress w
 ```markdown
 ## Sound notifications (`not`)
 
-`not` plays short notification sounds. I may be away from the screen (another room); sounds tell me what is going on.
+`not` is a command you can use to notify me with sound signals about individual stages of your work. I may be away from the screen (another room); sounds tell me what is going on.
+
+To play a notification, pass the right sound name to the tool, e.g. `not done` when you finish a task. Silence means success.
 
 Rules:
-1. Play a sound with `not <name>`. Silence means success; non-zero exit means error.
-2. List available names with `not` (or `not --list-json` for JSON).
-3. Play `start` when starting a long task, `done` when finishing it, `question` when blocked on my answer, `error` when a step fails, `warning` when something looks suspicious but you continue.
-4. Use `step` for neutral progress pings, at most a few per task.
-5. Add `--wait` when the sound must finish before you continue (right before asking me a question).
-6. Run `not --stop` to silence all queued sounds.
-7. In fish shell run `command not <name>` instead of `not <name>` (`not` is a fish builtin).
+1. Play `start` when starting a long task, `done` when finishing it.
+2. Play `step` when finishing one stage of a longer task, at most a few per task.
+3. Play `question` when asking me something (add `--wait` so the sound finishes before you continue).
+4. Play `error` when you hit a real problem, `warning` when something looks suspicious but you continue.
+5. Run `not --stop` to silence all queued sounds.
+6. In fish shell run `command not <name>` instead of `not <name>` (`not` is a fish builtin).
 
 Never:
 - Play more than one sound per step; never spam after every command.
-- Ignore a non-zero exit: it means an unknown name — list names and retry.
+- Ignore a non-zero exit: it means that sound does not exist — run `not` (or `not --list-json` for JSON) to list available sounds, then retry.
 - Use sounds as the only status report; still write the text summary.
 ```
 
