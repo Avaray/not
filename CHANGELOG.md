@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
 ### Added
 - Synth engine expansion: sub-layers, NES-style LFSR noise (long/short metallic), separate FM index decay, split noise filter path, true bitcrusher downsampling, and per-voice mono.
 - Format v2: pads and sounds can embed a full custom `voice` (sparse `LayeredVoice`); older files keep loading and importing.
