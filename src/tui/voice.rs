@@ -206,7 +206,7 @@ pub fn render_editor(frame: &mut Frame, area: Rect, editor: &VoiceEditor) {
     let start = editor.row.saturating_sub(visible.saturating_sub(1)).min(rows.len().saturating_sub(visible));
     let more_above = start > 0;
     let more_below = start + visible < rows.len();
-    let mut lines = vec![Line::from(format!(" Track TR{} voice  (l load, s save, k knobs){}{}", editor.track + 1, if more_above { " ↑" } else { "" }, if more_below { " ↓" } else { "" }))];
+    let mut lines = vec![Line::from(format!(" Track TR{} voice{}  (l load, s save, k knobs){}{}", editor.track + 1, if editor.voice.is_some() { " [custom]" } else { "" }, if more_above { " ↑" } else { "" }, if more_below { " ↓" } else { "" }))];
     for (i, row) in rows.iter().enumerate().skip(start).take(visible) {
         let style: Style = if i == editor.row { palette::selected() } else { Style::default() };
         let line = match row {

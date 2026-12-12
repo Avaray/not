@@ -24,11 +24,30 @@ pub struct ListSelect {
     pub title: String,
     pub items: Vec<String>,
     pub selected: usize,
+    /// First visible row; interior mutability because render borrows shared.
+    offset: std::cell::Cell<usize>,
+    /// Visible rows on the last render (for page jumps).
+    page: std::cell::Cell<usize>,
 }
 
 impl ListSelect {
     pub fn new(title: &str, items: Vec<String>) -> Self {
-        Self { title: title.to_string(), items, selected: 0 }
+        Self { title: title.to_string(), items, selected: 0, offset: std::cell::Cell::new(0), page: std::cell::Cell::new(10) }
+    }
+
+    /// Scroll window so the selection stays visible; returns the offset.
+    fn follow(&self, visible: usize) -> usize {
+        let visible = visible.max(1);
+        self.page.set(visible);
+        let mut offset = self.offset.get();
+        if self.selected < offset {
+            offset = self.selected;
+        } else if self.selected >= offset + visible {
+            offset = self.selected + 1 - visible;
+        }
+        offset = offset.min(self.items.len().saturating_sub(visible));
+        self.offset.set(offset);
+        offset
     }
 }
 
@@ -108,7 +127,7 @@ impl Popup {
                 if row < inner.y || row >= inner.y + inner.height || col < inner.x || col >= inner.x + inner.width {
                     return PopupOutcome::Pending;
                 }
-                let i = (row - inner.y) as usize;
+                let i = list.follow(inner.height as usize) + (row - inner.y) as usize;
                 if i >= list.items.len() {
                     return PopupOutcome::Pending;
                 }
@@ -143,17 +162,23 @@ impl Popup {
                 frame.render_widget(widget, popup_area);
             }
             Popup::List(list) => {
+                let inner = crate::tui::inner_pad(popup_area);
+                let offset = list.follow(inner.height as usize);
                 let items: Vec<ListItem> = list
                     .items
                     .iter()
                     .enumerate()
+                    .skip(offset)
+                    .take(inner.height as usize)
                     .map(|(i, item)| {
                         let style = if i == list.selected { palette::selected() } else { Style::default() };
                         ListItem::new(item.as_str()).style(style)
                     })
                     .collect();
-                frame.render_widget(Block::default().title(list.title.as_str()).borders(Borders::ALL).border_style(palette::accent()), popup_area);
-                frame.render_widget(List::new(items), crate::tui::inner_pad(popup_area));
+                let total = list.items.len();
+                let title = if total > items.len() { format!("{} ({}/{total})", list.title, list.selected + 1) } else { list.title.clone() };
+                frame.render_widget(Block::default().title(title).borders(Borders::ALL).border_style(palette::accent()), popup_area);
+                frame.render_widget(List::new(items), inner);
             }
             Popup::Confirm(confirm) => {
                 let text = format!(" {}\n\n [y]es / [n]o", confirm.message);
@@ -264,6 +289,22 @@ fn list_key(list: &mut ListSelect, key: KeyEvent) -> PopupOutcome {
             list.selected = (list.selected + 1).min(list.items.len().saturating_sub(1));
             PopupOutcome::Pending
         }
+        KeyCode::PageUp => {
+            list.selected = list.selected.saturating_sub(list.page.get().max(1));
+            PopupOutcome::Pending
+        }
+        KeyCode::PageDown => {
+            list.selected = (list.selected + list.page.get().max(1)).min(list.items.len().saturating_sub(1));
+            PopupOutcome::Pending
+        }
+        KeyCode::Home => {
+            list.selected = 0;
+            PopupOutcome::Pending
+        }
+        KeyCode::End => {
+            list.selected = list.items.len().saturating_sub(1);
+            PopupOutcome::Pending
+        }
         _ => PopupOutcome::Pending,
     }
 }
@@ -342,6 +383,29 @@ mod tests {
         assert_eq!(popup.handle_key(key(KeyCode::Enter)), PopupOutcome::Done(PopupValue::Index(1)));
         let mut popup = Popup::List(ListSelect::new("Pick", vec![]));
         assert_eq!(popup.handle_key(key(KeyCode::Enter)), PopupOutcome::Cancelled);
+    }
+
+    #[test]
+    fn list_select_scrolls_and_pages() {
+        let items: Vec<String> = (0..200).map(|i| format!("item{i}")).collect();
+        let mut list = ListSelect::new("Pick", items);
+        assert_eq!(list.follow(18), 0);
+        list.selected = 50;
+        assert_eq!(list.follow(18), 33, "selection must stay at the bottom edge");
+        list.selected = 49;
+        assert_eq!(list.follow(18), 33, "scrolling up keeps the window stable");
+        list.selected = 0;
+        assert_eq!(list.follow(18), 0);
+        list.selected = 199;
+        assert_eq!(list.follow(18), 182, "last page clamps to the end");
+        // Page keys move by the last rendered page (18 rows).
+        let mut popup = Popup::List(list);
+        assert_eq!(popup.handle_key(key(KeyCode::Home)), PopupOutcome::Pending);
+        assert_eq!(popup.handle_key(key(KeyCode::PageDown)), PopupOutcome::Pending);
+        assert_eq!(popup.handle_key(key(KeyCode::Enter)), PopupOutcome::Done(PopupValue::Index(18)));
+        assert_eq!(popup.handle_key(key(KeyCode::End)), PopupOutcome::Pending);
+        assert_eq!(popup.handle_key(key(KeyCode::PageUp)), PopupOutcome::Pending);
+        assert_eq!(popup.handle_key(key(KeyCode::Enter)), PopupOutcome::Done(PopupValue::Index(181)));
     }
 
     #[test]

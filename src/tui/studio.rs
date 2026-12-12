@@ -706,7 +706,9 @@ fn render_voice(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
                 let k = &track.tweaks;
                 let meta = app.create.open.as_ref().map(|open| open.body.track_meta[t].clone()).unwrap_or_default();
                 let color = meta.color.map(palette::track_color).unwrap_or_else(|| palette::instrument_color(track.instrument));
-                (track.instrument.as_str().to_string(), meta.label.unwrap_or_default(), color, format!("{}-{}", note_name(lo), note_name(hi)), format!("lvl{} bri{} dec{} det{} gri{} pan{} res{}", k.level, k.brightness, k.decay, k.detune, k.grit, k.pan, k.reso))
+                // A loaded pack sound keeps its fallback instrument id; "*" marks the custom voice.
+                let inst = if track.voice.is_some() { format!("{}*", track.instrument.as_str()) } else { track.instrument.as_str().to_string() };
+                (inst, meta.label.unwrap_or_default(), color, format!("{}-{}", note_name(lo), note_name(hi)), format!("lvl{} bri{} dec{} det{} gri{} pan{} res{}", k.level, k.brightness, k.decay, k.detune, k.grit, k.pan, k.reso))
             }
             None => ("-".to_string(), String::new(), Color::Reset, "-".to_string(), String::new()),
         };
