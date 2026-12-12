@@ -116,7 +116,7 @@ fn preview_selected(app: &mut App) {
         LibrarySection::Sounds => {
             app.audio.stop_preview();
             if let Some(sound) = app.factory.sounds.get(&name) {
-                let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice };
+                let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice, sound: Some(name.clone()) };
                 app.audio.play_melody(&sound_body(&pad));
             }
         }
@@ -132,7 +132,7 @@ fn open_selected(app: &mut App) {
 }
 
 fn sound_body(pad: &Pad) -> MelodyBody {
-    MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit: crate::model::Kit { grid: [3, 4], pads: vec![*pad] }, events: vec![Event { start: 0, len: 48, pad: 0 }], track_meta: Default::default(), tracks_shown: 0 }
+    MelodyBody { description: String::new(), tempo: 120, volume: 1.0, repeat: Repeat::default(), kit: crate::model::Kit { grid: [3, 4], pads: vec![pad.clone()] }, events: vec![Event { start: 0, len: 48, pad: 0 }], track_meta: Default::default(), tracks_shown: 0 }
 }
 
 fn apply_popup(app: &mut App, action: LibraryPopupAction, value: PopupValue) {

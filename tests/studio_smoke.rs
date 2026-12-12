@@ -848,8 +848,8 @@ fn pending_voice_sticks_to_empty_track() {
     handle_key(&mut app, key(KeyCode::Esc));
     handle_key(&mut app, key(KeyCode::Esc));
     assert!(app.create.open.as_ref().unwrap().body.events.is_empty());
-    let (instrument, _, _) = app.create.pending_voice[0].expect("voice must park as pending");
-    assert_eq!(instrument.as_str(), "bell");
+    let pending = app.create.pending_voice[0].clone().expect("voice must park as pending");
+    assert_eq!(pending.instrument.as_str(), "bell");
     // Reopening the editor shows the parked voice.
     handle_key(&mut app, key(KeyCode::Enter));
     handle_key(&mut app, key(KeyCode::Enter));
@@ -880,7 +880,7 @@ fn custom_voice_applies_outside_fallback_range() {
     });
     assert_eq!(note, Some(60));
     let sound = app.factory.sounds.get("zelda-bomb").unwrap().clone();
-    let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice };
+    let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice, sound: None };
     let editor = VoiceEditor::open(0, &pad);
     // Cursor follows the loaded instrument instead of sitting on row 0.
     let kick_row = InstrumentId::ALL.iter().position(|id| *id == sound.instrument).unwrap();

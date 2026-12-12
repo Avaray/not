@@ -17,6 +17,7 @@ pub struct Track {
     pub instrument: InstrumentId,
     pub tweaks: Tweaks,
     pub voice: Option<crate::engine::LayeredVoice>,
+    pub sound: Option<String>,
     pub octave: i8,
     pub muted: bool,
     pub steps: [Step; STEP_COUNT],
@@ -24,7 +25,7 @@ pub struct Track {
 
 impl Default for Track {
     fn default() -> Self {
-        Self { instrument: InstrumentId::Blip, tweaks: Tweaks::default(), voice: None, octave: 4, muted: false, steps: [Step::Empty; STEP_COUNT] }
+        Self { instrument: InstrumentId::Blip, tweaks: Tweaks::default(), voice: None, sound: None, octave: 4, muted: false, steps: [Step::Empty; STEP_COUNT] }
     }
 }
 
@@ -91,16 +92,20 @@ pub fn compile(pattern: &Pattern, skip_muted: bool) -> Result<(Kit, Vec<Event>),
     if combos.len() > STEPS_MAX_PADS {
         return Err(combos.len());
     }
-    let mut pads: Vec<Pad> = combos.into_iter().map(|(instrument, tweaks, voice, note)| Pad { instrument, note, tweaks, voice }).collect();
-    let filler = pads.last().cloned().unwrap_or(Pad { instrument: InstrumentId::Blip, note: 60, tweaks: Tweaks::default(), voice: None });
+    let mut pads: Vec<Pad> = combos.into_iter().map(|(instrument, tweaks, voice, note)| Pad { instrument, note, tweaks, voice, sound: None }).collect();
+    let filler = pads.last().cloned().unwrap_or(Pad { instrument: InstrumentId::Blip, note: 60, tweaks: Tweaks::default(), voice: None, sound: None });
     while pads.len() < STEPS_MAX_PADS {
-        pads.push(filler);
+        pads.push(filler.clone());
     }
     let ticks = step_ticks(pattern.steps_per_beat);
     let mut events = Vec::new();
     for track in pattern.tracks.iter().filter(|t| !skip_muted || !t.muted) {
         for (step, len, note) in track_runs(track) {
             let pad = pads.iter().position(|p| p.instrument == track.instrument && p.tweaks == track.tweaks && p.voice == track.voice && p.note == note).unwrap_or(0);
+            // Display name rides along; first writer wins on shared combos.
+            if pads[pad].sound.is_none() {
+                pads[pad].sound = track.sound.clone();
+            }
             events.push(Event { start: step as u32 * ticks, len: len as u32 * ticks, pad });
         }
     }
@@ -152,6 +157,7 @@ pub fn decompile_with_spb(kit: &Kit, events: &[Event], steps_per_beat: u32) -> O
         track.instrument = instrument;
         track.tweaks = tweaks;
         track.voice = voice;
+        track.sound = kit.pads.iter().find(|p| p.instrument == instrument && p.tweaks == tweaks && p.voice == voice).and_then(|p| p.sound.clone());
         track.octave = (notes[0].2 / 12) as i8 - 1;
         for (start, len, note) in notes {
             let step = (start / ticks) as usize;
@@ -169,12 +175,14 @@ pub fn decompile_with_spb(kit: &Kit, events: &[Event], steps_per_beat: u32) -> O
 mod tests {
     use super::*;
 
-    fn music(kit: &Kit, events: &[Event]) -> Vec<(u32, u32, InstrumentId, u8, Tweaks, Option<crate::engine::LayeredVoice>)> {
+    type MusicEvent = (u32, u32, InstrumentId, u8, Tweaks, Option<crate::engine::LayeredVoice>, Option<String>);
+
+    fn music(kit: &Kit, events: &[Event]) -> Vec<MusicEvent> {
         let mut out: Vec<_> = events
             .iter()
             .map(|e| {
                 let pad = &kit.pads[e.pad];
-                (e.start, e.len, pad.instrument, pad.note, pad.tweaks, pad.voice)
+                (e.start, e.len, pad.instrument, pad.note, pad.tweaks, pad.voice, pad.sound.clone())
             })
             .collect();
         out.sort_by_key(|m| (m.0, m.2 as u8, m.3, m.1));
@@ -231,7 +239,7 @@ mod tests {
 
     #[test]
     fn decompile_rejects_off_grid_overlap_and_overflow() {
-        let kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Blip, note: 80, tweaks: Tweaks::default(), voice: None }; 12] };
+        let kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Blip, note: 80, tweaks: Tweaks::default(), voice: None, sound: None }; 12] };
         assert!(decompile(&kit, &[Event { start: 10, len: 24, pad: 0 }]).is_none());
         assert_eq!(decompile(&kit, &[Event { start: 0, len: 12, pad: 0 }]).unwrap().steps_per_beat, 8);
         assert!(decompile(&kit, &[Event { start: 0, len: 24, pad: 0 }, Event { start: 12, len: 24, pad: 0 }]).is_none());
@@ -240,10 +248,10 @@ mod tests {
         assert!(decompile(&kit, &[Event { start: far, len: 24, pad: 0 }]).is_none());
         let mut pads = Vec::new();
         for i in 0..TRACK_COUNT + 1 {
-            pads.push(Pad { instrument: InstrumentId::ALL[i], note: 60, tweaks: Tweaks::default(), voice: None });
+            pads.push(Pad { instrument: InstrumentId::ALL[i], note: 60, tweaks: Tweaks::default(), voice: None, sound: None });
         }
         while pads.len() < 12 {
-            pads.push(pads[0]);
+            pads.push(pads[0].clone());
         }
         let kit_overflow = Kit { grid: [3, 4], pads };
         let events: Vec<Event> = (0..TRACK_COUNT as u32 + 1).map(|i| Event { start: i * 24, len: 24, pad: i as usize }).collect();
@@ -275,7 +283,7 @@ mod tests {
 
     #[test]
     fn empty_melody_decompiles_to_default_pattern() {
-        let kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Blip, note: 60, tweaks: Tweaks::default(), voice: None }; 12] };
+        let kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Blip, note: 60, tweaks: Tweaks::default(), voice: None, sound: None }; 12] };
         let pattern = decompile(&kit, &[]).unwrap();
         assert_eq!(pattern.steps_per_beat, 4);
         assert!(pattern.tracks.iter().all(|t| t.steps.iter().all(|s| *s == Step::Empty)));

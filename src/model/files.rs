@@ -160,7 +160,7 @@ pub fn load_sound(data_dir: &Path, name: &str) -> Result<(Pad, Vec<String>), Dat
     if file.version > FORMAT_VERSION {
         return Err(DataError::UnsupportedFileVersion { path, found: file.version });
     }
-    let mut pad = Pad { instrument: file.instrument, note: file.note, tweaks: file.tweaks, voice: file.voice };
+    let mut pad = Pad { instrument: file.instrument, note: file.note, tweaks: file.tweaks, voice: file.voice, sound: Some(name.to_string()) };
     let mut warnings = Vec::new();
     if pad.voice.is_none() {
         let (lo, hi) = pad.instrument.note_range();

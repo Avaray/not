@@ -86,10 +86,11 @@ pub fn steps_pattern(app: &App) -> Option<Pattern> {
     }
     for (t, track) in pattern.tracks.iter_mut().enumerate() {
         let empty = !track.steps.iter().any(|s| matches!(s, Step::Note(_)));
-        if empty && let Some((instrument, tweaks, voice)) = app.create.pending_voice[t] {
-            track.instrument = instrument;
-            track.tweaks = tweaks;
-            track.voice = voice;
+        if empty && let Some(pending) = app.create.pending_voice[t].clone() {
+            track.instrument = pending.instrument;
+            track.tweaks = pending.tweaks;
+            track.voice = pending.voice;
+            track.sound = pending.sound;
         }
     }
     Some(pattern)
@@ -229,7 +230,7 @@ pub fn piano_press(app: &mut App, key: char) {
     // Audition exactly one step so the preview matches the placed note.
     let gate_ms = app.create.open.as_ref().map(|open| (pattern::step_ticks(app.create.steps_res) as f32 * ms_per_tick(open.body.tempo)) as u32).unwrap_or(120);
     app.audio.release_pad(track_idx);
-    app.audio.tap_pad(track_idx, &Pad { instrument: track.instrument, note: pitch, tweaks: track.tweaks, voice: track.voice }, gate_ms);
+    app.audio.tap_pad(track_idx, &Pad { instrument: track.instrument, note: pitch, tweaks: track.tweaks, voice: track.voice, sound: track.sound.clone() }, gate_ms);
     if audition_only(key) {
         return;
     }
@@ -395,7 +396,7 @@ pub fn open_track_editor(app: &mut App) {
         Step::Note(note) => note,
         _ => (12 * (app.create.steps_octave[track_idx] as i16 + 1)).clamp(0, 127) as u8,
     };
-    let source = Pad { instrument: track.instrument, note: hear, tweaks: track.tweaks, voice: track.voice };
+    let source = Pad { instrument: track.instrument, note: hear, tweaks: track.tweaks, voice: track.voice, sound: track.sound.clone() };
     app.create.editor = Some(VoiceEditor::open(track_idx, &source));
 }
 
@@ -403,18 +404,24 @@ pub fn open_track_editor(app: &mut App) {
 /// The audition pitch is never written to the steps. Returns false (with a
 /// status message) to keep the editor open when the voice cannot apply.
 pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) -> bool {
-    let voice = editor.to_pad();
+    apply_track_pad(app, track_idx, &editor.to_pad())
+}
+
+/// Apply a voice pad to a track (from the editor or the track menu).
+/// The audition pitch is never written to the steps. Returns false (with a
+/// status message) when the voice cannot apply.
+pub fn apply_track_pad(app: &mut App, track_idx: usize, voice: &Pad) -> bool {
     let Some(mut pattern) = steps_pattern(app) else {
         app.status("off-grid content — Tracker only");
         return false;
     };
     let track = &pattern.tracks[track_idx];
-    if track.instrument == voice.instrument && track.tweaks == voice.tweaks && track.voice == voice.voice {
+    if track.instrument == voice.instrument && track.tweaks == voice.tweaks && track.voice == voice.voice && track.sound == voice.sound {
         return true;
     }
     // Empty tracks have no pads to hold a voice: park it until the first note.
     if !track.steps.iter().any(|s| matches!(s, Step::Note(_))) {
-        app.create.pending_voice[track_idx] = Some((voice.instrument, voice.tweaks, voice.voice));
+        app.create.pending_voice[track_idx] = Some(voice.clone());
         app.status(format!("TR{} voice set — write a note to use it", track_idx + 1));
         return true;
     }
@@ -435,6 +442,7 @@ pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) 
     track.instrument = voice.instrument;
     track.tweaks = voice.tweaks;
     track.voice = voice.voice;
+    track.sound = voice.sound.clone();
     app.create.pending_voice[track_idx] = None;
     if apply_pattern(app, &pattern) {
         app.audio.clear_cache();

@@ -210,7 +210,7 @@ mod tests {
     }
 
     fn pad() -> Pad {
-        Pad { instrument: InstrumentId::Blip, note: 80, tweaks: Tweaks::default(), voice: None }
+        Pad { instrument: InstrumentId::Blip, note: 80, tweaks: Tweaks::default(), voice: None, sound: None }
     }
 
     #[test]

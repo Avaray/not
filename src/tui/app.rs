@@ -346,7 +346,7 @@ impl App {
                 self.status("off-grid timing — Tracker view");
             }
         }
-        self.create.pending_voice = [None; crate::model::pattern::TRACK_COUNT];
+        self.create.pending_voice = std::array::from_fn(|_| None);
         self.create.studio.voice_row = 0;
         self.audio.clear_cache();
         self.view = View::Create;
@@ -372,7 +372,7 @@ impl App {
         self.create.steps_mute = [false; crate::model::pattern::TRACK_COUNT];
         self.create.steps_octave = [4; crate::model::pattern::TRACK_COUNT];
         self.create.tracks_visible = 4;
-        self.create.pending_voice = [None; crate::model::pattern::TRACK_COUNT];
+        self.create.pending_voice = std::array::from_fn(|_| None);
         self.create.studio.voice_row = 0;
         self.status(format!("new melody '{name}' (Ctrl+S to save)"));
     }
@@ -565,7 +565,7 @@ impl App {
     }
 
     fn load_pad(&self, name: &str, factory: bool) -> Option<Pad> {
-        if factory { self.factory.sounds.get(name).map(|sound| Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice }) } else { load_sound(&self.data_dir, name).map(|(pad, _)| pad).ok() }
+        if factory { self.factory.sounds.get(name).map(|sound| Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice, sound: Some(name.to_string()) }) } else { load_sound(&self.data_dir, name).map(|(pad, _)| pad).ok() }
     }
 
     pub fn load_sound_into_editor(&mut self, editor: &crate::tui::voice::VoiceEditor, name: &str, factory: bool) {
@@ -609,7 +609,7 @@ impl App {
 
     pub fn copy_factory_sound(&mut self, factory: &str, name: &str) {
         let Some(sound) = self.factory.sounds.get(factory).cloned() else { return };
-        let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice };
+        let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice, sound: None };
         match save_sound(&self.data_dir, name, &pad) {
             Ok(()) => self.status(format!("sound '{name}' saved")),
             Err(error) => self.status(format!("cannot save: {error}")),

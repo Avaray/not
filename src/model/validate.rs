@@ -28,7 +28,7 @@ pub fn is_valid_name(name: &str) -> bool {
 }
 
 pub fn default_pad() -> Pad {
-    Pad { instrument: InstrumentId::Blip, note: 84, tweaks: Tweaks::default(), voice: None }
+    Pad { instrument: InstrumentId::Blip, note: 84, tweaks: Tweaks::default(), voice: None, sound: None }
 }
 
 fn clamped<T: PartialOrd + Copy>(value: T, min: T, max: T, what: &str, warnings: &mut Vec<String>) -> T {
@@ -121,6 +121,10 @@ pub fn sanitize_kit(kit: &mut Kit, warnings: &mut Vec<String>) {
         sanitize_tweaks(&mut pad.tweaks, &format!("pad {i}"), warnings);
         if let Some(voice) = pad.voice.as_mut() {
             sanitize_voice(voice, &format!("pad {i} voice"), warnings);
+        }
+        if pad.sound.as_ref().is_some_and(|s| !is_valid_name(s)) {
+            warnings.push(format!("pad {i} sound name cleared"));
+            pad.sound = None;
         }
     }
 }

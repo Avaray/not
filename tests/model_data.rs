@@ -6,7 +6,7 @@ fn demo_kit() -> Kit {
         .map(|i| {
             let instrument = InstrumentId::ALL[i % InstrumentId::ALL.len()];
             let (lo, hi) = instrument.note_range();
-            Pad { instrument, note: 60.clamp(lo, hi), tweaks: Tweaks::default(), voice: None }
+            Pad { instrument, note: 60.clamp(lo, hi), tweaks: Tweaks::default(), voice: None, sound: None }
         })
         .collect();
     Kit { grid: [3, 4], pads }
@@ -200,7 +200,7 @@ fn custom_voice_survives_save_load() {
     let dir = std::env::temp_dir().join(format!("not-test-v2-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let voice = LayeredVoice { main: VoiceParams { fm_ratio: 1.5, fm_index: 2.5, ..VoiceParams::default() }, sub: None };
-    let pad = Pad { instrument: InstrumentId::Bell, note: 69, tweaks: Tweaks::default(), voice: Some(voice) };
+    let pad = Pad { instrument: InstrumentId::Bell, note: 69, tweaks: Tweaks::default(), voice: Some(voice), sound: None };
     save_sound(&dir, "custom", &pad).unwrap();
     let (back, warnings) = load_sound(&dir, "custom").unwrap();
     assert!(warnings.is_empty(), "unexpected warnings: {warnings:?}");
@@ -226,14 +226,14 @@ fn sanitize_clamps_unstable_custom_voice() {
 fn custom_voice_pads_skip_instrument_note_clamp() {
     let voice = LayeredVoice { main: VoiceParams { fm_ratio: 1.0, ..VoiceParams::default() }, sub: None };
     // Kick range is 24-55; a custom voice must keep note 60 intact.
-    let mut kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Kick, note: 60, tweaks: Tweaks::default(), voice: Some(voice) }; 12] };
+    let mut kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Kick, note: 60, tweaks: Tweaks::default(), voice: Some(voice), sound: None }; 12] };
     let mut warnings = Vec::new();
     sanitize_kit(&mut kit, &mut warnings);
     assert!(warnings.is_empty(), "unexpected warnings: {warnings:?}");
     assert_eq!(kit.pads[0].note, 60);
     assert!(check_pad_strict("custom", &kit.pads[0]).is_empty());
     // ...while a classic pad still clamps.
-    let mut kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Kick, note: 60, tweaks: Tweaks::default(), voice: None }; 12] };
+    let mut kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Kick, note: 60, tweaks: Tweaks::default(), voice: None, sound: None }; 12] };
     sanitize_kit(&mut kit, &mut warnings);
     assert_eq!(kit.pads[0].note, 55);
 }

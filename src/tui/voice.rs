@@ -77,6 +77,8 @@ pub struct VoiceEditor {
     /// Custom voice carried from the edited pad; cleared when the user picks
     /// a different instrument (the custom params would override it silently).
     pub voice: Option<crate::engine::LayeredVoice>,
+    /// Source sound name (display only); cleared together with the voice.
+    pub sound: Option<String>,
 }
 
 impl VoiceEditor {
@@ -84,7 +86,7 @@ impl VoiceEditor {
         // Cursor follows the instrument: opening on row 0 would silently switch
         // (and clear a custom voice) on the first Up/Down press.
         let row = InstrumentId::ALL.iter().position(|id| *id == source.instrument).unwrap_or(0);
-        Self { track, instrument: source.instrument, note: source.note, note_text: note_name(source.note), knobs: [source.tweaks.level, source.tweaks.brightness, source.tweaks.decay, source.tweaks.detune, source.tweaks.grit, source.tweaks.pan, source.tweaks.reso], row, knobs_open: false, voice: source.voice }
+        Self { track, instrument: source.instrument, note: source.note, note_text: note_name(source.note), knobs: [source.tweaks.level, source.tweaks.brightness, source.tweaks.decay, source.tweaks.detune, source.tweaks.grit, source.tweaks.pan, source.tweaks.reso], row, knobs_open: false, voice: source.voice, sound: source.sound.clone() }
     }
 
     fn rows(&self) -> Vec<EditorRow> {
@@ -101,7 +103,7 @@ impl VoiceEditor {
     }
 
     pub fn to_pad(&self) -> Pad {
-        Pad { instrument: self.instrument, note: self.note, tweaks: crate::model::Tweaks { level: self.knobs[0], brightness: self.knobs[1], decay: self.knobs[2], detune: self.knobs[3], grit: self.knobs[4], pan: self.knobs[5], reso: self.knobs[6] }, voice: self.voice }
+        Pad { instrument: self.instrument, note: self.note, tweaks: crate::model::Tweaks { level: self.knobs[0], brightness: self.knobs[1], decay: self.knobs[2], detune: self.knobs[3], grit: self.knobs[4], pan: self.knobs[5], reso: self.knobs[6] }, voice: self.voice, sound: self.sound.clone() }
     }
 }
 
@@ -151,6 +153,7 @@ pub fn handle_editor_key(app: &mut App, editor: &mut VoiceEditor, key: KeyEvent)
         if id != editor.instrument {
             editor.instrument = id;
             editor.voice = None;
+            editor.sound = None;
             apply_live(app, editor);
         }
     }
@@ -211,7 +214,12 @@ pub fn render_editor(frame: &mut Frame, area: Rect, editor: &VoiceEditor) {
     let start = editor.row.saturating_sub(visible.saturating_sub(1)).min(rows.len().saturating_sub(visible));
     let more_above = start > 0;
     let more_below = start + visible < rows.len();
-    let mut lines = vec![Line::from(format!(" Track TR{} voice{}  (l load, s save, k knobs, x discard){}{}", editor.track + 1, if editor.voice.is_some() { " [custom]" } else { "" }, if more_above { " ↑" } else { "" }, if more_below { " ↓" } else { "" }))];
+    let tag = match (&editor.sound, editor.voice.is_some()) {
+        (Some(name), _) => format!(" [{name}]"),
+        (None, true) => " [custom]".to_string(),
+        (None, false) => String::new(),
+    };
+    let mut lines = vec![Line::from(format!(" Track TR{} voice{tag}  (l load, s save, k knobs, x discard){}{}", editor.track + 1, if more_above { " ↑" } else { "" }, if more_below { " ↓" } else { "" }))];
     for (i, row) in rows.iter().enumerate().skip(start).take(visible) {
         let style: Style = if i == editor.row { palette::selected() } else { Style::default() };
         let line = match row {

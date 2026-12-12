@@ -55,7 +55,7 @@ pub struct CreateState {
     pub last_piano: Option<(char, std::time::Instant)>,
     pub tracks_visible: usize,
     /// Voice picked for an empty track, until its first note lands in the kit.
-    pub pending_voice: [Option<(crate::model::InstrumentId, crate::model::Tweaks, Option<crate::engine::LayeredVoice>)>; TRACK_COUNT],
+    pub pending_voice: [Option<crate::model::Pad>; TRACK_COUNT],
 }
 
 impl Default for UndoStack<MelodyBody> {
@@ -89,7 +89,7 @@ impl Default for CreateState {
             studio: super::studio::StudioState::default(),
             last_piano: None,
             tracks_visible: TRACK_COUNT,
-            pending_voice: [None; TRACK_COUNT],
+            pending_voice: std::array::from_fn(|_| None),
         }
     }
 }

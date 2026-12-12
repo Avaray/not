@@ -165,7 +165,7 @@ fn default_grid() -> [u32; 2] {
     [3, 4]
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Pad {
     pub instrument: InstrumentId,
     pub note: u8,
@@ -175,6 +175,9 @@ pub struct Pad {
     /// instrument params. Tweaks apply on top either way.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub voice: Option<crate::engine::LayeredVoice>,
+    /// Source sound name (display only; the voice is a copy, not a reference).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sound: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
