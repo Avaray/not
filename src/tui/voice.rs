@@ -81,7 +81,10 @@ pub struct VoiceEditor {
 
 impl VoiceEditor {
     pub fn open(track: usize, source: &Pad) -> Self {
-        Self { track, instrument: source.instrument, note: source.note, note_text: note_name(source.note), knobs: [source.tweaks.level, source.tweaks.brightness, source.tweaks.decay, source.tweaks.detune, source.tweaks.grit, source.tweaks.pan, source.tweaks.reso], row: 0, knobs_open: false, voice: source.voice }
+        // Cursor follows the instrument: opening on row 0 would silently switch
+        // (and clear a custom voice) on the first Up/Down press.
+        let row = InstrumentId::ALL.iter().position(|id| *id == source.instrument).unwrap_or(0);
+        Self { track, instrument: source.instrument, note: source.note, note_text: note_name(source.note), knobs: [source.tweaks.level, source.tweaks.brightness, source.tweaks.decay, source.tweaks.detune, source.tweaks.grit, source.tweaks.pan, source.tweaks.reso], row, knobs_open: false, voice: source.voice }
     }
 
     fn rows(&self) -> Vec<EditorRow> {

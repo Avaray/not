@@ -418,10 +418,13 @@ pub fn apply_track_voice(app: &mut App, track_idx: usize, editor: &VoiceEditor) 
         app.status(format!("TR{} voice set — write a note to use it", track_idx + 1));
         return true;
     }
-    let (lo, hi) = voice.instrument.note_range();
-    if track.steps.iter().any(|s| matches!(s, Step::Note(n) if *n < lo || *n > hi)) {
-        app.status(format!("track notes out of {} range ({}-{}) — z/x octave first", voice.instrument.as_str(), note_name(lo), note_name(hi)));
-        return false;
+    // Custom voices render any MIDI note; only baked-in instruments keep a range.
+    if voice.voice.is_none() {
+        let (lo, hi) = voice.instrument.note_range();
+        if track.steps.iter().any(|s| matches!(s, Step::Note(n) if *n < lo || *n > hi)) {
+            app.status(format!("track notes out of {} range ({}-{}) — z/x octave first", voice.instrument.as_str(), note_name(lo), note_name(hi)));
+            return false;
+        }
     }
     let clash = pattern.tracks.iter().enumerate().position(|(i, t)| i != track_idx && t.steps.iter().any(|s| matches!(s, Step::Note(_))) && t.instrument == voice.instrument && t.tweaks == voice.tweaks && t.voice == voice.voice);
     if let Some(other) = clash {

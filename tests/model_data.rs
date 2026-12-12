@@ -223,6 +223,22 @@ fn sanitize_clamps_unstable_custom_voice() {
 }
 
 #[test]
+fn custom_voice_pads_skip_instrument_note_clamp() {
+    let voice = LayeredVoice { main: VoiceParams { fm_ratio: 1.0, ..VoiceParams::default() }, sub: None };
+    // Kick range is 24-55; a custom voice must keep note 60 intact.
+    let mut kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Kick, note: 60, tweaks: Tweaks::default(), voice: Some(voice) }; 12] };
+    let mut warnings = Vec::new();
+    sanitize_kit(&mut kit, &mut warnings);
+    assert!(warnings.is_empty(), "unexpected warnings: {warnings:?}");
+    assert_eq!(kit.pads[0].note, 60);
+    assert!(check_pad_strict("custom", &kit.pads[0]).is_empty());
+    // ...while a classic pad still clamps.
+    let mut kit = Kit { grid: [3, 4], pads: vec![Pad { instrument: InstrumentId::Kick, note: 60, tweaks: Tweaks::default(), voice: None }; 12] };
+    sanitize_kit(&mut kit, &mut warnings);
+    assert_eq!(kit.pads[0].note, 55);
+}
+
+#[test]
 fn corrupt_inputs_never_panic() {
     let mut state: u64 = 0x12345678;
     let mut next = || {

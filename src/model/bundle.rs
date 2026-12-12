@@ -153,9 +153,11 @@ pub fn check_kit_strict(name: &str, kit: &Kit) -> Vec<String> {
 
 pub fn check_pad_strict(name: &str, pad: &Pad) -> Vec<String> {
     let mut problems = Vec::new();
-    let (lo, hi) = pad.instrument.note_range();
-    if pad.note < lo || pad.note > hi {
-        problems.push(format!("{name} note {} outside {}..={hi} for {}", pad.note, lo, pad.instrument.as_str()));
+    if pad.voice.is_none() {
+        let (lo, hi) = pad.instrument.note_range();
+        if pad.note < lo || pad.note > hi {
+            problems.push(format!("{name} note {} outside {}..={hi} for {}", pad.note, lo, pad.instrument.as_str()));
+        }
     }
     for (key, value) in [("level", pad.tweaks.level), ("brightness", pad.tweaks.brightness), ("decay", pad.tweaks.decay), ("detune", pad.tweaks.detune), ("grit", pad.tweaks.grit)] {
         if value > TWEAK_MAX {

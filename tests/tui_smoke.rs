@@ -568,7 +568,8 @@ fn steps_track_editor_applies_voice_with_undo() {
     app.open_melody_by_name("demo");
     app.handle_key(key(KeyCode::Enter));
     assert_eq!(app.create.editor.as_ref().unwrap().track, 0);
-    for _ in 0..8 {
+    // Cursor opens on the track instrument (bell, row 1); Down x7 reaches square.
+    for _ in 0..7 {
         app.handle_key(key(KeyCode::Down));
     }
     app.handle_key(key(KeyCode::Esc));
@@ -590,17 +591,18 @@ fn steps_track_editor_blocks_bad_voice() {
     seed_demo(&dir);
     app.open_melody_by_name("demo");
     app.handle_key(key(KeyCode::Enter));
-    for _ in 0..3 {
+    // Cursor opens on bell (row 1): Down x2 reaches kick (out of range for note 88).
+    for _ in 0..2 {
         app.handle_key(key(KeyCode::Down));
     }
     app.handle_key(key(KeyCode::Esc));
     assert!(app.create.editor.is_some(), "out-of-range voice must keep the editor open");
     let message = app.status_msg.as_ref().map(|(m, _)| m.clone()).unwrap_or_default();
     assert!(message.contains("range"), "got: {message}");
-    for _ in 0..2 {
+    // Up x3 reaches blip (row 0), which TR2 already uses.
+    for _ in 0..3 {
         app.handle_key(key(KeyCode::Up));
     }
-    app.handle_key(key(KeyCode::Up));
     app.handle_key(key(KeyCode::Esc));
     assert!(app.create.editor.is_some(), "clashing voice must keep the editor open");
     let message = app.status_msg.as_ref().map(|(m, _)| m.clone()).unwrap_or_default();

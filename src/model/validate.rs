@@ -112,9 +112,12 @@ pub fn sanitize_kit(kit: &mut Kit, warnings: &mut Vec<String>) {
         warnings.push(format!("kit padded to {expected} pads"));
     }
     for (i, pad) in kit.pads.iter_mut().enumerate() {
-        let (lo, hi) = pad.instrument.note_range();
-        let note = clamped(pad.note, lo, hi, &format!("pad {i} note"), warnings);
-        pad.note = note;
+        // Custom voices play the full MIDI range; the fallback id is only a label.
+        if pad.voice.is_none() {
+            let (lo, hi) = pad.instrument.note_range();
+            let note = clamped(pad.note, lo, hi, &format!("pad {i} note"), warnings);
+            pad.note = note;
+        }
         sanitize_tweaks(&mut pad.tweaks, &format!("pad {i}"), warnings);
         if let Some(voice) = pad.voice.as_mut() {
             sanitize_voice(voice, &format!("pad {i} voice"), warnings);

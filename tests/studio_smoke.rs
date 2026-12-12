@@ -863,3 +863,40 @@ fn pending_voice_sticks_to_empty_track() {
     assert_eq!(pattern.tracks[0].instrument.as_str(), "bell");
     assert!(app.create.pending_voice[0].is_none());
 }
+
+#[test]
+fn custom_voice_applies_outside_fallback_range() {
+    use not::model::{InstrumentId, Pad};
+    use not::tui::voice::VoiceEditor;
+    let mut app = test_app("custom-range");
+    open_new(&mut app, "r");
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    assert!(has_note(&app, 0));
+    // zelda-bomb falls back to kick (24-55); the track note must sit outside it.
+    let note = steps::steps_pattern(&app).unwrap().tracks[0].steps.iter().find_map(|s| match s {
+        Step::Note(n) => Some(*n),
+        _ => None,
+    });
+    assert_eq!(note, Some(60));
+    let sound = app.factory.sounds.get("zelda-bomb").unwrap().clone();
+    let pad = Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice };
+    let editor = VoiceEditor::open(0, &pad);
+    // Cursor follows the loaded instrument instead of sitting on row 0.
+    let kick_row = InstrumentId::ALL.iter().position(|id| *id == sound.instrument).unwrap();
+    assert_eq!(editor.row, kick_row);
+    assert!(steps::apply_track_voice(&mut app, 0, &editor), "setup must apply: {}", status(&app));
+    let pattern = steps::steps_pattern(&app).unwrap();
+    assert!(pattern.tracks[0].voice.is_some(), "custom voice must stick to the track");
+}
+
+#[test]
+fn factory_sound_names_list_sorted() {
+    let app = test_app("sorted-sounds");
+    let (names, factory) = app.all_sound_names();
+    let factory_names: Vec<&String> = names.iter().zip(factory.iter()).filter(|(_, f)| **f).map(|(n, _)| n).collect();
+    assert!(factory_names.len() > 100);
+    let mut sorted = factory_names.clone();
+    sorted.sort();
+    assert_eq!(factory_names, sorted);
+}

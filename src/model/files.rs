@@ -162,10 +162,12 @@ pub fn load_sound(data_dir: &Path, name: &str) -> Result<(Pad, Vec<String>), Dat
     }
     let mut pad = Pad { instrument: file.instrument, note: file.note, tweaks: file.tweaks, voice: file.voice };
     let mut warnings = Vec::new();
-    let (lo, hi) = pad.instrument.note_range();
-    if pad.note < lo || pad.note > hi {
-        warnings.push(format!("note clamped to {}..={hi}", lo));
-        pad.note = pad.note.clamp(lo, hi);
+    if pad.voice.is_none() {
+        let (lo, hi) = pad.instrument.note_range();
+        if pad.note < lo || pad.note > hi {
+            warnings.push(format!("note clamped to {}..={hi}", lo));
+            pad.note = pad.note.clamp(lo, hi);
+        }
     }
     sanitize_tweaks(&mut pad.tweaks, "sound", &mut warnings);
     if let Some(voice) = pad.voice.as_mut() {
