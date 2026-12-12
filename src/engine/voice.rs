@@ -6,7 +6,7 @@ pub fn render_note(params: &VoiceParams, freq: f32, note_sec: f32, sample_rate: 
     let sr = sample_rate as f32;
     let attack = params.attack_ms.max(2.0) / 1000.0;
     let release = params.release_ms.max(5.0) / 1000.0;
-    let tail = release * 4.0 + params.delay_ms / 1000.0 * 2.0 + params.verb_mix * 0.5 + 0.02;
+    let tail = release * 4.0 + params.delay_ms / 1000.0 * (2.0 + 6.0 * params.delay_fb.clamp(0.0, 0.9)) + params.verb_mix * 0.8 + 0.02;
     let total = (note_sec + tail).min(NOTE_MAX_SEC);
     let n = ((total * sr) as usize).max(1);
     let mut out = vec![[0.0; 2]; n];

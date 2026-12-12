@@ -202,6 +202,24 @@ fn decay_knob_scales_sustain_and_is_neutral_at_50() {
 }
 
 #[test]
+fn delay_and_reverb_tails_decay_before_the_end_fade() {
+    // Tails must die out on their own; the 10 ms end fade only removes clicks.
+    let dub = instrument_params(InstrumentId::Dub);
+    let verb_bell = VoiceParams { verb_mix: 0.25, ..instrument_params(InstrumentId::Bell) };
+    for (name, params) in [("dub", dub), ("verb-bell", verb_bell)] {
+        let buf = render_note(&params, 440.0, 0.3, RATE, 7);
+        let peak = buf.iter().map(|f| f[0].abs().max(f[1].abs())).fold(0.0f32, f32::max);
+        assert!(peak > 0.01, "{name}: render too quiet to judge tails");
+        let fade = (0.01 * RATE as f32) as usize;
+        let probe = &buf[..buf.len() - fade];
+        let window = (0.05 * RATE as f32) as usize;
+        let tail = &probe[probe.len().saturating_sub(window)..];
+        let ratio = rms(tail) / peak;
+        assert!(ratio < 0.01, "{name}: tail still hot before end fade (ratio {ratio:.4})");
+    }
+}
+
+#[test]
 fn pan_and_reso_knobs_map_to_params() {
     let base = instrument_params(InstrumentId::Blip);
     let neutral = apply_tweaks(&base, &Tweaks::default());
