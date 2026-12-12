@@ -8,11 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Synth engine expansion: sub-layers, NES-style LFSR noise (long/short metallic), separate FM index decay, split noise filter path, true bitcrusher downsampling, and per-voice mono.
+- Format v2: pads and sounds can embed a full custom `voice` (sparse `LayeredVoice`); older files keep loading and importing.
+- Factory library grown to 220 melodies and 203 sounds: NES pack (Mario, Zelda, Mega Man 2) plus batches 2–6 (Streets of Rage 2, Donkey Kong Country 2, Super Metroid, Chrono Trigger, Final Fantasy VI–IX, Undertale, NieR: Automata, Journey, Golden Sun, Mother 3, Aria of Sorrow, Metroid Fusion, Mario & Luigi, Minish Cap, Pokémon).
 - Track menu gains a `Sound` row showing the loaded library sound; picking one applies it straight to the track, by keyboard or mouse.
 - Tracks remember the loaded sound name (Voice panel and track menu); picking from the voice editor applies and closes at once.
 - Mouse-wheel scrolling in list popups and in the Manager/Library lists.
+- Windows ARM64 release binary.
 
 ### Fixed
+- Delay and reverb tails ring out instead of cutting at release.
+- List popups scroll correctly with large sound libraries (position title, PgUp/Dn/Home/End).
+- Custom voices ignore the fallback instrument note range and play the full MIDI range.
+- Quit keys (Ctrl+C/Q) escape open modals; the voice editor gains `x` discard.
 - List clicks map through the scroll offset, so a click after scrolling selects the row under the cursor.
 
 ## [0.1.0] - 2026-12-12
