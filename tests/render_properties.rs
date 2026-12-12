@@ -86,7 +86,7 @@ fn chan_rms(buf: &[[f32; 2]], ch: usize) -> f32 {
 
 #[test]
 fn pitch_drop_polarity_changes_sound() {
-    let base = instrument_params(InstrumentId::Blip);
+    let base = instrument_params(InstrumentId::Blip).main;
     let mut down = base;
     down.pitch_drop_st = 12.0;
     let mut up = base;
@@ -100,9 +100,9 @@ fn pitch_drop_polarity_changes_sound() {
 
 #[test]
 fn pan_moves_energy_between_channels() {
-    let mut hard_left = instrument_params(InstrumentId::Square);
+    let mut hard_left = instrument_params(InstrumentId::Square).main;
     hard_left.pan = -1.0;
-    let mut hard_right = instrument_params(InstrumentId::Square);
+    let mut hard_right = instrument_params(InstrumentId::Square).main;
     hard_right.pan = 1.0;
     let a = render_note(&hard_left, 440.0, 0.3, RATE, 9);
     let b = render_note(&hard_right, 440.0, 0.3, RATE, 9);
@@ -146,7 +146,7 @@ fn new_voice_params_change_output() {
         ("chorus", InstrumentId::Bell, Box::new(|p| p.chorus_mix = 0.4)),
     ];
     for (name, id, tweak) in cases {
-        let base = instrument_params(id);
+        let base = instrument_params(id).main;
         let mut altered = base;
         tweak(&mut altered);
         let a = render_note(&base, 440.0, 0.4, RATE, 11);
@@ -181,7 +181,7 @@ fn master_bus_makeup_raises_quiet_signal() {
 
 #[test]
 fn decay_knob_scales_sustain_and_is_neutral_at_50() {
-    let base = instrument_params(InstrumentId::Square);
+    let base = instrument_params(InstrumentId::Square).main;
     let neutral = apply_tweaks(&base, &Tweaks::default());
     assert_eq!(neutral.sustain_level, base.sustain_level);
     assert_eq!(neutral.decay_ms, base.decay_ms);
@@ -204,8 +204,8 @@ fn decay_knob_scales_sustain_and_is_neutral_at_50() {
 #[test]
 fn delay_and_reverb_tails_decay_before_the_end_fade() {
     // Tails must die out on their own; the 10 ms end fade only removes clicks.
-    let dub = instrument_params(InstrumentId::Dub);
-    let verb_bell = VoiceParams { verb_mix: 0.25, ..instrument_params(InstrumentId::Bell) };
+    let dub = instrument_params(InstrumentId::Dub).main;
+    let verb_bell = VoiceParams { verb_mix: 0.25, ..instrument_params(InstrumentId::Bell).main };
     for (name, params) in [("dub", dub), ("verb-bell", verb_bell)] {
         let buf = render_note(&params, 440.0, 0.3, RATE, 7);
         let peak = buf.iter().map(|f| f[0].abs().max(f[1].abs())).fold(0.0f32, f32::max);
@@ -219,9 +219,152 @@ fn delay_and_reverb_tails_decay_before_the_end_fade() {
     }
 }
 
+/// Mean absolute sample-to-sample jump: a crude brightness meter.
+fn hf_energy(buf: &[[f32; 2]]) -> f32 {
+    buf.windows(2).map(|w| (w[1][0] - w[0][0]).abs()).sum::<f32>() / buf.len() as f32
+}
+
+#[test]
+fn vibrato_depth_is_measured_in_cents() {
+    // One octave of vibrato: the peak must read ~880 Hz, the trough ~220 Hz.
+    let p = VoiceParams { vibrato_cents: 1200.0, vibrato_rate_hz: 5.0, vibrato_delay_ms: 0.0, attack_ms: 1.0, sustain_level: 1.0, release_ms: 10.0, ..VoiceParams::default() };
+    let buf = render_note(&p, 440.0, 0.5, RATE, 7);
+    let freq_at = |t: f32| {
+        let c = (t * RATE as f32) as usize;
+        let w = (0.015 * RATE as f32) as usize;
+        let mut crosses = vec![];
+        for i in c.saturating_sub(w)..(c + w).min(buf.len() - 1) {
+            if buf[i][0] <= 0.0 && buf[i + 1][0] > 0.0 {
+                crosses.push(i);
+            }
+        }
+        assert!(crosses.len() >= 2, "no zero crossings near t={t}");
+        let gaps: Vec<usize> = crosses.windows(2).map(|w| w[1] - w[0]).collect();
+        RATE as f32 / (gaps.iter().sum::<usize>() as f32 / gaps.len() as f32)
+    };
+    let peak = freq_at(0.25); // vibrato sine at +1, ramp finished
+    let trough = freq_at(0.35); // vibrato sine at -1
+    assert!((peak - 880.0).abs() < 90.0, "vibrato peak reads {peak:.0} Hz, want ~880");
+    assert!((trough - 220.0).abs() < 30.0, "vibrato trough reads {trough:.0} Hz, want ~220");
+}
+
+#[test]
+fn chirp_keeps_accepted_sound_via_staged_vibrato_value() {
+    // 200 pre-fix units were semitones in disguise; the same sound is 20000 cents.
+    let p = instrument_params(InstrumentId::Chirp).main;
+    assert_eq!(p.vibrato_cents, 20_000.0);
+    let buf = render_note(&p, 880.0, 0.4, RATE, 3);
+    assert_clean("chirp", &buf);
+}
+
+#[test]
+fn sub_layer_stacks_optional_second_voice() {
+    let mut v = instrument_params(InstrumentId::Square);
+    assert!(v.sub.is_none());
+    let solo = render_layered(&v, 440.0, 0.3, RATE, 5);
+    assert_eq!(solo, render_note(&v.main, 440.0, 0.3, RATE, 5), "voice without sub must equal plain render");
+    let mut sub_params = v.main;
+    sub_params.osc_a = OscKind::Sine;
+    v.sub = Some(SubLayer { params: sub_params, offset_ms: 0.0, level: 0.5 });
+    let stacked = render_layered(&v, 440.0, 0.3, RATE, 5);
+    assert_ne!(solo, stacked, "sub layer must change the render");
+    assert!(rms(&stacked) > rms(&solo), "unison sine layer must add energy");
+    let mut capped = stacked.clone();
+    limit(&mut capped, RATE);
+    assert_clean("sublayer", &capped);
+    v.sub.as_mut().unwrap().offset_ms = 30.0;
+    let flammed = render_layered(&v, 440.0, 0.3, RATE, 5);
+    assert_ne!(stacked, flammed, "sub offset must delay the layer");
+    assert!(flammed.len() >= stacked.len(), "offset must not truncate the render");
+}
+
+#[test]
+fn fm_index_decay_is_independent_from_amp() {
+    let mut bright = instrument_params(InstrumentId::Bell).main;
+    bright.decay_ms = 5000.0;
+    bright.sustain_level = 1.0;
+    bright.release_ms = 200.0;
+    bright.delay_mix = 0.0;
+    bright.fm_decay_ms = 30.0;
+    bright.fm_sustain = 0.0;
+    let mut legacy = bright;
+    legacy.fm_decay_ms = 0.0; // legacy: index follows the amp envelope
+    let a = render_note(&bright, 440.0, 0.5, RATE, 7);
+    let b = render_note(&legacy, 440.0, 0.5, RATE, 7);
+    assert_ne!(a, b);
+    let (s, e) = ((0.3 * RATE as f32) as usize, (0.45 * RATE as f32) as usize);
+    assert!(rms(&a[s..e]) > 0.01, "test window must not be silent");
+    assert!(hf_energy(&a[s..e]) < hf_energy(&b[s..e]), "fast FM decay must mellow the tail");
+}
+
+#[test]
+fn lfsr_noise_is_periodic_unlike_white() {
+    let mk = |kind| VoiceParams { tone_mix: 0.0, noise_mix: 1.0, noise_decay_ms: 5000.0, noise_sustain: 1.0, noise_kind: kind, sustain_level: 1.0, release_ms: 10.0, ..VoiceParams::default() };
+    let short = render_note(&mk(NoiseKind::LfsrShort), 440.0, 0.3, RATE, 7);
+    let white = render_note(&mk(NoiseKind::White), 440.0, 0.3, RATE, 7);
+    let long = render_note(&mk(NoiseKind::LfsrLong), 440.0, 0.3, RATE, 7);
+    assert_ne!(short, white);
+    assert_ne!(long, white);
+    assert_eq!(long, render_note(&mk(NoiseKind::LfsrLong), 440.0, 0.3, RATE, 7), "LFSR must be deterministic");
+    // Normalized autocorrelation at the NES short-mode period (93 samples).
+    let ac = |buf: &[[f32; 2]], lag: usize| {
+        let n = buf.len() - lag;
+        let (mut num, mut den) = (0.0, 0.0);
+        for i in 0..n {
+            num += buf[i][0] * buf[i + lag][0];
+            den += buf[i][0] * buf[i][0];
+        }
+        num / den
+    };
+    assert!(ac(&short, 93) > 0.9, "short LFSR must repeat every 93 samples");
+    assert!(ac(&white, 93).abs() < 0.1, "white noise must not correlate at lag 93");
+}
+
+#[test]
+fn crush_rate_holds_samples_between_steps() {
+    let mut stepped = instrument_params(InstrumentId::Blip).main;
+    stepped.crush_rate_hz = 1000.0;
+    let a = render_note(&stepped, 440.0, 0.3, RATE, 7);
+    stepped.crush_rate_hz = 0.0;
+    let b = render_note(&stepped, 440.0, 0.3, RATE, 7);
+    assert_ne!(a, b);
+    let flat = |buf: &[[f32; 2]]| buf.windows(2).filter(|w| w[0][0] == w[1][0]).count() as f32 / buf.len() as f32;
+    assert!(flat(&a) > 0.8, "downsampled render must hold most samples");
+    assert!(flat(&b) < 0.1, "smooth render must not hold samples");
+}
+
+#[test]
+fn mono_collapses_stereo_exactly() {
+    let mut p = instrument_params(InstrumentId::Square).main;
+    p.pan = 0.5;
+    p.mono = false;
+    let stereo = render_note(&p, 440.0, 0.3, RATE, 7);
+    assert!(stereo.iter().any(|f| f[0] != f[1]), "test voice must be stereo without mono");
+    p.mono = true;
+    let buf = render_note(&p, 440.0, 0.3, RATE, 7);
+    assert!(buf.iter().all(|f| f[0] == f[1]), "mono must render identical channels");
+    assert_eq!(buf, render_note(&p, 440.0, 0.3, RATE, 7), "mono must stay deterministic");
+}
+
+#[test]
+fn noise_filter_path_bypasses_dark_main_filter() {
+    let mut p = instrument_params(InstrumentId::Snare).main;
+    p.cutoff_hz = 800.0;
+    p.resonance = 0.0;
+    p.noise_hp_hz = 1000.0;
+    let split = render_note(&p, 180.0, 0.3, RATE, 7);
+    p.noise_hp_hz = 0.0; // legacy: noise shares the dark main filter
+    let mixed = render_note(&p, 180.0, 0.3, RATE, 7);
+    assert_ne!(split, mixed);
+    // Noise lives in the first 100 ms; compare brightness there.
+    let (s, e) = (0, (0.1 * RATE as f32) as usize);
+    assert!(hf_energy(&split[s..e]) > 0.001, "split noise must stay audible");
+    assert!(hf_energy(&split[s..e]) > 3.0 * hf_energy(&mixed[s..e]), "split noise must bypass the dark main filter");
+}
+
 #[test]
 fn pan_and_reso_knobs_map_to_params() {
-    let base = instrument_params(InstrumentId::Blip);
+    let base = instrument_params(InstrumentId::Blip).main;
     let neutral = apply_tweaks(&base, &Tweaks::default());
     assert_eq!(neutral.pan, 0.0);
     assert_eq!(neutral.resonance, 0.0);

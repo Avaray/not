@@ -1,7 +1,7 @@
 use crate::engine::limiter;
 use crate::engine::osc::{fnv_seed, midi_to_freq};
-use crate::engine::params::{apply_tweaks, instrument_params};
-use crate::engine::voice::render_note;
+use crate::engine::params::{apply_tweaks_layered, instrument_params};
+use crate::engine::voice::render_layered;
 use crate::model::{MelodyBody, Pad, TICKS_PER_QUARTER};
 
 pub const NOTE_MAX_SEC: f32 = 3.0;
@@ -25,8 +25,8 @@ pub fn render_melody(body: &MelodyBody, sample_rate: u32) -> Vec<[f32; 2]> {
         let freq = midi_to_freq(pad.note);
         let note_sec = tick_to_sec(event.len, body.tempo).min(NOTE_MAX_SEC);
         let seed = fnv_seed(&[body.tempo as u64, index as u64, event.pad as u64, pad.instrument as u64, pad.note as u64, event.start as u64, event.len as u64]);
-        let params = apply_tweaks(&instrument_params(pad.instrument), &pad.tweaks);
-        let voice = render_note(&params, freq, note_sec, sample_rate, seed);
+        let params = apply_tweaks_layered(&instrument_params(pad.instrument), &pad.tweaks);
+        let voice = render_layered(&params, freq, note_sec, sample_rate, seed);
         let offset = (tick_to_sec(event.start, body.tempo) * sr) as usize;
         for (i, frame) in voice.iter().enumerate() {
             if let Some(slot) = bus.get_mut(offset + i) {
@@ -58,8 +58,8 @@ pub fn render_melody(body: &MelodyBody, sample_rate: u32) -> Vec<[f32; 2]> {
 pub fn render_pad(pad: &Pad, seconds: f32, sample_rate: u32) -> Vec<[f32; 2]> {
     let freq = midi_to_freq(pad.note);
     let seed = fnv_seed(&[pad.instrument as u64, pad.note as u64]);
-    let params = apply_tweaks(&instrument_params(pad.instrument), &pad.tweaks);
-    let mut out = render_note(&params, freq, seconds.min(NOTE_MAX_SEC), sample_rate, seed);
+    let params = apply_tweaks_layered(&instrument_params(pad.instrument), &pad.tweaks);
+    let mut out = render_layered(&params, freq, seconds.min(NOTE_MAX_SEC), sample_rate, seed);
     limiter::limit(&mut out, sample_rate);
     out
 }
