@@ -121,11 +121,18 @@ impl App {
     }
 
     pub fn handle_mouse(&mut self, mouse: crossterm::event::MouseEvent) {
-        if !self.experimental_ui || self.settings_open || self.help_open {
+        if !self.experimental_ui || self.help_open {
+            return;
+        }
+        if self.settings_open {
+            if matches!(mouse.kind, crossterm::event::MouseEventKind::Down(crossterm::event::MouseButton::Left)) {
+                crate::tui::settings::handle_mouse(self, self.term_area.get(), mouse.column, mouse.row);
+            }
             return;
         }
         if self.modal_open() {
-            if self.view == View::Create {
+            // Popups react to clicks only; hover/drag must never pick.
+            if self.view == View::Create && matches!(mouse.kind, crossterm::event::MouseEventKind::Down(crossterm::event::MouseButton::Left)) {
                 crate::tui::create::popup_mouse(self, self.view_area(), mouse.column, mouse.row);
             }
             return;

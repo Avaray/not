@@ -503,7 +503,7 @@ fn render_grid(app: &App, open: &OpenMelody, frame: &mut Frame, area: Rect) {
         return;
     };
     let used = pattern::pad_count(&pattern, false);
-    let mut block = Block::default().title(format!(" Steps {res} · {used}/{STEPS_MAX_PADS} voices ")).borders(Borders::ALL);
+    let mut block = Block::default().title(format!(" Steps {res} · {} beats · {used}/{STEPS_MAX_PADS} voices ", steps::grid_beats(app.create.steps_res))).borders(Borders::ALL);
     if focused {
         block = block.border_style(palette::accent());
     }
@@ -988,6 +988,11 @@ fn mouse_drawer(app: &mut App, drawer: Rect, col: u16, row: u16) {
                     send_key(app, CreateFocus::Transport, if dir < 0 { KeyCode::Char('-') } else { KeyCode::Char('=') });
                 }
                 None => {}
+            }
+        }
+        Some(DrawerTab::Tracker) => {
+            if let Some(open) = app.create.open.clone() {
+                tracker::handle_mouse(app, &open.body, content, col, row);
             }
         }
         _ => {}

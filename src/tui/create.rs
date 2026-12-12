@@ -291,7 +291,7 @@ fn tracker_delete(app: &mut App) {
 
 pub(crate) fn popup_mouse(app: &mut App, area: ratatui::layout::Rect, col: u16, row: u16) {
     let Some(popup) = app.create.popup.as_mut() else { return };
-    if !matches!(popup, Popup::Palette(_)) {
+    if !matches!(popup, Popup::Palette(_) | Popup::List(_)) {
         return;
     }
     match popup.handle_mouse(area, col, row) {

@@ -4,6 +4,7 @@ use ratatui::text::Line;
 use ratatui::widgets::{Block, Borders, Row, Table, TableState};
 
 use crate::model::{Event, MelodyBody};
+use crate::tui::app::App;
 use crate::tui::palette;
 use crate::tui::voice::{ms_per_tick, note_name};
 
@@ -165,6 +166,17 @@ pub fn render(frame: &mut Frame, area: Rect, body: &MelodyBody, selected: usize,
         let hint = Line::from("empty — Ins adds an event at the cursor");
         let y = area.y + area.height / 2;
         frame.render_widget(ratatui::widgets::Paragraph::new(hint).alignment(ratatui::layout::Alignment::Center), Rect::new(area.x, y, area.width, 1));
+    }
+}
+
+pub fn handle_mouse(app: &mut App, body: &MelodyBody, area: Rect, col: u16, row: u16) {
+    let inner = crate::tui::inner_pad(area);
+    if row <= inner.y || row >= inner.y + inner.height || col < inner.x || col >= inner.x + inner.width {
+        return;
+    }
+    let i = (row - inner.y - 1) as usize;
+    if i < sorted_events(body).len() {
+        app.create.track_selected = i;
     }
 }
 

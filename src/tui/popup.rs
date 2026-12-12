@@ -94,17 +94,29 @@ impl Popup {
         }
     }
 
-    /// Mouse clicks inside a palette popup pick the cell at once.
+    /// Mouse clicks inside palette and list popups pick at once.
     pub fn handle_mouse(&mut self, area: Rect, col: u16, row: u16) -> PopupOutcome {
-        if !matches!(self, Popup::Palette(_)) {
-            return PopupOutcome::Pending;
-        }
         let popup = centered(area, 52, self.height());
-        let Some(cell) = palette_cell_hit(popup, col, row) else { return PopupOutcome::Pending };
-        if let Popup::Palette(grid) = self {
-            grid.selected = cell;
+        match self {
+            Popup::Palette(grid) => {
+                let Some(cell) = palette_cell_hit(popup, col, row) else { return PopupOutcome::Pending };
+                grid.selected = cell;
+                PopupOutcome::Done(PopupValue::Index(cell))
+            }
+            Popup::List(list) => {
+                let inner = crate::tui::inner_pad(popup);
+                if row < inner.y || row >= inner.y + inner.height || col < inner.x || col >= inner.x + inner.width {
+                    return PopupOutcome::Pending;
+                }
+                let i = (row - inner.y) as usize;
+                if i >= list.items.len() {
+                    return PopupOutcome::Pending;
+                }
+                list.selected = i;
+                PopupOutcome::Done(PopupValue::Index(i))
+            }
+            _ => PopupOutcome::Pending,
         }
-        PopupOutcome::Done(PopupValue::Index(cell))
     }
 
     pub fn render(&self, frame: &mut Frame, area: Rect) {

@@ -1,5 +1,6 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use not::model::pattern::Step;
+use not::tui::popup::Popup;
 use not::tui::steps;
 use not::tui::studio::*;
 use not::tui::{App, View};
@@ -508,6 +509,96 @@ fn manager_and_library_tabs_click() {
     let strip = not::tui::library::tab_strip(area);
     app.handle_mouse(click(strip[1].1 + 1, 1));
     assert_eq!(app.library.section, not::tui::library::LibrarySection::Sounds);
+}
+
+#[test]
+fn palette_hover_never_picks() {
+    let mut app = test_app("palette-hover");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Enter));
+    let hover = MouseEvent { kind: MouseEventKind::Moved, column: 40, row: 12, modifiers: KeyModifiers::empty() };
+    app.handle_mouse(hover);
+    assert!(matches!(app.create.popup, Some(Popup::Palette(_))));
+    assert_eq!(app.create.open.clone().unwrap().body.track_meta[0].color, None);
+    let drag = MouseEvent { kind: MouseEventKind::Drag(MouseButton::Left), column: 40, row: 12, modifiers: KeyModifiers::empty() };
+    app.handle_mouse(drag);
+    assert!(matches!(app.create.popup, Some(Popup::Palette(_))));
+}
+
+#[test]
+fn list_popup_click_picks_item() {
+    let mut app = test_app("list-click");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    // Track menu: 7 items, height 9, centered in 110x30 -> x=29, y=10.
+    app.handle_mouse(click(35, 12));
+    assert!(matches!(app.create.popup, Some(Popup::Text(_))));
+}
+
+#[test]
+fn manager_table_row_click_selects() {
+    let mut app = test_app("manager-click");
+    open_step_a(&mut app);
+    app.view = View::Manager;
+    app.config.commands.insert("a-cmd".to_string(), not::model::Command { melody: "step-a".to_string(), repeat: None, volume: None });
+    app.config.commands.insert("b-cmd".to_string(), not::model::Command { melody: "step-a".to_string(), repeat: None, volume: None });
+    app.refresh_manager();
+    app.handle_mouse(click(10, 6));
+    assert_eq!(app.manager.cmd_selected, 1);
+}
+
+#[test]
+fn library_row_click_selects() {
+    let mut app = test_app("library-click");
+    open_step_a(&mut app);
+    app.view = View::Library;
+    app.handle_mouse(click(10, 5));
+    assert_eq!(app.library.selected[0], 1);
+}
+
+#[test]
+fn tracker_row_click_selects_event() {
+    let mut app = test_app("tracker-click");
+    open_step_a(&mut app);
+    handle_key(&mut app, key(KeyCode::Char('v')));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Tracker));
+    let area = Rect { x: 0, y: 0, width: 110, height: 30 };
+    let drawer = studio_layout(area, true).drawer.unwrap();
+    let content = Rect { x: drawer.x + 1, y: drawer.y + 2, width: drawer.width - 2, height: drawer.height - 3 };
+    let inner_y = content.y + 1;
+    app.handle_mouse(click(10, inner_y + 1 + 1));
+    assert_eq!(app.create.track_selected, 1);
+}
+
+#[test]
+fn settings_row_click_selects() {
+    let mut app = test_app("settings-click");
+    open_step_a(&mut app);
+    app.settings_open = true;
+    // Settings popup: centered 46x9 in 110x33 -> x=32, y=12; list starts y=13.
+    app.handle_mouse(click(40, 14));
+    assert_eq!(app.settings.selected, 1);
+}
+
+#[test]
+fn grid_title_shows_beats_in_view() {
+    let mut app = test_app("beats-title");
+    open_step_a(&mut app);
+    let backend = TestBackend::new(110, 33);
+    let mut terminal = Terminal::new(backend).unwrap();
+    terminal.draw(|frame| app.render(frame)).unwrap();
+    let buf = terminal.backend().buffer();
+    let mut text = String::new();
+    for y in 0..buf.area.height {
+        for x in 0..buf.area.width {
+            text.push_str(buf[(x, y)].symbol());
+        }
+        text.push('\n');
+    }
+    assert!(text.contains("beats"), "grid title must show beats in view");
 }
 
 #[test]

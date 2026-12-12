@@ -181,6 +181,16 @@ pub fn handle_mouse(app: &mut App, area: Rect, col: u16, row: u16) {
     let strip = tab_strip(Rect { x: area.x, y: area.y, width: area.width, height: 3 });
     if let Some(section) = tab_hit(&strip, area.y + 1, col, row) {
         app.library.section = section;
+        return;
+    }
+    let content = Rect { x: area.x, y: area.y + 3, width: area.width, height: area.height.saturating_sub(3) };
+    let inner = crate::tui::inner_pad(content);
+    if row < inner.y || row >= inner.y + inner.height || col < inner.x || col >= inner.x + inner.width {
+        return;
+    }
+    let i = (row - inner.y) as usize;
+    if i < section_names(app).len() {
+        app.library.selected[section_index(app.library.section)] = i;
     }
 }
 

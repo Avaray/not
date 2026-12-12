@@ -55,6 +55,21 @@ fn persist(app: &mut App) {
     }
 }
 
+pub fn handle_mouse(app: &mut App, area: Rect, col: u16, row: u16) {
+    let popup = centered(area, 46, 9);
+    let rows_area = ratatui::layout::Layout::vertical([ratatui::layout::Constraint::Fill(1), ratatui::layout::Constraint::Length(1)]).split(popup)[0];
+    let inner = crate::tui::inner_pad(rows_area);
+    if row < inner.y || row >= inner.y + inner.height || col < inner.x || col >= inner.x + inner.width {
+        return;
+    }
+    let visible = (rows_area.height.saturating_sub(2) as usize).max(1);
+    let start = app.settings.selected.saturating_sub(visible.saturating_sub(1)).min(ROWS.len().saturating_sub(visible));
+    let i = start + (row - inner.y) as usize;
+    if i < ROWS.len() {
+        app.settings.selected = i;
+    }
+}
+
 pub fn render(app: &App, frame: &mut Frame, area: Rect) {
     let popup = centered(area, 46, 9);
     frame.render_widget(Clear, popup);

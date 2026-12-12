@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Track options menu (`p` or click the track header): instrument, custom name (max 16), accent color (8 + auto), octave, mute and per-track clear; names/colors persist in the melody file.
 - Framed footer with key hints in every view; framed clickable tabs in Manager and Library; help popup widened.
 - Clickable 60-color track palette with live preview (replaces the color name list); every framed panel in the app now pads content one cell from its border; dimmed footer frame and texts; tab highlight no longer overpaints its trailing space.
+- Grid title and grid-switch message show beats in view (the grid always has 16 columns; resolution changes step length). Popups react to clicks only, never hover. All lists are mouse-selectable: popup lists pick on click, Manager/Library/Tracker/Settings rows select on click.
 
 ### Removed
 - Pads, live recording, keymap and mouse settings, metronome, mood scales and kit presets (model, factory assets, exchange import, library tab); the kit+events format, engine and 31 factory melodies are unchanged.

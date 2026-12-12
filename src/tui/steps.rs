@@ -48,6 +48,11 @@ fn audition_only(key: char) -> bool {
     key.is_ascii_uppercase()
 }
 
+/// Beats shown by the fixed 16 columns at this resolution.
+pub fn grid_beats(steps_per_beat: u32) -> u32 {
+    STEP_COUNT as u32 / steps_per_beat.max(1)
+}
+
 pub fn resolution_label(steps_per_beat: u32) -> &'static str {
     match steps_per_beat {
         2 => "1/8",
@@ -274,6 +279,7 @@ fn cycle_resolution(app: &mut App) {
     };
     if pattern::decompile_with_spb(&open.body.kit, &open.body.events, next).is_some() {
         app.create.steps_res = next;
+        app.status(format!("grid {} ({} beats in view)", resolution_label(next), grid_beats(next)));
     } else {
         app.status(format!("music does not fit the {} grid", resolution_label(next)));
     }
@@ -377,7 +383,7 @@ pub fn render_steps(frame: &mut Frame, app: &App, area: Rect) {
         return;
     };
     let used = pattern::pad_count(&pattern, false);
-    let mut block = Block::default().title(format!(" Steps {res} · {used}/{STEPS_MAX_PADS} voices ")).borders(Borders::ALL);
+    let mut block = Block::default().title(format!(" Steps {res} · {} beats · {used}/{STEPS_MAX_PADS} voices ", grid_beats(app.create.steps_res))).borders(Borders::ALL);
     if focused {
         block = block.border_style(palette::accent());
     }
