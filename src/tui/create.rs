@@ -107,6 +107,7 @@ pub enum CreatePopupAction {
     LoadSound { editor: VoiceEditor, options: Vec<String>, factory: Vec<bool> },
     SaveSound { editor: VoiceEditor },
     TrackMenu { track: usize },
+    TrackSound { track: usize, options: Vec<String>, factory: Vec<bool> },
     TrackName { track: usize },
     TrackColor { track: usize },
     TrackRemoveConfirm { track: usize },
@@ -297,6 +298,12 @@ fn tracker_delete(app: &mut App) {
     app.create.track_selected = app.create.track_selected.min(len.saturating_sub(1));
 }
 
+pub(crate) fn popup_scroll(app: &mut App, up: bool) {
+    if let Some(popup) = app.create.popup.as_mut() {
+        popup.handle_scroll(up);
+    }
+}
+
 pub(crate) fn popup_mouse(app: &mut App, area: ratatui::layout::Rect, col: u16, row: u16) {
     let Some(popup) = app.create.popup.as_mut() else { return };
     if !matches!(popup, Popup::Palette(_) | Popup::List(_)) {
@@ -451,12 +458,14 @@ pub(crate) fn open_track_menu(app: &mut App, track: usize) {
     let Some(open) = app.create.open.as_ref() else { return };
     let pattern = steps::steps_pattern(app);
     let instrument = pattern.as_ref().map(|p| p.tracks[track].instrument.as_str().to_string()).unwrap_or_else(|| "-".to_string());
+    let sound = pattern.as_ref().and_then(|p| p.tracks[track].sound.clone()).unwrap_or_else(|| "—".to_string());
     let meta = &open.body.track_meta[track];
     let name = meta.label.clone().unwrap_or_else(|| "auto".to_string());
     let color = if meta.color.is_some() { "custom" } else { "auto" };
     let visible = app.create.tracks_visible;
     let items = vec![
         format!("Instrument: {instrument}"),
+        format!("Sound: {sound}"),
         format!("Name: {name}"),
         format!("Color: {color}"),
         format!("Octave down (now {})", app.create.steps_octave[track]),
@@ -623,30 +632,35 @@ fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
                     steps::open_track_editor(app);
                 }
                 1 => {
+                    let (options, factory) = app.all_sound_names();
+                    app.create.popup = Some(Popup::List(ListSelect::new("Load sound", options.clone())));
+                    app.create.popup_action = Some(CreatePopupAction::TrackSound { track, options, factory });
+                }
+                2 => {
                     let current = app.create.open.as_ref().and_then(|open| open.body.track_meta[track].label.clone()).unwrap_or_default();
                     app.create.popup = Some(Popup::Text(TextInput::new("Track name (empty = auto)", &current)));
                     app.create.popup_action = Some(CreatePopupAction::TrackName { track });
                 }
-                2 => {
+                3 => {
                     let current = app.create.open.as_ref().and_then(|open| open.body.track_meta[track].color).map(|i| i as usize + 1).unwrap_or(0);
                     app.create.popup = Some(Popup::Palette(PaletteSelect::new("Track color", current)));
                     app.create.popup_action = Some(CreatePopupAction::TrackColor { track });
                 }
-                3 => {
+                4 => {
                     app.create.step_track = track;
                     steps::steps_key(app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::empty()));
                 }
-                4 => {
+                5 => {
                     app.create.step_track = track;
                     steps::steps_key(app, KeyEvent::new(KeyCode::Char('x'), KeyModifiers::empty()));
                 }
-                5 => {
+                6 => {
                     app.create.steps_mute[track] = !app.create.steps_mute[track];
                     app.status(if app.create.steps_mute[track] { format!("TR{} muted (preview only)", track + 1) } else { format!("TR{} unmuted", track + 1) });
                 }
-                6 => clear_track_notes(app, track),
-                7 => add_track(app),
-                8 => remove_track(app),
+                7 => clear_track_notes(app, track),
+                8 => add_track(app),
+                9 => remove_track(app),
                 _ => {}
             }
         }
@@ -662,6 +676,19 @@ fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
                 return;
             };
             app.load_sound_into_editor(&editor, name, *is_factory);
+        }
+        (CreatePopupAction::TrackSound { track, options, factory }, PopupValue::Index(i)) => {
+            let track = track.min(TRACK_COUNT - 1);
+            let (Some(name), Some(is_factory)) = (options.get(i), factory.get(i)) else { return };
+            let Some(pad) = app.load_pad(name, *is_factory) else {
+                app.status(format!("cannot load sound '{name}'"));
+                return;
+            };
+            app.audio.clear_cache();
+            app.audio.play_pad(&pad);
+            if steps::apply_track_pad(app, track, &pad) {
+                app.status(format!("TR{} ← sound '{name}'", track + 1));
+            }
         }
         (CreatePopupAction::SaveSound { editor }, PopupValue::Text(name)) => {
             if !is_valid_name(&name) {

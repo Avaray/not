@@ -127,11 +127,37 @@ impl App {
             return;
         }
         if self.modal_open() {
-            // Popups react to clicks only; hover/drag must never pick.
-            if self.view == View::Create && matches!(mouse.kind, crossterm::event::MouseEventKind::Down(crossterm::event::MouseButton::Left)) {
-                crate::tui::create::popup_mouse(self, self.view_area(), mouse.column, mouse.row);
+            // Popups react to clicks and the wheel only; hover/drag must never pick.
+            match mouse.kind {
+                crossterm::event::MouseEventKind::Down(crossterm::event::MouseButton::Left) => match self.view {
+                    View::Create => crate::tui::create::popup_mouse(self, self.view_area(), mouse.column, mouse.row),
+                    View::Manager => crate::tui::manager::popup_mouse(self, self.view_area(), mouse.column, mouse.row),
+                    View::Library => {}
+                },
+                crossterm::event::MouseEventKind::ScrollUp => match self.view {
+                    View::Create => crate::tui::create::popup_scroll(self, true),
+                    View::Manager => crate::tui::manager::popup_scroll(self, true),
+                    View::Library => {}
+                },
+                crossterm::event::MouseEventKind::ScrollDown => match self.view {
+                    View::Create => crate::tui::create::popup_scroll(self, false),
+                    View::Manager => crate::tui::manager::popup_scroll(self, false),
+                    View::Library => {}
+                },
+                _ => {}
             }
             return;
+        }
+        match mouse.kind {
+            crossterm::event::MouseEventKind::ScrollUp => {
+                self.scroll_list(true);
+                return;
+            }
+            crossterm::event::MouseEventKind::ScrollDown => {
+                self.scroll_list(false);
+                return;
+            }
+            _ => {}
         }
         if !matches!(mouse.kind, crossterm::event::MouseEventKind::Down(crossterm::event::MouseButton::Left)) {
             if self.view == View::Create {
@@ -143,6 +169,16 @@ impl App {
             View::Create => crate::tui::studio::handle_mouse(self, mouse),
             View::Manager => crate::tui::manager::handle_mouse(self, self.view_area(), mouse.column, mouse.row),
             View::Library => crate::tui::library::handle_mouse(self, self.view_area(), mouse.column, mouse.row),
+        }
+    }
+
+    /// Mouse wheel over a main list moves the selection; ratatui keeps it
+    /// visible on the next render. The Create grid has nothing to scroll.
+    fn scroll_list(&mut self, up: bool) {
+        match self.view {
+            View::Manager => crate::tui::manager::scroll(self, up),
+            View::Library => crate::tui::library::scroll(self, up),
+            View::Create => {}
         }
     }
 
@@ -564,7 +600,7 @@ impl App {
         }
     }
 
-    fn load_pad(&self, name: &str, factory: bool) -> Option<Pad> {
+    pub(crate) fn load_pad(&self, name: &str, factory: bool) -> Option<Pad> {
         if factory { self.factory.sounds.get(name).map(|sound| Pad { instrument: sound.instrument, note: sound.note, tweaks: sound.tweaks, voice: sound.voice, sound: Some(name.to_string()) }) } else { load_sound(&self.data_dir, name).map(|(pad, _)| pad).ok() }
     }
 
@@ -579,8 +615,18 @@ impl App {
         };
         self.audio.clear_cache();
         self.audio.play_pad(&pad);
-        self.create.editor = Some(crate::tui::voice::VoiceEditor::open(editor.track, &pad));
-        self.status(format!("sound '{name}' loaded"));
+        let loaded = crate::tui::voice::VoiceEditor::open(editor.track, &pad);
+        if crate::tui::steps::apply_track_voice(self, editor.track, &loaded) {
+            // Picking a sound is the whole action: apply it and get out of
+            // the way instead of leaving the editor open for another Esc.
+            self.create.editor = None;
+            self.status(format!("TR{} ← sound '{name}'", editor.track + 1));
+        } else {
+            // Refused (off-grid or out-of-range notes): keep the editor open
+            // on the loaded voice so knobs or pitch can fix it; the apply
+            // already explained why in the status line.
+            self.create.editor = Some(loaded);
+        }
     }
 
     pub fn save_editor_voice_as_sound(&mut self, editor: &crate::tui::voice::VoiceEditor, name: &str) {

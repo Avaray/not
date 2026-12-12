@@ -11,7 +11,7 @@ pub fn help_lines(view: View, studio: bool) -> Vec<(&'static str, &'static str)>
     let mut lines = vec![("1 / 2 / 3", "Manager / Create / Library"), ("?", "this help"), ("q (Q in Create)", "quit")];
     let studio = studio && view == View::Create;
     match view {
-        View::Manager => lines.extend([("Tab", "Commands / Melodies"), ("↑↓ / /", "move / filter"), ("Enter", "edit melody"), ("Space / p", "preview"), ("m / o", "remap melody / overrides"), ("a / d / Del", "add / duplicate / delete"), ("e / r / i", "export JSON / WAV / import")]),
+        View::Manager => lines.extend([("Tab", "Commands / Melodies"), ("↑↓ / /", "move / filter"), ("Enter", "edit melody"), ("Space / p", "preview"), ("m / o", "remap melody / overrides"), ("a / d / Del", "add / duplicate / delete"), ("e / r / i", "export JSON / WAV / import"), ("wheel", "scroll table / popups")]),
         View::Create => lines.extend([
             ("Tab", "steps / tracker / transport"),
             ("Enter (steps)", "track voice editor"),
@@ -25,11 +25,12 @@ pub fn help_lines(view: View, studio: bool) -> Vec<(&'static str, &'static str)>
             ("Space / l", "play-stop / loop"),
             ("^S ^Z ^Y", "save / undo / redo"),
             ("c", "clear all notes (undoable)"),
-            ("p", "track options (voice, name, color, mute, clear, add/remove)"),
+            ("p", "track options (voice, sound, name, color, mute, clear, add/remove)"),
             ("Esc", "back to Manager"),
             ("n / N / D", "rename / new melody / edit description"),
+            ("wheel", "scroll popups"),
         ]),
-        View::Library => lines.extend([("Tab", "melodies / sounds"), ("Enter", "open melody / preview sound"), ("Space / p", "preview"), ("u", "copy to my library")]),
+        View::Library => lines.extend([("Tab", "melodies / sounds"), ("Enter", "open melody / preview sound"), ("Space / p", "preview"), ("u", "copy to my library"), ("wheel", "scroll list")]),
     }
     if studio {
         for (keys, action) in lines.iter_mut().skip(3) {

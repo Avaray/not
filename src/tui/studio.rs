@@ -356,11 +356,13 @@ pub fn song_hit(fields: &[SongField], content: Rect, col: u16, row: u16) -> Opti
 pub struct VoiceGeom {
     pub first_y: u16,
     pub mute_x0: u16,
+    pub row_x0: u16,
     pub row_x1: u16,
 }
 
 pub fn voice_geom(content: Rect) -> VoiceGeom {
-    VoiceGeom { first_y: content.y + 1, mute_x0: content.x + 33, row_x1: content.x + content.width.saturating_sub(2) }
+    // Row layout: 8 (track) + 12 (name) + 1 + 14 (voice) + 2, then [M].
+    VoiceGeom { first_y: content.y + 1, mute_x0: content.x + 37, row_x0: content.x + 2, row_x1: content.x + content.width.saturating_sub(2) }
 }
 
 pub struct VoiceHit {
@@ -369,7 +371,7 @@ pub struct VoiceHit {
 }
 
 pub fn voice_hit(geom: &VoiceGeom, col: u16, row: u16) -> Option<VoiceHit> {
-    if row < geom.first_y || col < geom.mute_x0.saturating_sub(31) || col >= geom.row_x1 {
+    if row < geom.first_y || col < geom.row_x0 || col >= geom.row_x1 {
         return None;
     }
     let track = (row - geom.first_y) as usize;
@@ -695,7 +697,7 @@ fn render_piano(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
 }
 
 fn render_voice(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
-    lines.push(Line::from(Span::styled("  track  name          instrument  mute  range    knobs (Up/Down select, Enter edits, p options)", palette::dim())));
+    lines.push(Line::from(Span::styled("  track  name          voice           mute  range    knobs (Up/Down select, Enter edits, p options)", palette::dim())));
     let pattern = steps::steps_pattern(app);
     let visible = app.create.tracks_visible.min(TRACK_COUNT);
     for t in 0..visible {
@@ -706,8 +708,13 @@ fn render_voice(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
                 let k = &track.tweaks;
                 let meta = app.create.open.as_ref().map(|open| open.body.track_meta[t].clone()).unwrap_or_default();
                 let color = meta.color.map(palette::track_color).unwrap_or_else(|| palette::instrument_color(track.instrument));
-                // A loaded pack sound keeps its fallback instrument id; "*" marks the custom voice.
-                let inst = if track.voice.is_some() { format!("{}*", track.instrument.as_str()) } else { track.instrument.as_str().to_string() };
+                // A loaded pack sound keeps its fallback instrument id; the voice
+                // column shows the sound name, "*" only when the name is gone.
+                let inst = match (&track.sound, track.voice.is_some()) {
+                    (Some(name), _) => name.clone(),
+                    (None, true) => format!("{}*", track.instrument.as_str()),
+                    (None, false) => track.instrument.as_str().to_string(),
+                };
                 (inst, meta.label.unwrap_or_default(), color, format!("{}-{}", note_name(lo), note_name(hi)), format!("lvl{} bri{} dec{} det{} gri{} pan{} res{}", k.level, k.brightness, k.decay, k.detune, k.grit, k.pan, k.reso))
             }
             None => ("-".to_string(), String::new(), Color::Reset, "-".to_string(), String::new()),
@@ -716,7 +723,7 @@ fn render_voice(app: &App, lines: &mut Vec<Line<'static>>, content: Rect) {
         let mute = if app.create.steps_mute[t] { "M" } else { " " };
         let row_selected = app.create.studio.voice_row == t;
         let mut spans = vec![Span::raw(format!("  {marker} TR{} ", t + 1)), Span::styled(fit_label(&name, 12), Style::default().fg(color).add_modifier(Modifier::BOLD))];
-        spans.push(Span::raw(format!(" {}", fit_label(&inst, 10))));
+        spans.push(Span::raw(format!(" {}", fit_label(&inst, 14))));
         spans.push(Span::raw("  ".to_string()));
         spans.push(if app.create.steps_mute[t] { Span::styled(format!("[{mute}]"), palette::error()) } else { Span::raw(format!("[{mute}]")) });
         spans.push(Span::styled(format!("  {range:7.7}  {knobs}"), palette::dim()));

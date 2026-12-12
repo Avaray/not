@@ -113,6 +113,19 @@ impl Popup {
         }
     }
 
+    /// Mouse wheel over a list popup moves the selection; the view follows
+    /// on the next render. Never picks — only a click or Enter does that.
+    /// Returns true when the popup consumed the scroll.
+    pub fn handle_scroll(&mut self, up: bool) -> bool {
+        let Popup::List(list) = self else { return false };
+        if list.items.is_empty() {
+            return true;
+        }
+        const STEP: usize = 3;
+        list.selected = if up { list.selected.saturating_sub(STEP) } else { (list.selected + STEP).min(list.items.len() - 1) };
+        true
+    }
+
     /// Mouse clicks inside palette and list popups pick at once.
     pub fn handle_mouse(&mut self, area: Rect, col: u16, row: u16) -> PopupOutcome {
         let popup = centered(area, 52, self.height());
@@ -406,6 +419,21 @@ mod tests {
         assert_eq!(popup.handle_key(key(KeyCode::End)), PopupOutcome::Pending);
         assert_eq!(popup.handle_key(key(KeyCode::PageUp)), PopupOutcome::Pending);
         assert_eq!(popup.handle_key(key(KeyCode::Enter)), PopupOutcome::Done(PopupValue::Index(181)));
+    }
+
+    #[test]
+    fn wheel_scrolls_list_without_picking() {
+        let items: Vec<String> = (0..200).map(|i| format!("item{i}")).collect();
+        let mut popup = Popup::List(ListSelect::new("Pick", items));
+        assert!(popup.handle_scroll(false));
+        assert!(popup.handle_scroll(false));
+        assert_eq!(popup.handle_key(key(KeyCode::Enter)), PopupOutcome::Done(PopupValue::Index(6)));
+        let mut popup = Popup::List(ListSelect::new("Pick", vec!["a".to_string()]));
+        assert!(popup.handle_scroll(true), "scroll on a short list clamps, still consumed");
+        assert!(popup.handle_scroll(false));
+        assert_eq!(popup.handle_key(key(KeyCode::Enter)), PopupOutcome::Done(PopupValue::Index(0)));
+        let mut popup = Popup::Text(TextInput::new("Name", ""));
+        assert!(!popup.handle_scroll(false), "text popups ignore the wheel");
     }
 
     #[test]

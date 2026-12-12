@@ -367,16 +367,19 @@ The factory library lives in the Library view, not the Manager.
   (`k` folds/unfolds): `level`, `brightness`, `decay`, `detune`, `grit`,
   `pan`, `reso` as 0–100 bars (`-`/`+`), changed ones marked `*`, `0`
   resets to default. Every change plays a sample. `l` loads a library
-  sound, `s` saves the voice as a user sound. Closing applies the voice
+  sound: picking applies it to the track at once and closes the editor.
+  `s` saves the voice as a user sound. Closing applies the voice
   to the whole track (one undo step); blockers: notes outside the
   instrument range, or a voice taken by another track. A voice picked for
-  an empty track parks until the first note.
+  an empty track parks until the first note. Tracks remember the loaded
+  sound name (shown in the Voice panel and the track menu).
 - Whole-melody transpose (`-`/`=` semitone, `_`/`+` octave) with clamping
   to instrument ranges.
 - Opening a melody decompiles the music: grid-fitting music opens in
   steps, off-grid (legacy) in the tracker with a message. Empty/new
   melodies always open in steps.
-- Track options menu (`p`): instrument, custom name (max 16 chars), accent
+- Track options menu (`p`): instrument, sound (loads a library sound
+  straight onto the track), custom name (max 16 chars), accent
   color, octave, mute, per-track clear, add/remove track. Names/colors
   persist in the melody file.
 

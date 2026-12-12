@@ -533,6 +533,7 @@ fn user_track_count_and_names_survive_reload() {
     assert_eq!(app.create.step_track, 3);
     app.handle_key(key(KeyCode::Char('p')));
     app.handle_key(key(KeyCode::Down));
+    app.handle_key(key(KeyCode::Down));
     app.handle_key(key(KeyCode::Enter));
     for c in "bass".chars() {
         app.handle_key(key(KeyCode::Char(c)));
@@ -550,7 +551,7 @@ fn user_track_count_and_names_survive_reload() {
     // Shrinking to 2 persists as 2.
     for _ in 0..2 {
         app.handle_key(key(KeyCode::Char('p')));
-        for _ in 0..8 {
+        for _ in 0..9 {
             app.handle_key(key(KeyCode::Down));
         }
         app.handle_key(key(KeyCode::Enter));
@@ -623,12 +624,14 @@ fn steps_track_editor_loads_and_saves_sound() {
     app.handle_key(key(KeyCode::Enter));
     app.handle_key(key(KeyCode::Char('l')));
     app.handle_key(key(KeyCode::Enter));
-    assert_eq!(app.create.editor.as_ref().unwrap().instrument.as_str(), "square");
-    app.handle_key(key(KeyCode::Esc));
+    // Picking a sound auto-applies it and closes the editor: no extra Esc.
+    assert!(app.create.editor.is_none());
+    assert!(app.create.popup.is_none());
     let body = &app.create.open.as_ref().unwrap().body;
     let first = body.events.iter().find(|e| e.start == 0).unwrap();
     assert_eq!(body.kit.pads[first.pad].instrument.as_str(), "square");
     assert_eq!(body.kit.pads[first.pad].note, 88, "sound pitch is audition-only, steps keep notes");
+    assert_eq!(body.kit.pads[first.pad].sound.as_deref(), Some("testvox"), "track must remember the sound name");
     app.handle_key(key(KeyCode::Enter));
     app.handle_key(key(KeyCode::Char('s')));
     for c in "savedvox".chars() {

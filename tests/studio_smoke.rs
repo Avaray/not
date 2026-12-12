@@ -446,6 +446,7 @@ fn track_menu_renames_recolors_mutes_and_clears() {
     // Name track 0 via p -> Name -> type -> Enter.
     handle_key(&mut app, key(KeyCode::Char('p')));
     handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Down));
     handle_key(&mut app, key(KeyCode::Enter));
     for c in ['b', 'a', 's', 's'] {
         handle_key(&mut app, key(KeyCode::Char(c)));
@@ -456,13 +457,14 @@ fn track_menu_renames_recolors_mutes_and_clears() {
     handle_key(&mut app, key(KeyCode::Char('p')));
     handle_key(&mut app, key(KeyCode::Down));
     handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Down));
     handle_key(&mut app, key(KeyCode::Enter));
     handle_key(&mut app, key(KeyCode::Right));
     handle_key(&mut app, key(KeyCode::Enter));
     assert_eq!(app.create.open.clone().unwrap().body.track_meta[0].color, Some(0));
-    // Mute toggle via menu index 5.
+    // Mute toggle via menu index 6.
     handle_key(&mut app, key(KeyCode::Char('p')));
-    for _ in 0..5 {
+    for _ in 0..6 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
@@ -471,13 +473,13 @@ fn track_menu_renames_recolors_mutes_and_clears() {
     handle_key(&mut app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL));
     handle_key(&mut app, KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL));
     assert_eq!(app.create.open.clone().unwrap().body.track_meta[0].label, None);
-    // Clear track notes via menu index 6 (voices may shift up after).
+    // Clear track notes via menu index 7 (voices may shift up after).
     assert!(!app.create.open.clone().unwrap().body.events.is_empty());
     let total_before: usize = steps::steps_pattern(&app).unwrap().tracks.iter().map(|t| t.steps.iter().filter(|s| matches!(s, Step::Note(_))).count()).sum();
     let track_before = steps::steps_pattern(&app).unwrap().tracks[0].steps.iter().filter(|s| matches!(s, Step::Note(_))).count();
     assert!(track_before > 0);
     handle_key(&mut app, key(KeyCode::Char('p')));
-    for _ in 0..6 {
+    for _ in 0..7 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
@@ -490,6 +492,7 @@ fn palette_click_picks_color() {
     let mut app = test_app("palette-click");
     open_step_a(&mut app);
     handle_key(&mut app, key(KeyCode::Char('p')));
+    handle_key(&mut app, key(KeyCode::Down));
     handle_key(&mut app, key(KeyCode::Down));
     handle_key(&mut app, key(KeyCode::Down));
     handle_key(&mut app, key(KeyCode::Enter));
@@ -535,6 +538,7 @@ fn palette_hover_never_picks() {
     handle_key(&mut app, key(KeyCode::Char('p')));
     handle_key(&mut app, key(KeyCode::Down));
     handle_key(&mut app, key(KeyCode::Down));
+    handle_key(&mut app, key(KeyCode::Down));
     handle_key(&mut app, key(KeyCode::Enter));
     let hover = MouseEvent { kind: MouseEventKind::Moved, column: 40, row: 12, modifiers: KeyModifiers::empty() };
     app.handle_mouse(hover);
@@ -550,8 +554,8 @@ fn list_popup_click_picks_item() {
     let mut app = test_app("list-click");
     open_step_a(&mut app);
     handle_key(&mut app, key(KeyCode::Char('p')));
-    // Track menu: 9 items, height 11, centered in 110x30 -> x=29, y=9.
-    app.handle_mouse(click(35, 11));
+    // Track menu: 10 items, height 12, centered in 110x30 -> x=29, y=9.
+    app.handle_mouse(click(35, 12));
     assert!(matches!(app.create.popup, Some(Popup::Text(_))));
 }
 
@@ -676,7 +680,7 @@ fn add_and_remove_track_via_menu() {
     assert_eq!(app.create.tracks_visible, 4);
     while app.create.tracks_visible < TRACK_COUNT {
         handle_key(&mut app, key(KeyCode::Char('p')));
-        for _ in 0..7 {
+        for _ in 0..8 {
             handle_key(&mut app, key(KeyCode::Down));
         }
         handle_key(&mut app, key(KeyCode::Enter));
@@ -684,7 +688,7 @@ fn add_and_remove_track_via_menu() {
     assert_eq!(app.create.tracks_visible, TRACK_COUNT);
     // Adding past the max is refused.
     handle_key(&mut app, key(KeyCode::Char('p')));
-    for _ in 0..7 {
+    for _ in 0..8 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
@@ -692,7 +696,7 @@ fn add_and_remove_track_via_menu() {
     assert!(status(&app).contains("max"), "unexpected status: {}", status(&app));
     // Removing an empty last track works.
     handle_key(&mut app, key(KeyCode::Char('p')));
-    for _ in 0..8 {
+    for _ in 0..9 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
@@ -706,13 +710,13 @@ fn remove_asks_before_dropping_note_track() {
     // Shrink to one track, then the last track cannot go.
     while app.create.tracks_visible > 1 {
         handle_key(&mut app, key(KeyCode::Char('p')));
-        for _ in 0..8 {
+        for _ in 0..9 {
             handle_key(&mut app, key(KeyCode::Down));
         }
         handle_key(&mut app, key(KeyCode::Enter));
     }
     handle_key(&mut app, key(KeyCode::Char('p')));
-    for _ in 0..8 {
+    for _ in 0..9 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
@@ -722,7 +726,7 @@ fn remove_asks_before_dropping_note_track() {
     handle_key(&mut app, key(KeyCode::Char('a')));
     app.handle_release(key(KeyCode::Char('a')));
     handle_key(&mut app, key(KeyCode::Char('p')));
-    for _ in 0..7 {
+    for _ in 0..8 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
@@ -738,7 +742,7 @@ fn remove_asks_before_dropping_note_track() {
     assert!(has_note(&app, 1));
     // Remove opens a confirm dialog; 'n' keeps the track.
     handle_key(&mut app, key(KeyCode::Char('p')));
-    for _ in 0..8 {
+    for _ in 0..9 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
@@ -752,7 +756,7 @@ fn remove_asks_before_dropping_note_track() {
     assert!(has_note(&app, 1));
     // 'y' removes the track with its notes; undo restores both.
     handle_key(&mut app, key(KeyCode::Char('p')));
-    for _ in 0..8 {
+    for _ in 0..9 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
@@ -811,7 +815,7 @@ fn same_voice_overlap_refused_with_guidance() {
     assert!(steps::steps_pattern(&app).is_some(), "one note must never strand the grid");
     // Second track with the same default voice: the write is refused.
     handle_key(&mut app, key(KeyCode::Char('p')));
-    for _ in 0..7 {
+    for _ in 0..8 {
         handle_key(&mut app, key(KeyCode::Down));
     }
     handle_key(&mut app, key(KeyCode::Enter));
@@ -899,4 +903,135 @@ fn factory_sound_names_list_sorted() {
     let mut sorted = factory_names.clone();
     sorted.sort();
     assert_eq!(factory_names, sorted);
+}
+
+fn write_note(app: &mut App) {
+    handle_key(&mut *app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+}
+
+fn menu_pick_sound(app: &mut App, name: &str) {
+    let (options, _) = app.all_sound_names();
+    let idx = options.iter().position(|n| n == name).unwrap_or_else(|| panic!("factory sound '{name}' must exist"));
+    handle_key(&mut *app, key(KeyCode::Char('p')));
+    handle_key(&mut *app, key(KeyCode::Down)); // Sound sits at index 1.
+    handle_key(&mut *app, key(KeyCode::Enter));
+    for _ in 0..idx {
+        handle_key(&mut *app, key(KeyCode::Down));
+    }
+    handle_key(&mut *app, key(KeyCode::Enter));
+}
+
+#[test]
+fn track_menu_sound_loads_directly() {
+    let mut app = test_app("menu-sound");
+    open_new(&mut app, "menusound");
+    write_note(&mut app);
+    assert!(has_note(&app, 0));
+    menu_pick_sound(&mut app, "zelda-bomb");
+    assert!(app.create.popup.is_none(), "pick must close the list");
+    assert!(app.create.editor.is_none(), "menu pick must not open the editor");
+    let track = &steps::steps_pattern(&app).unwrap().tracks[0];
+    assert_eq!(track.sound.as_deref(), Some("zelda-bomb"));
+    assert!(track.voice.is_some(), "custom voice must ride along");
+    assert!(status(&app).contains("zelda-bomb"), "unexpected status: {}", status(&app));
+    // The menu now shows the loaded name.
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    match &app.create.popup {
+        Some(Popup::List(list)) => assert!(list.items[1].contains("zelda-bomb"), "Sound row must show the name: {:?}", list.items),
+        other => panic!("expected track menu, got {other:?}"),
+    }
+}
+
+#[test]
+fn track_menu_sound_click_picks_into_empty_track() {
+    let mut app = test_app("menu-sound-click");
+    open_new(&mut app, "menusoundclick");
+    handle_key(&mut app, key(KeyCode::Char('p')));
+    // Menu: 10 items, h=12, centered in 110x30 -> x=29, y=9; Sound is row 11.
+    app.handle_mouse(click(35, 11));
+    let first = app.all_sound_names().0.into_iter().next().unwrap();
+    // Sound list: 200+ items, h=20, centered -> y=5; first row shows item 0.
+    app.handle_mouse(click(35, 6));
+    assert!(app.create.popup.is_none());
+    assert!(app.create.editor.is_none());
+    // Empty track parks the pick; the first note takes it with the name.
+    let pending = app.create.pending_voice[0].clone().expect("pick must park on an empty track");
+    assert_eq!(pending.sound.as_deref(), Some(first.as_str()));
+    write_note(&mut app);
+    let track = &steps::steps_pattern(&app).unwrap().tracks[0];
+    assert_eq!(track.sound.as_deref(), Some(first.as_str()));
+}
+
+#[test]
+fn voice_tab_shows_loaded_sound_name() {
+    let mut app = test_app("voice-name");
+    open_new(&mut app, "voicename");
+    write_note(&mut app);
+    menu_pick_sound(&mut app, "zelda-bomb");
+    handle_key(&mut app, key(KeyCode::Tab));
+    handle_key(&mut app, key(KeyCode::Tab));
+    assert_eq!(app.create.studio.drawer, Some(DrawerTab::Voice));
+    let backend = TestBackend::new(110, 30);
+    let mut terminal = Terminal::new(backend).unwrap();
+    terminal.draw(|frame| app.render(frame)).unwrap();
+    let buf = terminal.backend().buffer();
+    let mut text = String::new();
+    for y in 0..buf.area.height {
+        for x in 0..buf.area.width {
+            text.push_str(buf[(x, y)].symbol());
+        }
+        text.push('\n');
+    }
+    assert!(text.contains("zelda-bomb"), "voice column must show the sound name:\n{text}");
+}
+
+fn wheel(up: bool) -> MouseEvent {
+    MouseEvent { kind: if up { MouseEventKind::ScrollUp } else { MouseEventKind::ScrollDown }, column: 10, row: 10, modifiers: KeyModifiers::empty() }
+}
+
+#[test]
+fn library_wheel_scrolls_selection() {
+    let mut app = test_app("lib-wheel");
+    open_step_a(&mut app);
+    app.view = View::Library;
+    assert_eq!(app.library.selected[0], 0);
+    app.handle_mouse(wheel(false));
+    assert_eq!(app.library.selected[0], 3);
+    app.handle_mouse(wheel(false));
+    assert_eq!(app.library.selected[0], 6);
+    app.handle_mouse(wheel(true));
+    assert_eq!(app.library.selected[0], 3);
+}
+
+#[test]
+fn manager_wheel_scrolls_selection() {
+    let mut app = test_app("mgr-wheel");
+    open_step_a(&mut app);
+    app.view = View::Manager;
+    for i in 0..10 {
+        app.config.commands.insert(format!("cmd-{i}"), not::model::Command { melody: "step-a".to_string(), repeat: None, volume: None });
+    }
+    app.refresh_manager();
+    assert_eq!(app.manager.cmd_selected, 0);
+    app.handle_mouse(wheel(false));
+    assert_eq!(app.manager.cmd_selected, 3);
+    app.handle_mouse(wheel(true));
+    assert_eq!(app.manager.cmd_selected, 0);
+}
+
+#[test]
+fn manager_popup_click_picks_melody() {
+    let mut app = test_app("mgr-click");
+    open_step_a(&mut app);
+    app.view = View::Manager;
+    app.config.commands.clear();
+    app.config.commands.insert("x".to_string(), not::model::Command { melody: "step-a".to_string(), repeat: None, volume: None });
+    app.refresh_manager();
+    app.handle_key(key(KeyCode::Char('m')));
+    let first = app.all_melody_names().into_iter().next().unwrap();
+    // Melody list: 200+ items, h=20, centered in 110x30 -> y=5; first row is item 0.
+    app.handle_mouse(click(35, 6));
+    assert!(app.manager.popup.is_none());
+    assert_eq!(app.config.commands.get("x").unwrap().melody, first);
 }

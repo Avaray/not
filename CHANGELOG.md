@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Track menu gains a `Sound` row showing the loaded library sound; picking one applies it straight to the track, by keyboard or mouse.
+- Tracks remember the loaded sound name (Voice panel and track menu); picking from the voice editor applies and closes at once.
+- Mouse-wheel scrolling in list popups and in the Manager/Library lists.
+
+### Fixed
+- List clicks map through the scroll offset, so a click after scrolling selects the row under the cursor.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

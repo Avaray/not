@@ -30,6 +30,10 @@ pub struct ManagerState {
     pub tab: ManagerTab,
     pub cmd_selected: usize,
     pub mel_selected: usize,
+    /// Last rendered scroll offset per tab (0 commands, 1 melodies);
+    /// interior mutability because render borrows shared. Clicks map rows
+    /// through it.
+    pub offset: [std::cell::Cell<usize>; 2],
     pub filter: String,
     pub filtering: bool,
     pub commands_cache: Vec<(String, Command)>,
@@ -131,6 +135,12 @@ impl PopupActioned for ManagerState {
         self.popup = Some(popup);
         self.popup_action = Some(action);
     }
+}
+
+/// Mouse wheel moves the active tab's selection; the table keeps it visible.
+pub fn scroll(app: &mut App, up: bool) {
+    const STEP: i32 = 3;
+    move_selection(app, if up { -STEP } else { STEP });
 }
 
 fn move_selection(app: &mut App, dir: i32) {
@@ -400,7 +410,12 @@ pub fn handle_mouse(app: &mut App, area: Rect, col: u16, row: u16) {
     if row <= inner.y || row >= inner.y + inner.height || col < inner.x || col >= inner.x + inner.width {
         return;
     }
-    let i = (row - inner.y - 1) as usize;
+    // Table header takes the first inner row; the offset tracks scrolling.
+    let tab_idx = match app.manager.tab {
+        ManagerTab::Commands => 0,
+        ManagerTab::Melodies => 1,
+    };
+    let i = app.manager.offset[tab_idx].get() + (row - inner.y - 1) as usize;
     match app.manager.tab {
         ManagerTab::Commands => {
             if i < visible_commands(app).len() {
@@ -410,6 +425,33 @@ pub fn handle_mouse(app: &mut App, area: Rect, col: u16, row: u16) {
         ManagerTab::Melodies => {
             if i < visible_melodies(app).len() {
                 app.manager.mel_selected = i;
+            }
+        }
+    }
+}
+
+pub(crate) fn popup_scroll(app: &mut App, up: bool) {
+    if let Some(popup) = app.manager.popup.as_mut() {
+        popup.handle_scroll(up);
+    }
+}
+
+pub(crate) fn popup_mouse(app: &mut App, area: Rect, col: u16, row: u16) {
+    let Some(popup) = app.manager.popup.as_mut() else { return };
+    if !matches!(popup, Popup::Palette(_) | Popup::List(_)) {
+        return;
+    }
+    match popup.handle_mouse(area, col, row) {
+        PopupOutcome::Pending => {}
+        PopupOutcome::Cancelled => {
+            app.manager.popup = None;
+            app.manager.popup_action = None;
+        }
+        PopupOutcome::Done(value) => {
+            let action = app.manager.popup_action.take();
+            app.manager.popup = None;
+            if let Some(action) = action {
+                apply_popup(app, action, value);
             }
         }
     }
@@ -470,8 +512,10 @@ fn render_commands(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
     let table = Table::new(rows, widths).header(Row::new(header).style(palette::dim())).row_highlight_style(palette::selected());
     let mut state = TableState::default();
     state.select(Some(app.manager.cmd_selected));
+    *state.offset_mut() = app.manager.offset[0].get();
     frame.render_widget(Block::default().borders(Borders::ALL).title(" Commands "), area);
     frame.render_stateful_widget(table, crate::tui::inner_pad(area), &mut state);
+    app.manager.offset[0].set(state.offset());
 }
 
 fn render_melodies(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
@@ -490,8 +534,10 @@ fn render_melodies(app: &App, frame: &mut Frame, area: Rect, compact: bool) {
     let table = Table::new(rows, widths).header(Row::new(header).style(palette::dim())).row_highlight_style(palette::selected());
     let mut state = TableState::default();
     state.select(Some(app.manager.mel_selected));
+    *state.offset_mut() = app.manager.offset[1].get();
     frame.render_widget(Block::default().borders(Borders::ALL).title(" Melodies "), area);
     frame.render_stateful_widget(table, crate::tui::inner_pad(area), &mut state);
+    app.manager.offset[1].set(state.offset());
 }
 
 fn render_footer(app: &App, frame: &mut Frame, area: Rect) {
