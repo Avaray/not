@@ -67,16 +67,6 @@ jobs:
             echo "Tag v$VERSION already exists."
             echo "is_new_version=false" >> "$GITHUB_OUTPUT"
           elif [ "$rc" -eq 2 ]; then
-            # New tag: refuse versions that are not strictly higher than the
-            # highest version already on crates.io (downgrades are mistakes).
-            CRATE_NAME=$(grep '^name = ' Cargo.toml | head -1 | awk -F '"' '{print $2}')
-            MAX_PUBLISHED=$(curl -sf "https://crates.io/api/v1/crates/${CRATE_NAME}?per_page=100" | jq -r '.versions[].num' 2>/dev/null | sort -V | tail -n 1 || true)
-            [ -n "$MAX_PUBLISHED" ] || MAX_PUBLISHED="0.0.0"
-            HIGHEST=$(printf '%s\n%s\n' "$MAX_PUBLISHED" "$VERSION" | sort -V | tail -n 1)
-            if [ "$VERSION" = "$MAX_PUBLISHED" ] || [ "$HIGHEST" != "$VERSION" ]; then
-              echo "Refusing release: Cargo.toml version $VERSION is not higher than the highest published version $MAX_PUBLISHED."
-              exit 1
-            fi
             echo "Tag v$VERSION does not exist. Proceeding with release..."
             echo "is_new_version=true" >> "$GITHUB_OUTPUT"
             echo "version=v$VERSION" >> "$GITHUB_OUTPUT"
@@ -337,12 +327,17 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: |
-          # Idempotent: a re-run after a half-finished release must not fail
-          # on the already-published version.
+          # Each destination guards itself: publish only when the Cargo.toml
+          # version is strictly higher than the highest version already on
+          # crates.io; otherwise skip gracefully (green) instead of failing.
+          # This covers exact duplicates (re-runs) and downgrades alike.
           NAME=$(grep '^name = ' Cargo.toml | head -1 | awk -F '"' '{print $2}')
           VERSION=$(grep '^version = ' Cargo.toml | head -1 | awk -F '"' '{print $2}')
-          if curl -sf "https://crates.io/api/v1/crates/${NAME}/${VERSION}" > /dev/null; then
-            echo "v${VERSION} is already on crates.io, skipping publish"
+          MAX_PUBLISHED=$(curl -sf "https://crates.io/api/v1/crates/${NAME}?per_page=100" | jq -r '.versions[].num' 2>/dev/null | sort -V | tail -n 1 || true)
+          [ -n "$MAX_PUBLISHED" ] || MAX_PUBLISHED="0.0.0"
+          HIGHEST=$(printf '%s\n%s\n' "$MAX_PUBLISHED" "$VERSION" | sort -V | tail -n 1)
+          if [ "$VERSION" = "$MAX_PUBLISHED" ] || [ "$HIGHEST" != "$VERSION" ]; then
+            echo "v${VERSION} is not higher than the highest published version v${MAX_PUBLISHED}, skipping publish"
           else
             cargo publish
           fi
