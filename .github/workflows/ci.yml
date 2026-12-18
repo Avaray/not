@@ -39,3 +39,24 @@ jobs:
 
       - name: Tests
         run: cargo test
+
+  # The daemon/client carry cfg(windows) code paths that only compile
+  # and run on Windows; without this job they break silently until
+  # the release build.
+  test-windows:
+    name: Test (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: test-windows
+
+      - name: Tests
+        run: cargo test
