@@ -512,16 +512,19 @@ impl App {
         }
     }
 
-    pub fn export_melody_wav(&mut self, melody: &str, path: &str) {
+    pub fn export_melody_wav(&mut self, melody: &str, path: &Path) {
         match self.load_melody_body(melody) {
-            Some(body) => {
-                let samples = crate::engine::render_melody(&body, crate::engine::RENDER_RATE);
-                match crate::engine::write_wav_16(Path::new(path), &samples, crate::engine::RENDER_RATE) {
-                    Ok(()) => self.status(format!("exported to {path}")),
-                    Err(error) => self.status(format!("cannot write: {error}")),
-                }
-            }
+            Some(body) => self.export_body_wav(&body, path),
             None => self.status(format!("cannot load '{melody}'")),
+        }
+    }
+
+    /// Render an in-memory melody (the open, possibly unsaved one) to WAV.
+    pub fn export_body_wav(&mut self, body: &MelodyBody, path: &Path) {
+        let samples = crate::engine::render_melody(body, crate::engine::RENDER_RATE);
+        match crate::engine::write_wav_16(path, &samples, crate::engine::RENDER_RATE) {
+            Ok(()) => self.status(format!("exported to {}", path.display())),
+            Err(error) => self.status(format!("cannot write: {error}")),
         }
     }
 

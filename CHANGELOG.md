@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- WAV export in the TUI (Manager and Create, key `r`) now opens a folder picker: navigate folders by keyboard or mouse, save in the shown folder, then edit the proposed `<melody>.wav` file name. Existing files ask before overwriting, and Create exports the open melody even before it is saved.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

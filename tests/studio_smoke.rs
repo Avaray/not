@@ -1259,6 +1259,26 @@ fn grid_transpose_keeps_track_slots() {
 }
 
 #[test]
+fn create_wav_export_saves_unsaved_melody() {
+    // Export renders the open in-memory melody, saved file or not.
+    let mut app = test_app("create-wav");
+    open_new(&mut app, "wavexport");
+    handle_key(&mut app, key(KeyCode::Char('a')));
+    app.handle_release(key(KeyCode::Char('a')));
+    let target = std::env::current_dir().unwrap().join("wavexport.wav");
+    let _ = std::fs::remove_file(&target);
+    handle_key(&mut app, key(KeyCode::Char('r')));
+    assert!(matches!(app.create.popup, Some(Popup::List(_))), "folder picker must open");
+    handle_key(&mut app, key(KeyCode::Enter));
+    handle_key(&mut app, key(KeyCode::Enter));
+    let bytes = std::fs::read(&target).unwrap();
+    assert_eq!(&bytes[0..4], b"RIFF");
+    assert!(status(&app).contains("exported to"), "got: {}", status(&app));
+    assert!(!app.data_dir.join("melodies").join("wavexport.json").exists(), "export must not save the melody");
+    let _ = std::fs::remove_file(&target);
+}
+
+#[test]
 fn grid_transpose_keeps_custom_voice_range() {
     // Custom voices play below/above the stock range; transpose must shift,
     // not clamp them into it.

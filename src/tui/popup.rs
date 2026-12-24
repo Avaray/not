@@ -56,6 +56,87 @@ pub struct Confirm {
     pub message: String,
 }
 
+/// Where a folder picker opens: the folder the TUI was launched from.
+pub fn export_start_dir() -> std::path::PathBuf {
+    std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("/"))
+}
+
+/// Folder choice for the WAV export picker: save in the shown folder, go to
+/// its parent, or descend into one of its subfolders.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DirPick {
+    SaveHere,
+    Parent,
+    Dir(std::path::PathBuf),
+}
+
+/// Items + subfolders of `dir` for a folder-picker list. Row 0 saves in
+/// `dir` itself, row 1 (when a parent exists) goes up, the rest descend.
+/// Files are not listed; unreadable folders list as empty.
+pub fn dir_listing(dir: &std::path::Path) -> (Vec<String>, Vec<std::path::PathBuf>) {
+    let mut subdirs: Vec<std::path::PathBuf> = Vec::new();
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                subdirs.push(path);
+            }
+        }
+    }
+    subdirs.sort_by_key(|p| p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default());
+    let mut items = vec![format!("[ Save here ] {}", short_dir(dir))];
+    if dir.parent().is_some() {
+        items.push("[ .. ] parent folder".to_string());
+    }
+    for sub in &subdirs {
+        let name = sub.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| sub.display().to_string());
+        items.push(format!("{name}/"));
+    }
+    (items, subdirs)
+}
+
+/// Resolve a folder-picker row to its action (see `dir_listing` layout).
+pub fn dir_pick(dir: &std::path::Path, subdirs: &[std::path::PathBuf], index: usize) -> Option<DirPick> {
+    if index == 0 {
+        return Some(DirPick::SaveHere);
+    }
+    let offset = if dir.parent().is_some() {
+        if index == 1 {
+            return Some(DirPick::Parent);
+        }
+        2
+    } else {
+        1
+    };
+    subdirs.get(index.checked_sub(offset)?).cloned().map(DirPick::Dir)
+}
+
+/// Validate a WAV file name typed after picking the folder: a bare name,
+/// never a path. A missing `.wav` extension is appended.
+pub fn wav_file_name(input: &str) -> Option<String> {
+    let name = input.trim();
+    if name.is_empty() || name == "." || name == ".." || name == ".wav" || name.contains('/') || name.contains('\\') {
+        return None;
+    }
+    if name.to_lowercase().ends_with(".wav") {
+        Some(name.to_string())
+    } else if let Some(stem) = name.strip_suffix('.') {
+        Some(format!("{stem}.wav"))
+    } else {
+        Some(format!("{name}.wav"))
+    }
+}
+
+fn short_dir(dir: &std::path::Path) -> String {
+    let shown = dir.display().to_string();
+    if shown.chars().count() <= 36 {
+        shown
+    } else {
+        let tail: String = shown.chars().rev().take(35).collect::<String>().chars().rev().collect();
+        format!("…{tail}")
+    }
+}
+
 /// Clickable color grid: cell 0 is auto (follows the instrument),
 /// cells 1..=N are palette colors (index + 1, like the old color list).
 #[derive(Debug, Clone)]
@@ -450,6 +531,41 @@ mod tests {
         assert_eq!(hit, PopupOutcome::Done(PopupValue::Index(15)));
         let mut popup = Popup::Palette(PaletteSelect::new("Color", 0));
         assert_eq!(popup.handle_mouse(area, 0, 0), PopupOutcome::Pending);
+    }
+
+    #[test]
+    fn dir_listing_lists_only_folders_sorted() {
+        let base = std::env::temp_dir().join(format!("not-popup-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(base.join("b-dir")).unwrap();
+        std::fs::create_dir_all(base.join("A-dir")).unwrap();
+        std::fs::write(base.join("file.txt"), "x").unwrap();
+        let (items, dirs) = dir_listing(&base);
+        assert!(items[0].starts_with("[ Save here ]"), "got: {}", items[0]);
+        assert_eq!(items[1], "[ .. ] parent folder");
+        assert_eq!(items[2], "A-dir/");
+        assert_eq!(items[3], "b-dir/");
+        assert_eq!(items.len(), 4, "files must not be listed");
+        assert_eq!(dir_pick(&base, &dirs, 0), Some(DirPick::SaveHere));
+        assert_eq!(dir_pick(&base, &dirs, 1), Some(DirPick::Parent));
+        assert_eq!(dir_pick(&base, &dirs, 2), Some(DirPick::Dir(base.join("A-dir"))));
+        assert_eq!(dir_pick(&base, &dirs, 3), Some(DirPick::Dir(base.join("b-dir"))));
+        assert_eq!(dir_pick(&base, &dirs, 99), None);
+        let root = std::path::Path::new("/");
+        assert_eq!(dir_pick(root, &dirs, 1), Some(DirPick::Dir(base.join("A-dir"))), "root has no parent row");
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn wav_file_name_appends_extension_and_rejects_paths() {
+        assert_eq!(wav_file_name(" demo "), Some("demo.wav".to_string()));
+        assert_eq!(wav_file_name("demo.WAV"), Some("demo.WAV".to_string()));
+        assert_eq!(wav_file_name("demo."), Some("demo.wav".to_string()));
+        assert_eq!(wav_file_name(""), None);
+        assert_eq!(wav_file_name(".wav"), None);
+        assert_eq!(wav_file_name(".."), None);
+        assert_eq!(wav_file_name("a/b"), None);
+        assert_eq!(wav_file_name("a\\b"), None);
     }
 
     #[test]

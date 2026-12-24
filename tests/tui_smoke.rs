@@ -1,6 +1,7 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use not::model::pattern::Step;
 use not::tui::create::CreateFocus;
+use not::tui::popup::Popup;
 use not::tui::steps;
 use not::tui::{App, View};
 use ratatui::Terminal;
@@ -709,6 +710,53 @@ fn editor_x_discards_without_applying() {
     let first = body.events.iter().find(|e| e.start == 0).unwrap();
     assert_eq!(body.kit.pads[first.pad].instrument.as_str(), "bell", "discard must keep the old voice");
     assert!(!app.create.open.as_ref().unwrap().dirty);
+}
+
+fn manager_pick_folder(app: &mut App, folder: &str) {
+    let idx = match &app.manager.popup {
+        Some(Popup::List(list)) => list.items.iter().position(|i| i == &format!("{folder}/")).expect("folder row in picker"),
+        _ => panic!("folder picker not open"),
+    };
+    for _ in 0..idx {
+        app.handle_key(key(KeyCode::Down));
+    }
+    app.handle_key(key(KeyCode::Enter));
+}
+
+#[test]
+fn manager_wav_export_picks_folder_and_confirms_overwrite() {
+    let (mut app, _dir) = test_app("wavexport");
+    seed_demo(&_dir);
+    app.refresh_manager();
+    let folder = format!("wav-export-test-{}", std::process::id());
+    let out_dir = std::env::current_dir().unwrap().join(&folder);
+    let _ = std::fs::remove_dir_all(&out_dir);
+    std::fs::create_dir_all(&out_dir).unwrap();
+    let target = out_dir.join("demo.wav");
+    app.handle_key(key(KeyCode::Tab));
+    app.handle_key(key(KeyCode::Char('r')));
+    manager_pick_folder(&mut app, &folder);
+    // Picker now shows the chosen folder on its Save row, then name, then write.
+    match &app.manager.popup {
+        Some(Popup::List(list)) => assert!(list.items[0].contains(&folder), "got: {}", list.items[0]),
+        _ => panic!("folder picker closed too early"),
+    }
+    app.handle_key(key(KeyCode::Enter));
+    app.handle_key(key(KeyCode::Enter));
+    let bytes = std::fs::read(&target).unwrap();
+    assert_eq!(&bytes[0..4], b"RIFF");
+    assert!(bytes.len() > 44, "WAV must hold samples, got {} bytes", bytes.len());
+    // Exporting again to the same place asks before overwriting.
+    app.handle_key(key(KeyCode::Char('r')));
+    manager_pick_folder(&mut app, &folder);
+    app.handle_key(key(KeyCode::Enter));
+    app.handle_key(key(KeyCode::Enter));
+    assert!(matches!(app.manager.popup, Some(Popup::Confirm(_))), "overwrite must ask first");
+    app.handle_key(key(KeyCode::Char('y')));
+    assert!(app.manager.popup.is_none());
+    let status = app.status_msg.as_ref().map(|(m, _)| m.clone()).unwrap_or_default();
+    assert!(status.contains("exported to"), "got: {status}");
+    let _ = std::fs::remove_dir_all(&out_dir);
 }
 
 #[test]

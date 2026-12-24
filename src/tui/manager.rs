@@ -5,10 +5,12 @@ use ratatui::style::Style;
 use ratatui::text::Line;
 use ratatui::widgets::{Block, Borders, Paragraph, Row, Table, TableState};
 
+use std::path::PathBuf;
+
 use crate::model::Command;
 use crate::tui::app::App;
 use crate::tui::palette;
-use crate::tui::popup::{ListSelect, Popup, PopupOutcome, PopupValue, TextInput};
+use crate::tui::popup::{Confirm, DirPick, ListSelect, Popup, PopupOutcome, PopupValue, TextInput, dir_listing, dir_pick, export_start_dir, wav_file_name};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ManagerTab {
@@ -57,7 +59,9 @@ pub enum ManagerPopupAction {
     DuplicateMelody { from: String },
     DeleteMelody { name: String },
     ExportJson { melody: String },
-    ExportWav { melody: String },
+    ExportWavDir { melody: String, dir: PathBuf, dirs: Vec<PathBuf> },
+    ExportWavName { melody: String, dir: PathBuf },
+    ExportWavConfirm { melody: String, path: PathBuf },
     Import,
 }
 
@@ -252,8 +256,35 @@ fn delete_selected(app: &mut App) {
 
 fn export_selected(app: &mut App, wav: bool) {
     let Some(melody) = selected_melody(app) else { return };
-    let action = if wav { ManagerPopupAction::ExportWav { melody } } else { ManagerPopupAction::ExportJson { melody } };
-    app.manager.popup_actioned(Popup::Text(TextInput::new("Export to", "")), action);
+    if wav {
+        open_wav_dir(app, melody, export_start_dir());
+    } else {
+        app.manager.popup_actioned(Popup::Text(TextInput::new("Export to", "")), ManagerPopupAction::ExportJson { melody });
+    }
+}
+
+fn open_wav_dir(app: &mut App, melody: String, dir: PathBuf) {
+    let (items, dirs) = dir_listing(&dir);
+    app.manager.popup_actioned(Popup::List(ListSelect::new("Export WAV: pick folder", items)), ManagerPopupAction::ExportWavDir { melody, dir, dirs });
+    app.status("Enter/click opens a folder, the top row saves here, Esc cancels");
+}
+
+fn open_wav_name(app: &mut App, melody: String, dir: PathBuf, initial: String) {
+    app.manager.popup_actioned(Popup::Text(TextInput::new("WAV file name", &initial)), ManagerPopupAction::ExportWavName { melody, dir });
+}
+
+fn finish_wav_name(app: &mut App, melody: String, dir: PathBuf, input: String) {
+    let Some(file) = wav_file_name(&input) else {
+        app.status("file name only, no folders — pick the folder first");
+        open_wav_name(app, melody, dir, input);
+        return;
+    };
+    let path = dir.join(&file);
+    if path.exists() {
+        app.manager.popup_actioned(Popup::Confirm(Confirm { message: format!("'{file}' already exists. Overwrite?") }), ManagerPopupAction::ExportWavConfirm { melody, path });
+    } else {
+        app.export_melody_wav(&melody, &path);
+    }
 }
 
 fn apply_popup(app: &mut App, action: ManagerPopupAction, value: PopupValue) {
@@ -360,7 +391,21 @@ fn apply_popup(app: &mut App, action: ManagerPopupAction, value: PopupValue) {
             app.refresh_manager();
         }
         (ManagerPopupAction::ExportJson { melody }, PopupValue::Text(path)) => app.export_melody_json(&melody, &path),
-        (ManagerPopupAction::ExportWav { melody }, PopupValue::Text(path)) => app.export_melody_wav(&melody, &path),
+        (ManagerPopupAction::ExportWavDir { melody, dir, dirs }, PopupValue::Index(i)) => match dir_pick(&dir, &dirs, i) {
+            Some(DirPick::SaveHere) => {
+                let initial = format!("{melody}.wav");
+                open_wav_name(app, melody, dir, initial);
+            }
+            Some(DirPick::Parent) => {
+                if let Some(parent) = dir.parent().map(|p| p.to_path_buf()) {
+                    open_wav_dir(app, melody, parent);
+                }
+            }
+            Some(DirPick::Dir(next)) => open_wav_dir(app, melody, next),
+            None => {}
+        },
+        (ManagerPopupAction::ExportWavName { melody, dir }, PopupValue::Text(input)) => finish_wav_name(app, melody, dir, input),
+        (ManagerPopupAction::ExportWavConfirm { melody, path }, PopupValue::Yes) => app.export_melody_wav(&melody, &path),
         (ManagerPopupAction::Import, PopupValue::Text(path)) => {
             app.import_file(&path);
             app.refresh_manager();

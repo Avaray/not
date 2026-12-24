@@ -28,6 +28,7 @@ pub fn help_lines(view: View, studio: bool) -> Vec<(&'static str, &'static str)>
             ("p", "track options (voice, sound, name, color, mute, clear, add/remove)"),
             ("Esc", "back to Manager"),
             ("n / N / D", "rename / new melody / edit description"),
+            ("e / r / i", "export JSON / WAV (folder picker) / import"),
             ("wheel", "scroll popups"),
         ]),
         View::Library => lines.extend([("Tab", "melodies / sounds"), ("Enter", "open melody / preview sound"), ("Space / p", "preview"), ("u", "copy to my library"), ("t", "send sound to track"), ("wheel", "scroll list")]),

@@ -340,7 +340,10 @@ playback progress bar with a beat ruler. Actions: Enter edits the melody
 `o` edits command overrides (repeat/gap/volume), `a` adds a command, `d`
 duplicates a command, Delete removes a command (the melody file stays).
 Melodies: user melodies (edit, duplicate, delete files, export).
-`e` exports JSON, `r` exports WAV, `i` imports (a dialog with a path and a
+`e` exports JSON, `r` exports WAV (a folder picker opens in the launch
+folder: Enter/click descends into a subfolder, the top row saves in the
+shown folder, then a file name with `<melody>.wav` proposed; an existing
+file asks before overwriting), `i` imports (a dialog with a path and a
 current-directory hint). Names validate live. Rows select on mouse click,
 the wheel scrolls the tables. The factory library lives in the Library
 view, not the Manager.
@@ -405,7 +408,8 @@ view, not the Manager.
 **Transport and melody fields (Create mode):** ▶/■ (Space), preview loop
 (`l`), melody volume, `repeat.count` and `gap_ms` fields, tempo, name
 (validated live) and description, Save (Ctrl+S), Duplicate, Delete, Export
-(JSON/WAV), Import, new melody (`N`), rename (`n`), edit description (`D`),
+(JSON/WAV with the same folder picker as the Manager; WAV renders the open
+melody as-is, saved or not), Import, new melody (`N`), rename (`n`), edit description (`D`),
 clear all notes (`c`, undoable). Tab cycles steps/tracker/transport focus.
 Settings: master volume, `max_queue`, `max_queue_seconds`, `idle_timeout_s`,
 `lead_in_ms`. Esc goes back to the Manager.
@@ -492,8 +496,9 @@ recognizable by rhythm and melody direction, not just timbre.
   unknown `tweaks` keys rejected with a warning, name collisions solved by
   suffix or `--overwrite`. A bad file must never hang or crash the app.
 - **WAV:** `hound`, 16-bit stereo, 44.1 kHz, one melody pass (no repeats),
-  with limiter. Available from the TUI (Export → WAV) and the CLI
-  (`--render`).
+  with limiter. Available from the TUI (`r` in the Manager or Create: pick
+  a folder, then a file name; existing files ask before overwriting) and
+  the CLI (`--render`).
 
 ## 11. Project structure and dependencies
 

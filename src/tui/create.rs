@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Rect};
@@ -9,7 +11,7 @@ use crate::model::pattern::TRACK_COUNT;
 use crate::model::{MelodyBody, is_valid_name};
 use crate::tui::app::App;
 use crate::tui::palette;
-use crate::tui::popup::{Confirm, ListSelect, PaletteSelect, Popup, PopupOutcome, PopupValue, TextInput};
+use crate::tui::popup::{Confirm, DirPick, ListSelect, PaletteSelect, Popup, PopupOutcome, PopupValue, TextInput, dir_listing, dir_pick, export_start_dir, wav_file_name};
 use crate::tui::steps;
 use crate::tui::tracker::{self, SNAPS};
 use crate::tui::undo::UndoStack;
@@ -104,7 +106,9 @@ pub enum CreatePopupAction {
     Duplicate,
     DeleteConfirm,
     ExportJson,
-    ExportWav,
+    ExportWavDir { dir: PathBuf, dirs: Vec<PathBuf> },
+    ExportWavName { dir: PathBuf },
+    ExportWavConfirm { path: PathBuf },
     Import,
     NewMelody,
     LoadSound { editor: VoiceEditor, options: Vec<String>, factory: Vec<bool> },
@@ -218,10 +222,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
             app.create.popup = Some(Popup::Text(TextInput::new("Export to", "")));
             app.create.popup_action = Some(CreatePopupAction::ExportJson);
         }
-        KeyCode::Char('r') => {
-            app.create.popup = Some(Popup::Text(TextInput::new("Export to", "")));
-            app.create.popup_action = Some(CreatePopupAction::ExportWav);
-        }
+        KeyCode::Char('r') => open_wav_dir(app, export_start_dir()),
         KeyCode::Char('i') => {
             app.create.popup = Some(Popup::Text(TextInput::new("Import file", "")));
             app.create.popup_action = Some(CreatePopupAction::Import);
@@ -607,6 +608,38 @@ pub(crate) fn clear_melody(app: &mut App) {
     app.status(format!("cleared {dropped} notes (^Z to undo)"));
 }
 
+fn open_wav_dir(app: &mut App, dir: PathBuf) {
+    let (items, dirs) = dir_listing(&dir);
+    app.create.popup = Some(Popup::List(ListSelect::new("Export WAV: pick folder", items)));
+    app.create.popup_action = Some(CreatePopupAction::ExportWavDir { dir, dirs });
+    app.status("Enter/click opens a folder, the top row saves here, Esc cancels");
+}
+
+fn open_wav_name(app: &mut App, dir: PathBuf, initial: String) {
+    app.create.popup = Some(Popup::Text(TextInput::new("WAV file name", &initial)));
+    app.create.popup_action = Some(CreatePopupAction::ExportWavName { dir });
+}
+
+fn finish_wav_name(app: &mut App, dir: PathBuf, input: String) {
+    let Some(file) = wav_file_name(&input) else {
+        app.status("file name only, no folders — pick the folder first");
+        open_wav_name(app, dir, input);
+        return;
+    };
+    let path = dir.join(&file);
+    if path.exists() {
+        app.create.popup = Some(Popup::Confirm(Confirm { message: format!("'{file}' already exists. Overwrite?") }));
+        app.create.popup_action = Some(CreatePopupAction::ExportWavConfirm { path });
+    } else {
+        export_open_wav(app, &path);
+    }
+}
+
+fn export_open_wav(app: &mut App, path: &std::path::Path) {
+    let Some(body) = app.create.open.as_ref().map(|open| open.body.clone()) else { return };
+    app.export_body_wav(&body, path);
+}
+
 fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
     match (action, value) {
         (CreatePopupAction::Rename, PopupValue::Text(name)) => app.rename_open(&name),
@@ -628,10 +661,21 @@ fn apply_popup(app: &mut App, action: CreatePopupAction, value: PopupValue) {
             let name = app.create.open.as_ref().map(|o| o.name.clone()).unwrap_or_default();
             app.export_melody_json(&name, &path);
         }
-        (CreatePopupAction::ExportWav, PopupValue::Text(path)) => {
-            let name = app.create.open.as_ref().map(|o| o.name.clone()).unwrap_or_default();
-            app.export_melody_wav(&name, &path);
-        }
+        (CreatePopupAction::ExportWavDir { dir, dirs }, PopupValue::Index(i)) => match dir_pick(&dir, &dirs, i) {
+            Some(DirPick::SaveHere) => {
+                let initial = format!("{}.wav", app.create.open.as_ref().map(|o| o.name.clone()).unwrap_or_default());
+                open_wav_name(app, dir, initial);
+            }
+            Some(DirPick::Parent) => {
+                if let Some(parent) = dir.parent().map(|p| p.to_path_buf()) {
+                    open_wav_dir(app, parent);
+                }
+            }
+            Some(DirPick::Dir(next)) => open_wav_dir(app, next),
+            None => {}
+        },
+        (CreatePopupAction::ExportWavName { dir }, PopupValue::Text(input)) => finish_wav_name(app, dir, input),
+        (CreatePopupAction::ExportWavConfirm { path }, PopupValue::Yes) => export_open_wav(app, &path),
         (CreatePopupAction::Import, PopupValue::Text(path)) => {
             app.import_file(&path);
             app.refresh_manager();
